@@ -1,0 +1,71 @@
+=== Falang ===
+Contributors: sbouey
+Donate link: www.faboba.com/falangw/
+Tags: multilanguage, multilingual, bilingual, language, translation, international, localization, multi language,
+Requires at least: 4.7
+Tested up to: 5.2
+Requires PHP: 5.6
+Stable tag: 0.9
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+
+Falang is the easiest multilanguage plugin you can use to translate a wordpress site.
+
+== Description ==
+
+Falang is a multilanguage plugin for wordpress. It's allows you to translate an exisiting wordpress site to other languages.
+
+Concept :
+- Support all languages supported by Wordpress (rtl and ltr)
+- Translate Post, Menus, Categories to other language from the component.
+- You can use Yandex to help you in the translation.(more system comming)
+- Display default language if the content is not translated.
+- Language switcher widget configurable to display flags and/or language name
+- Language code directly in the url.
+- Translate posts and terms permalinks
+- No  extra tables created.
+- Falang is not for wordpress multisite.
+
+== Installation ==
+
+1 - Upload the entire falang folder to the `/wp-content/plugins/` directory.
+2 - Activate the plugin through the 'Plugins' menu in WordPress.
+3 - Add languages
+4 - Set the default language (main language of your site)
+5 - Add the widget Language switcher to your site
+6 - Translate to other language your post / menus ...
+
+== Frequently Asked Questions ==
+
+= Is Falang Translate free? =
+Yes but with less function and without on site support.
+
+= Where to find help ? =
+* First time users should read [Falang - Documentation](https://www.faboba.com/falangw/), which explains the basics with a lot of screenshots.
+
+
+== Screenshots ==
+
+1. The Post Listing translation panel
+2. The Post translation edition.
+3. The Language Listing panel.
+
+== Changelog ==
+
+= 0.9.1 =
+* Fix yandex translation call for non english default language
+* Fix iso code
+* Fix khmer iso code
+* Add language flag on Header table
+* Fix posts page default language
+* Fix pages page default language
+* Add filter by post_title in posts translation page
+* Add published display in posts translation page
+* Add translation or native title display in posts translation page
+
+= 0.9 =
+* Initial release
+
+== Upgrade Notice ==
+
+No notice yet.
