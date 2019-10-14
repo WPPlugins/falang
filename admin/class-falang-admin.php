@@ -549,13 +549,21 @@ class Falang_Admin extends Falang_Rewrite {
 		$post_id     = $this->get_value_from_post( 'post_id', '' );
 		$post        = get_post( $post_id );
 		$falang_post = new \Falang\Core\Post( $post_id );
-		$fields      = $falang_post->get_post_type_option( $post->post_type, 'fields', $falang_post->fields );
+		$fields      = $falang_post->get_post_type_option( $post->post_type, 'fields', $falang_post->fields );//TODO Fallback pas normal ici on doit utiliser les optiosn
+		$post_meta_key    = $falang_post->get_post_type_metakeys($post->post_type);
 
 		foreach ( $fields as $field ) {
 			$field_value = $this->get_value_from_post( $field, '' );
 			$meta_key    = Falang_Core::get_prefix( $language ) . $field;
 			update_post_meta( $post_id, $meta_key, $field_value );
 		}
+
+		foreach ( $post_meta_key as $post_meta ) {
+			$field_value = $this->get_value_from_post( $post_meta, '' );
+			$meta_key    = Falang_Core::get_prefix( $language ) . $post_meta;
+			update_post_meta( $post_id, $meta_key, $field_value );
+		}
+
 
 		//save published status
 		//TODO only if different
@@ -1345,14 +1353,14 @@ class Falang_Admin extends Falang_Rewrite {
 		$post                   = get_post( $post_id );
 		$target_language_locale = sanitize_html_class($_GET['language']);//local in the url
 		$falang_post            = new \Falang\Core\Post( $post_id );
-		$translated_metakeys    = $falang_post->get_post_type_option( $post->post_type, 'fields', $falang_post->fields );//TODO remove the $this->fields must be in option
-
+		$translated_metakeys    = $falang_post->get_post_type_metakeys($post->post_type);
 		$aData = array(
 			'form_action'            => 'admin.php?page=falang-translation',
 			'cancel_action'          => 'admin.php?page=falang-translation',
 			'target_language_locale' => $target_language_locale,
 			'original_post_id'       => $post_id,
-			'post'                   => $falang_post
+			'post'                   => $falang_post,
+			'translated_metakeys'   => $translated_metakeys
 		);
 
 		$this->display( 'edit_post_page', $aData );

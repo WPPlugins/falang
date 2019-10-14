@@ -976,7 +976,7 @@ class Falang_Public extends Falang_Core{
 
 					if (in_array($key, $falang_post->get_post_type_metakeys($object->post_type))) {
 
-						$meta_val = $falang_post->get_post_meta_translation($object, $key, $single);
+						$meta_val = $falang_post->get_post_meta_translation($object, $key, $single,$this->current_language);
 
 						/**
 						 * Filter whether an empty translation inherit original value
@@ -1003,7 +1003,7 @@ class Falang_Public extends Falang_Core{
 
 			} else if (in_array($meta_key, $falang_post->get_post_type_metakeys($object->post_type))) { // -> just one key
 
-				$meta_val = $falang_post->get_post_meta_translation($object, $meta_key, $single);
+				$meta_val = $falang_post->get_post_meta_translation($object, $meta_key, $single,$this->current_language);
 
 				/**
 				 * Documented just above

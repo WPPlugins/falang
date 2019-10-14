@@ -44,7 +44,6 @@ if ($falang_model->get_option('enable_service')){
                     <h3><?php echo esc_html__( 'Translations Source', 'falang' ); ?></h3>
                 </div><!-- col-source -->
             </div>
-
                 <?php foreach ($falang_post->fields as $key) { ?>
                     <?php $search_metakey = Falang_Core::get_prefix($falang_target_language_locale).$key?>
                     <?php $previous_value = isset($falang_post->metakey[$search_metakey])?$falang_post->metakey[$search_metakey]:''; ?>
@@ -81,6 +80,28 @@ if ($falang_model->get_option('enable_service')){
                         </div><!-- col-source -->
                     </div><!-- row -->
                 <?php }//foreach ?>
+	        <?php foreach ($falang_translated_metakeys as $key) { ?>
+		        <?php $search_metakey = Falang_Core::get_prefix($falang_target_language_locale).$key?>
+		        <?php $previous_value = isset($falang_post->metakey[$search_metakey])?$falang_post->metakey[$search_metakey]:''; ?>
+                <div class="row">
+                    <h2><?php echo $key ?></h2>
+                    <div class="col-target">
+                            <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>">
+                    </div><!-- col-target -->
+                    <div class="col-action">
+                        <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><?php echo  __( 'Copy', 'falang' ) ?></button>
+                        <!-- add yandex button -->
+				        <?php if ($falang_model->get_option('enable_service') == '1') { ?>
+                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><?php echo  __( 'Yandex', 'falang' ) ?></button>
+				        <?php } ?>
+                    </div><!-- col-action -->
+                    <div class="col-source">
+                            <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>">
+						        <?php echo $original_post->{$key}; ?>
+                            </div>
+                    </div><!-- col-source -->
+                </div><!-- row -->
+	        <?php }//foreach metakeay ?>
                 <div class="row">
                     <input type="hidden" name="action" value="falang_save_post" />
                     <input type="hidden" name="target_language" value="<?php echo $falang_target_language_locale?>">

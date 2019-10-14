@@ -287,22 +287,15 @@ class Post {
 	 * @param object WP_Post $language Language.
 	 * @return string|array|false
 	 */
-	public function get_post_meta_translation($post, $meta_key, $single, $language = null) {
+	public function get_post_meta_translation($post, $meta_key, $single, $language) {
 
 		$falang_model = new Falang_Model();
 		global $falang_core;
-		if (empty($language)) {
 
-			$language = $falang_model->get_default_language();
-
-		}
-
-		if (!$falang_core->is_default($language)) {
-
+		if ($falang_core->is_default($language)) {
 			return $this->get_untranslated_post_meta($post->ID, $meta_key, $single);
 
 		} else if (in_array($meta_key, $this->get_post_type_metakeys($post->post_type))) {
-
 			return get_post_meta($post->ID, Falang_Core::get_prefix($language->locale) . $meta_key, $single);
 
 		} else {

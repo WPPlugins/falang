@@ -16,7 +16,7 @@
  * Plugin Name:       Falang
  * Plugin URI:        www.faboba.com/falangw/
  * Description:       Adds multilingual capability to WordPress
- * Version:           0.9.1
+ * Version:           0.9.2
  * Author:            Stéphane Bouey
  * Author URI:        www.faboba.com
  * License:           GPL-2.0+
@@ -35,7 +35,7 @@ require_once( dirname( __FILE__ ) . '/vendor/autoload.php' );
 /**
  * Currently plugin version.
  */
-define( 'FALANG_VERSION', '0.9.1' );
+define( 'FALANG_VERSION', '0.9.2' );
 define( 'FALANG_MIN_WP_VERSION', '4.7' );
 define( 'FALANG_FILE', __FILE__ ); // this file
 define( 'FALANG_BASENAME', plugin_basename( FALANG_FILE ) ); // plugin name as known by WP

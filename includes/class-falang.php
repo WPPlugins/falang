@@ -12,6 +12,7 @@
  * @package    Falang
  * @subpackage Falang/includes
  */
+use Falang\Core\Falang_Core;
 
 /**
  * The core plugin class.
@@ -412,10 +413,24 @@ class Falang {
 				foreach ( $languages as $language ) {
 					//don't display link for default language
 					if ($language->locale != $default_local ) {
-						echo sprintf( '<a href="%1$s" target="_blank"">%2$s</a> ',
+
+						//get status
+						$post_status = get_post_meta($post_id,Falang_Core::get_prefix($language->locale).'published' , true);
+						$status = 'dashicons dashicons-marker';
+						if (!empty($post_status)){
+							if ($post_status){
+								$status = 'dashicons dashicons-yes-alt';
+							} else {
+								$status = 'dashicons dashicons-dismiss';
+							}
+						}
+
+						if(get_post_meta($post_id,Falang_Core::get_prefix($locale).'published' , true)){$status = 'dashicons yes-alt';}
+						echo sprintf( '<a href="%1$s" target="_blank""><span class="falang_post_status %2$s">%3$s</span></a> ',
 							esc_url( add_query_arg(
 								array( 'page' => 'falang-translation', 'language' => $language->locale, 'action' => 'edit', 'post_id' => $post_id ),
 								'admin.php') ),
+							$status,
 							$language->get_flag() );
 					}
 				}

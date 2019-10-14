@@ -17,9 +17,12 @@ add_thickbox();
 ?>
 <div id="col-container">
 		<div class="col-wrap">
-			<?php
-			// Displays the language list in a table
-			$term_list_table->display();
-			?>
+            <form id="listings-filter" method="post">
+
+			<?php $term_list_table->search_box( __('Search','falang'), 's' );?>
+            <!-- Displays the term list in a table -->
+			<?php $term_list_table->display();?>
+
+            </form>
 		</div><!-- col-wrap -->
 </div><!-- col-container -->

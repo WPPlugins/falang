@@ -5,7 +5,7 @@ Tags: multilanguage, multilingual, bilingual, language, translation, internation
 Requires at least: 4.7
 Tested up to: 5.2
 Requires PHP: 5.6
-Stable tag: 0.9
+Stable tag: 0.9.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,15 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+
+= 0.9.2
+* Fix post meta translation
+* Add term filter on term translation page
+* Add display translation on term translation page
+* Add translation status on term translation page
+* Add menu filter on menu translation page
+* Add display translation on menu translation page
+* Add translation status on menu translation page
 
 = 0.9.1 =
 * Fix yandex translation call for non english default language

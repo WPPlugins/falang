@@ -14,10 +14,11 @@
 ?>
 
 <div id="col-container">
-        <div class="col-wrap">
-			<?php
-			// Displays the language list in a table
-			$menu_list_table->display();
-			?>
-        </div><!-- col-wrap -->
+    <div class="col-wrap">
+        <form id="listings-filter" method="post">
+            <?php $menu_list_table->search_box( __('Search','falang'), 's' );?>
+            <!-- Displays the menu list in a table -->
+            <?php $menu_list_table->display();?>
+        </form>
+    </div><!-- col-wrap -->
 </div><!-- col-container -->

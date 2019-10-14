@@ -10,6 +10,7 @@
 
 namespace Falang\Table;
 
+use Falang\Core\Falang_Core;
 use Falang\Model\Falang_Model;
 
 class Term extends \WP_List_Table {
@@ -117,6 +118,16 @@ class Term extends \WP_List_Table {
 	 * @param array $data
 	 */
 	public function prepare_items( $data = array()) {
+
+		// Filter for search post
+		$s = empty( $_POST['s'] ) ? '' : wp_unslash( $_POST['s'] );
+		foreach ( $data as $key => $row ) {
+//			if ( ( -1 !== $this->selected_group && $row['context'] !== $this->selected_group ) || ( ! empty( $s ) && stripos( $row['name'], $s ) === false && stripos( $row['string'], $s ) === false ) ) {
+			if ( ( ! empty( $s ) && stripos( $row->original, $s ) === false && stripos( $row->original, $s ) === false ) ) {
+				unset( $data[ $key ] );
+			}
+		}
+
 		$per_page = $this->get_items_per_page('falang_term_per_page');
 		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns() );
 
@@ -141,6 +152,25 @@ class Term extends \WP_List_Table {
 		if (in_array($post_locale ,$language_list_locale)){
 			return false;
 		}
+
+		//get status
+		$term_status = get_term_meta($item->id ,Falang_Core::get_prefix($locale).'published',true);
+		$status = '<span class="dashicons dashicons-marker" style="font-size: 13px;line-height: 1.5em;color:grey"></span>';
+		if (!empty($term_status)){
+			if ($term_status){
+				$status = '<span class="dashicons dashicons-yes-alt" style="font-size: 13px;line-height: 1.5em;color:green"></span>';
+			} else {
+				$status = '<span class="dashicons dashicons-dismiss" style="font-size: 13px;line-height: 1.5em;color:red"></span>';
+			}
+		}
+
+		//get translation title
+		$header_title = '<i style="color: grey">'.$item->original.'</i>';
+		$title_locale = get_term_meta($item->id,Falang_Core::get_prefix($locale).'name' , true);
+		if (!empty($title_locale)){
+			$header_title = $title_locale;
+		}
+
 		$actions = array(
 			'edit'   => sprintf(
 				'<a class="thickbox" href="%s">%s</a>',
@@ -167,7 +197,12 @@ class Term extends \WP_List_Table {
 		 */
 		$actions = apply_filters( 'falang_translate_term_actions', $actions, $item );
 
-		return $this->row_actions( $actions,true );
+		$row_header = $status.' '.$header_title;
+
+		return sprintf("%s %s",$row_header,$this->row_actions( $actions,false ));
+
+
+		//return $this->row_actions( $actions,true );
 	}
 
 
