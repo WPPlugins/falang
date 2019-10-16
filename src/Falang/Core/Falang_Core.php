@@ -306,9 +306,11 @@ class Falang_Core {
 	 * @from 1.0
 	 */
 	public function translate_home_url($url, $path, $orig_scheme, $blog_id) {
-
 		$language = $this->get_current_language();
-//		if (!$this->disable_translate_home_url && $language) {
+
+		if (!$this->disable_translate_home_url
+		    && $language
+		    &&  ($this->model->get_option('show_slug') || !$this->is_default())) {
 			if ( get_option( 'permalink_structure' ) ) {
 
 				$url = rtrim( substr( $url, 0, strlen( $url ) - strlen( $path ) ), '/' ) . '/' . $language->slug . '/' . ltrim( $path, '/' );
@@ -318,7 +320,7 @@ class Falang_Core {
 				$url = add_query_arg( array( 'lang' => $language->slug ), $url );
 
 			}
-//		}
+		}
 		return $url;
 	}
 

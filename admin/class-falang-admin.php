@@ -833,8 +833,8 @@ class Falang_Admin extends Falang_Rewrite {
 
 
 				update_option( $this->model->option_name, $options );
-
-				return true;
+				wp_redirect($_POST['_wp_http_referer']);
+				exit;
 
 			}
 

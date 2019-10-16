@@ -1,11 +1,11 @@
 === Falang ===
 Contributors: sbouey
 Donate link: www.faboba.com/falangw/
-Tags: multilanguage, multilingual, bilingual, language, translation, international, localization, multi language,
+Tags: multilanguage, multilingual, bilingual, language, translation, international, localization, multi language, wpml, polylang
 Requires at least: 4.7
 Tested up to: 5.2
 Requires PHP: 5.6
-Stable tag: 0.9.2
+Stable tag: 0.9.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,10 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+
+= 0.9.3
+* Fix bug when show slug for main language slug was set to false
+* Fix save settings translate option
 
 = 0.9.2
 * Fix post meta translation
