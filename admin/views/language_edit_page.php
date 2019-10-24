@@ -13,7 +13,7 @@
  */
 ?>
 <script type="text/javascript">
-    $(document).ready(function(){
+    jQuery(document).ready(function(){
 
 
         jQuery( ".button-link-delete" ).on( "click", function(event) {
@@ -27,7 +27,7 @@
                 return Language.text;
             }
             var baseUrl = "<?php echo plugins_url( "/flags", FALANG_FILE ) ?>";
-            var $language = $(
+            var $language = jQuery(
                 '<span><img src="' + baseUrl + '/' + Language.element.value.toLowerCase() + '.png" class="img-flag" />&nbsp;' + Language.text + '</span>'
             );
             return $language;
@@ -39,7 +39,7 @@
             }
 
             var baseUrl = "<?php echo plugins_url( "/flags", FALANG_FILE ) ?>";
-            var $language = $(
+            var $language = jQuery(
                 '<span><img class="img-flag" /> <span></span></span>'
             );
 
@@ -51,7 +51,7 @@
         };
 
 
-        $('#flag').select2({
+        jQuery('#flag').select2({
             templateResult: formatSelectFlag,
             templateSelection: formatDisplayFlag
         });
