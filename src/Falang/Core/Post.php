@@ -187,7 +187,7 @@ class Post {
 	 */
 	public function get_post_types_options() {
 
-		static $post_types_options;
+		$post_types_options = null; //if set static to post types options problem when saving settings (aka like Taxonomy)
 
 		if (!isset($post_types_options)) {
 

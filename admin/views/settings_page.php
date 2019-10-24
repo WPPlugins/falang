@@ -12,9 +12,8 @@
  * @subpackage Falang/admin/partials
  */
 
-$falang_options = get_option( 'falang' );
 $falang_model = new \Falang\Model\Falang_Model();
-
+$falang_options = $falang_model->options;
 ?>
 <script type="text/javascript">
     // Options page tabs

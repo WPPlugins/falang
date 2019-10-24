@@ -47,7 +47,7 @@ class Taxonomy {
 	 */
 	public function get_taxonomies_options() {
 
-		static $taxonomy_options;
+		$taxonomy_options = null; //if set static to taxonomy problem when saving settings (aka like post)
 
 		if (!isset($taxonomy_options)) {
 

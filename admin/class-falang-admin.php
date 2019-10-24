@@ -144,6 +144,8 @@ class Falang_Admin extends Falang_Rewrite {
 
 		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/falang-admin.css', array(), $this->version, 'all' );
 
+		wp_enqueue_style( 'select2', plugin_dir_url( __FILE__ ) . 'css/select2.min.css', array(), '4.0.11', 'all' );
+
 	}
 
 	/**
@@ -170,6 +172,10 @@ class Falang_Admin extends Falang_Rewrite {
 		// enqueue tipTip.js
 		wp_register_script( 'jquery-tiptip', plugin_dir_url( __FILE__ ) . '/js/jquery-tiptip/jquery.tipTip.min.js', array( 'jquery' ), $this->version, true );
 		wp_enqueue_script( 'jquery-tiptip' );
+
+		// enqueue select2.js
+		wp_register_script( 'jquery-select2', plugin_dir_url( __FILE__ ) . 'js/select2.min.js', array( 'jquery' ), '4.0.11', true );
+		wp_enqueue_script( 'jquery-select2' );
 
 		// register JS for option translation page
 
@@ -833,9 +839,7 @@ class Falang_Admin extends Falang_Rewrite {
 
 
 				update_option( $this->model->option_name, $options );
-				wp_redirect($_POST['_wp_http_referer']);
-				exit;
-
+				return true;
 			}
 
 		}

@@ -5,7 +5,7 @@ Tags: multilanguage, multilingual, bilingual, language, translation, internation
 Requires at least: 4.7
 Tested up to: 5.2
 Requires PHP: 5.6
-Stable tag: 0.9.3
+Stable tag: 1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,11 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+
+= 1.0
+* Refactor add language page
+* use select2 to show flags in the list
+* Add confirmation message on language delete.
 
 = 0.9.3
 * Fix bug when show slug for main language slug was set to false

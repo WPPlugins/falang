@@ -27,6 +27,8 @@
     content: "\f155";
 }
 
+/* Language edition*/
+
 /* page translation*/
 #edit-translation h2{
     padding-top: 5px;
@@ -69,11 +71,18 @@
 }
 
 .cancel-edit{
-    float: right;
+    float: left;
     max-width: 100%;
     margin-top: 20px;
     padding-top: 10px;
     padding-right: 30px;
+}
+#add-language .cancel-edit{
+    float: inherit;
+    margin-left:50px
+}
+#add-language .button-link-delete{
+    margin-left: 100px;
 }
 
 /* page term translation*/
