@@ -222,7 +222,7 @@ class Falang_Admin extends Falang_Rewrite {
 			$page = 'falang' === $tab ? 'falang' : "falang-$tab";
 			if ( empty( $parent ) ) {
 				$parent = $page;
-				add_menu_page( $title, __( 'Falang', 'Falang' ), 'manage_options', $page, null, null, '90' );
+				add_menu_page( $title, __( 'Falang', 'Falang' ), 'manage_options', $page, null, FALANG_ADMIN_URL.'/img/icon-20.png', '90' );
 			}
 
 			add_submenu_page( $parent, $title, $title, 'manage_options', $page, array( $this, 'languages_page' ) );

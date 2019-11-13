@@ -178,6 +178,10 @@ class Post extends \WP_List_Table {
 		//only display action if post locale is set to all (or missing)
 		//TODO make a method on Translation Post
 		$post_locale = get_post_meta($item->ID,'_locale' , true);
+
+
+		if (!empty($post_locale)){return '&nbsp;<div class="row-actions"><span class="edit">&nbsp;</span> </div>';}
+
 		$language_list_locale = $this->model->get_available_locales(array('exclude' => 'all'));
 
 		if (in_array($post_locale ,$language_list_locale)){

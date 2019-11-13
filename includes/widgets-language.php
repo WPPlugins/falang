@@ -89,7 +89,7 @@ class Falang_Widget_Language_Switcher extends WP_Widget {
 		?>
 		<!-- title -->
 		<p>
-            <label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php esc_html__( 'Title', 'falang' ); ?>:</label>
+           <label for="<?php echo $this->get_field_id( 'title' ); ?>"><?php echo esc_html__( 'Title', 'falang' ); ?>:</label>
 			<input class="widefat"  type="text" id="<?php echo $this->get_field_id( 'title' ); ?>" name="<?php echo $this->get_field_name( 'title' ); ?>" value="<?php echo esc_attr( $instance['title'] ); ?>" class="widefat" />
 		</p>
 
