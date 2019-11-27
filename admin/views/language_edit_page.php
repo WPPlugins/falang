@@ -216,7 +216,7 @@
                 <?php submit_button( ! empty( $falang_language ) ? __( 'Update' ) : __( 'Add new language', 'falang' ),'primary','submit', false ); ?>
                     <a class="button button-primary cancel-edit" href="<?php echo $falang_cancel_action; ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
 	            <?php if ( !empty($falang_language)): ?>
-                    <a class="button button-link-delete" href="<?php echo $falang_delete_action; ?>"><i class="dashicons dashicons-trash" style="line-height: inherit;"></i> <?php echo __( 'Delete Language ', 'falang' );?> </a>
+                    <a class="button button-link-delete" href="<?php echo $falang_delete_action; ?>"><i class="dashicons dashicons-trash"></i> <?php echo __( 'Delete Language ', 'falang' );?> </a>
 	            <?php endif ?>
             </div>
         </div><!-- col-container -->

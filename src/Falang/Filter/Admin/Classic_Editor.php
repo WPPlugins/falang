@@ -95,14 +95,16 @@ class Classic_Editor extends Filters {
 			'attachment' === $post_type ? 'media' : 'post',
 			$dropdown_locale->walk(
 				$available_locales_list,
+				-1,
 				array(
-					'name'     => $id,
-					'class'    => 'post_locale_choice tags-input',
-					'selected' => isset($post_language) ? $post_language->locale : 'all',
-					'flag'     => true,
+					'name'=> $id,
+					'class' => 'post_locale_choice tags-input',
+					'selected' => isset( $post_language ) ? $post_language->locale : 'all',
+					'flag'=> true
 				)
 			)
 		);
+//
 
 		/**
 		 * Fires before displaying the list of translations in the Languages metabox for posts

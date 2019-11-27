@@ -21,7 +21,7 @@ $falang_model = new \Falang\Model\Falang_Model();
 							<label for="<?php echo $falang_model->option_name.'-cpt-'.$post_type->name; ?>"><?php echo (isset($post_type->labels->name) ? $post_type->labels->name : $post_type->name); ?></label>
 							<?php if ($falang_post->is_post_type_translatable($post_type->name)) { ?>
 								|
-								<?php if ($post_type->name === 'nav_menu_item' || in_array($post_type->name, $falang_model->extra_post_types)) { ?>
+								<?php if ($post_type->name === 'nav_menu_item' /*|| in_array($post_type->name, $falang_model->extra_post_types)*/) { ?>
 									<a class="thickbox" href="<?php echo admin_url('admin-ajax.php?') . 'action=falang_settings_post_options&width=800&height=620&post_type='.$post_type->name.'&page=' . $post_type->name . '_language_option'; ?>"><?php echo __('Options', 'falang'); ?></a>
 								<?php } else { ?>
 									<a class="thickbox" href="<?php echo admin_url('admin-ajax.php?').'action=falang_settings_post_options&width=800&height=620&'.($post_type->name === 'post' ? '' : 'post_type='.$post_type->name.'&') . 'page=' . $post_type->name . '_language_option'; ?>"><?php echo __('Options', 'falang'); ?></a>

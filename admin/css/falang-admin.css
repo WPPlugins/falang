@@ -54,6 +54,9 @@
     float: left;
     width : calc(55% - 75px - 150px);
 }
+#edit-translation .col-target input{
+    width: 90%;
+}
 #edit-translation .col-label{
     width: 75px;
     float: left;
@@ -73,7 +76,6 @@
 .cancel-edit{
     float: left;
     max-width: 100%;
-    margin-top: 20px;
     padding-top: 10px;
     padding-right: 30px;
 }
@@ -83,6 +85,10 @@
 }
 #add-language .button-link-delete{
     margin-left: 100px;
+}
+#add-language .button-link-delete i{
+    vertical-align: middle;
+    line-height: 1;
 }
 
 /* page term translation*/
@@ -104,6 +110,9 @@
 #edit-term-translation .col-target{
     float: left;
     width : calc(55% - 75px - 150px);
+}
+#edit-term-translation .col-target input{
+    width: 90%;
 }
 #edit-term-translation .col-label{
     width: 75px;
@@ -142,6 +151,9 @@
     float: left;
     width : calc(55% - 75px - 150px);
 }
+#edit-string-translation .col-target input{
+    width: 90%;
+}
 #edit-string-translation .col-label{
     width: 75px;
     float: left;
@@ -178,6 +190,9 @@
 #edit-option-translation .col-target{
     float: left;
     width : calc(55% - 75px - 150px);
+}
+#edit-option-translation .col-target input{
+    width: 90%;
 }
 #edit-option-translation .col-label{
     width: 75px;

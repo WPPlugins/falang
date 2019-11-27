@@ -399,7 +399,13 @@ class Falang {
 
 			if ( ! empty( $locale ) ) {
 				$language = $falang_model->get_language_by_locale( $locale );
-				echo esc_html($language->name);
+				//$language is not set if a specific local is set to the post
+				// and language was removed with data not removed
+				if (isset($language)){
+					echo esc_html($language->name);
+				} else {
+					echo __( 'Language removed :' .$locale, 'falang' );
+				}
 			} else {
 				echo __( 'All language', 'falang' );
 			}

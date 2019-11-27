@@ -146,7 +146,7 @@ class Term extends \WP_List_Table {
 	private function display_translation_term_action($item,$locale){
 		//only display action if post locale is set to all (or missing)
 		//TODO make a method on Translation Post
-		$post_locale = get_term($item->ID,'_locale' , true);
+		$post_locale = get_term($item->id,'_locale' , true);
 		$language_list_locale = $this->model->get_available_locales(array('exclude' => 'all'));
 
 		if (in_array($post_locale ,$language_list_locale)){

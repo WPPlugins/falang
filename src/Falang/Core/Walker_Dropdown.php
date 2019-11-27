@@ -72,13 +72,19 @@ class Walker_Dropdown extends \Walker {
 	 * class    => the class attribute
 	 * disabled => disables the dropdown if set to 1
 	 *
-	 * @param array $elements elements to display
-	 * @param array $args
+	 * @param array $elements  An array of elements.
+	 * @param int   $max_depth The maximum hierarchical depth.
+	 * @param mixed ...$args   Optional additional arguments.
 	 * @return string
 	 */
-	public function walk( $elements, $args = array() ) {
+	public function walk( $elements, $max_depth, ...$args ) {
+		//TODO check what to do when no args is set
 		$output = '';
-		$args = wp_parse_args( $args, array( 'value' => 'slug', 'name' => 'language_choice' ) );
+		if ( isset( $args[0] ) && is_array( $args[0] ) ) {
+			$args = wp_parse_args( $args[0], array( 'value' => 'slug', 'name' => 'language_choice' ) );
+		} else {
+			$args = wp_parse_args( $args, array( 'value' => 'slug', 'name' => 'language_choice' ) );
+		}
 
 		if ( ! empty( $args['flag'] ) ) {
 			$current = wp_list_filter( $elements, array( $args['value'] => $args['selected'] ) );
@@ -95,7 +101,7 @@ class Walker_Dropdown extends \Walker {
 			isset( $args['id'] ) && ! $args['id'] ? '' : ' id="' . ( empty( $args['id'] ) ? $name : esc_attr( $args['id'] ) ) . '"',
 			empty( $args['class'] ) ? '' : ' class="' . esc_attr( $args['class'] ) . '"',
 			empty( $args['disabled'] ) ? '' : ' disabled="disabled"',
-			parent::walk( $elements, -1, $args )
+			parent::walk( $elements, $max_depth , $args )
 		);
 
 		return $output;

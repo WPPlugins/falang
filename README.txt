@@ -3,9 +3,9 @@ Contributors: sbouey
 Donate link: www.faboba.com/falangw/
 Tags: multilanguage, multilingual, bilingual, language, translation, international, localization, multi language, wpml, polylang
 Requires at least: 4.7
-Tested up to: 5.2
+Tested up to: 5.3
 Requires PHP: 5.6
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,12 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+=1.0.3
+* fix warning on settings page
+* fix Walker Dropdown walk message argument
+* fix button display on post translation page
+* compatible with Wordpress 5.3
+* fix notice on term list translation page
 
 =1.0.2
 * Add Falang icon
