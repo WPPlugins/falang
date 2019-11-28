@@ -91,7 +91,7 @@ class Language_Switcher {
 		$fmodel = new Falang_Model();
 		$links = array();
 
-		$args   = wp_parse_args( $this->args, array() );
+//		$args   = wp_parse_args( $this->args, array() );
 		$locale = get_locale();
 
 		$is_singular  = false;

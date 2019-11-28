@@ -482,7 +482,9 @@ class Falang_Model {
 
 		foreach ($this->get_languages_list() as $k => $v) {
 			if ($v->term_id == $value) {
-				$return = new \Falang\Core\Language( $v, $term_languages[ 'falang_' . $v->slug ] );
+				//$return = new \Falang\Core\Language( $v, $term_languages[ 'falang_' . $v->slug ] );
+				$return = $v;
+
 			}
 		}
 		return $return;

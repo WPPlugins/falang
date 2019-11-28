@@ -176,7 +176,7 @@
 			            /** This filter is documented in Falang/Core/language.php */
 			            $flag = apply_filters( 'falang_flag', array( 'url' => plugins_url( "/flags/{$code}.png", FALANG_FILE ) ), $code );
 			            ?>
-			            <option <?php selected( $falang_language->flag_code === $code ); ?>
+			            <option <?php isset($falang_language)?selected( $falang_language->flag_code === $code ):''; ?>
                             value="<?php echo esc_attr( $code )?>"><?php echo esc_html($label)?></option>
                         <?php
 		            }

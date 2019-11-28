@@ -452,6 +452,8 @@ class Falang {
 		if (!$falang_model->is_translated_post_type($post->post_type)) {
 			return false;
 		}
+	    //TODO find why there are a waring on woocommerce without the check
+	    if (!isset($_POST['post_locale_choice'])){return false;}
 
 	    $current_locales = get_post_meta( $post_id, '_locale' );
 	    $locale = null;

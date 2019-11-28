@@ -867,7 +867,7 @@ class Falang_Public extends Falang_Core{
 		$post = get_post($id);
 		$falang_post = new \Falang\Core\Post($id);
 
-		if ($post && $falang_post->is_post_type_translatable($post->post_type)){
+		if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
 			$title =  $falang_post->translate_post_field($post, 'post_title', $this->current_language, $title);
 		}
 
@@ -911,7 +911,10 @@ class Falang_Public extends Falang_Core{
 	 * @from $post parameter (@since wp 4.5)
 	 */
 	public function translate_post_excerpt($excerpt, $post = null) {
-		$falang_post = new \Falang\Core\Post($post->ID);
+		if (!isset($post)){
+			return $excerpt;
+		}
+		$falang_post = new \Falang\Core\Post($post->id);
 
 		if ($post && $falang_post->is_post_type_translatable($post->post_type)){
 //		if ($post && $this->is_sub() && $this->is_post_type_translatable($post->post_type) && empty($post->sublanguage)) {
@@ -1372,6 +1375,39 @@ class Falang_Public extends Falang_Core{
 		return $langs;
 	}
 
+	/**
+	 * Find taxonomy by query var
+	 *
+	 * @from 1.0
+	 */
+	public function query_var_to_taxonomy($taxonomy_qv) {
+
+		$results = get_taxonomies(array('query_var' => $taxonomy_qv));
+
+		foreach ($results as $result) {
+
+			return $result;
+
+		}
+
+		return false;
+
+	}
+
+	/**
+	 * Check if taxonomy is translatable.
+	 *
+	 * @from 2.0 $taxonomy should no longer be an array.
+	 * @from 1.4.5
+	 *
+	 * @param string $taxonomy
+	 *
+	 * @return boolean
+	 */
+	public function is_taxonomy_translatable($taxonomy) {
+		$falang_taxonomy = new \Falang\Core\Taxonomy( null, $this->model );
+		return $falang_taxonomy->is_taxonomy_translatable($taxonomy);
+	}
 
 
 	/**

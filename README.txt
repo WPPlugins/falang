@@ -5,7 +5,7 @@ Tags: multilanguage, multilingual, bilingual, language, translation, internation
 Requires at least: 4.7
 Tested up to: 5.3
 Requires PHP: 5.6
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,12 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+=1.0.4
+* fix frontend warning and notice
+* fix backend translate menu display
+* fix backend translate title display
+* fix backend previous value for custom menu translation
+
 =1.0.3
 * fix warning on settings page
 * fix Walker Dropdown walk message argument

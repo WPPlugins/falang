@@ -64,22 +64,21 @@ if ($_menu_item_type === 'post_type') {
 $classes = get_post_meta($falang_original_post_id, '_menu_item_classes', true);
 $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
 
-
 ?>
 
 
 
-<h2><?php echo sprintf('%1$s : %2$s', esc_html__( 'Translations Menu', 'falang' ), $original_post->post_title); ?></h2>
+<h2><?php echo sprintf('%1$s : %2$s', esc_html__( 'Translations Menu', 'falang' ), $orginal_post_title); ?></h2>
 <form id="edit-translation" method="post" action="<?php echo $falang_form_action; ?>" class="validate">
 
 <?php wp_nonce_field( 'falang', 'falang_extra_cpt_nonce', false, true ); ?>
 
-<div class="cancel-edit">
-        <a class="button button-primary" href="<?php echo $falang_cancel_action; ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
+    <div class="action-btn">
+        <div class="cancel-edit">
+            <a class="button button-primary" href="<?php echo $falang_cancel_action; ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
+        </div>
+        <?php submit_button( __( 'Save', 'falang' ) ); ?>
     </div>
-
-    <?php submit_button( __( 'Save', 'falang' ) ); ?>
-
     <div class="info">
         <b><?php echo __( 'Target language : ', 'falang' ).$falang_target_language_locale;?></b>
         <br/>
@@ -101,13 +100,12 @@ $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
 
 		<?php foreach ($falang_post->fields as $key) { ?>
 			<?php $search_metakey = $translate_language_prefix.$key?>
-			<?php $previous_value = isset($falang_post->metakey[$search_metakey])?$falang_post->metakey[$search_metakey]:''; ?>
+			<?php $previous_value = isset($falang_post->metakey[$search_metakey])?$falang_post->metakey[$search_metakey]:array(''); ?>
 
 			<div class="row">
 				<!-- post_title -->
 				<?php if('post_title' == $key) {?>
                     <h2><?php echo $key ?></h2>
-
 					<div class="col-target">
 						<input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>">
 					</div><!-- col-target -->
@@ -147,16 +145,16 @@ $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
             </tbody>
         </table>
 
+        <div class="action-btn">
+            <div class="cancel-edit">
+                <a class="button button-primary" href="<?php echo $falang_cancel_action; ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
+            </div>
+            <?php submit_button( __( 'Save', 'falang' ) ); ?>
+        </div>
 
-		<div class="row">
 			<input type="hidden" name="action" value="falang_save_menu" />
 			<input type="hidden" name="target_language" value="<?php echo $falang_target_language_locale ?>">
 			<input type="hidden" name="post_id" value="<?php echo $falang_original_post_id ?>">
-			<div class="cancel-edit">
-				<a class="button button-primary" href="<?php echo $falang_cancel_action; ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
-			</div>
-			<?php submit_button( __( 'Save', 'falang' ) ); ?>
-		</div>
 
 
 </div><!-- col-container -->

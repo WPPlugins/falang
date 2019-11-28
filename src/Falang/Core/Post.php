@@ -26,7 +26,7 @@ class Post {
 		if ($post_id) {
 			$this->post_id   = $post_id;
 			$this->post_type = get_post_type( $post_id );
-			$this->metakey   = get_post_meta( $post_id ,'',true);
+			$this->metakey   = get_post_meta( $post_id);
 			$this->locale    = $this->get_post_locale();
 
 
@@ -289,7 +289,6 @@ class Post {
 	 */
 	public function get_post_meta_translation($post, $meta_key, $single, $language) {
 
-		$falang_model = new Falang_Model();
 		global $falang_core;
 
 		if ($falang_core->is_default($language)) {
@@ -383,12 +382,14 @@ class Post {
 	 * @return string
 	 */
 	public function get_post_field_translation($post, $field, $language = null) {
+		global $falang_core;
+		if ($falang_core->is_default($language)) {
+			return $post->$field;
+		}
 
-//		if ($this->is_sub($language) && $this->is_post_type_translatable($post->post_type) && in_array($field, $this->get_post_type_fields($post->post_type))) {
-		if ($this->is_post_type_translatable($post->post_type) && in_array($field, $this->get_post_type_fields($post->post_type))) {
-
+//		if (!$this->is_default($language) && $this->is_post_type_translatable($post->post_type) && in_array($field, $this->get_post_type_fields($post->post_type))) {
+		if (isset($language) && $this->is_post_type_translatable($post->post_type) && in_array($field, $this->get_post_type_fields($post->post_type))) {
 			return get_post_meta($post->ID,  Falang_Core::get_prefix($language->locale) . $field, true);
-
 		} else {
 
 			return $post->$field;
