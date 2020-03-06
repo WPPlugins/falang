@@ -110,6 +110,7 @@ class Term extends \WP_List_Table {
 		return 'original';
 	}
 
+
 	/**
 	 * Prepares the list of items for displaying
 	 *
@@ -142,6 +143,55 @@ class Term extends \WP_List_Table {
 			)
 		);
 	}
+
+	// status filter links
+	// http://wordpress.stackexchange.com/questions/56883/how-do-i-create-links-at-the-top-of-wp-list-table
+	function get_views() {
+		$views      = array();
+		//TODO check remove query args
+		$base_url   = esc_url_raw( remove_query_arg( array( 'term_type' ) ) );
+
+		// handle search query
+		if ( isset($_REQUEST['s']) && $_REQUEST['s'] ) {
+			$base_url = add_query_arg( 's', $_REQUEST['s'], $base_url );
+		}
+
+		// handle term_type filter
+		if ( isset($_REQUEST['tt-filter']) && $_REQUEST['tt-filter'] ) {
+			$base_url = add_query_arg( 'taxo_type', $_REQUEST['tt-filter'], $base_url );
+		}
+
+		return $views;
+
+	}
+
+	/**
+	 * Add extra markup in the toolbars before or after the list
+	 * @param string $which, helps you decide if you add the markup after (bottom) or before (top) the list
+	 */
+	//TODO not yet working
+	function _____extra_tablenav( $which ) {
+		if ( 'top' != $which ) return;
+		$taxonomy_types = $this->model->get_transtable_taxonomy_types(true);
+		?>
+		<div class="alignleft actions bulkactions">
+			<select name="tt-filter" class="taxonomy-type-filter">
+				<option value="">Filter by Taxonomy/Term</option>
+				<?php  foreach ($taxonomy_types as $tt) {
+					$selected = '';
+					if( $_REQUEST['tt-filter'] == $tt ){$selected = ' selected = "selected"';}
+					?>
+					<option value="<?php echo $tt; ?>" <?php echo $selected; ?>><?php echo $tt; ?></option>
+					<?php
+				}
+				?>
+			</select>
+			<input type="submit" name="" id="tt_filter_btn" class="button" value="<?php echo __('Filter', 'falangw') ?>">
+		</div>
+		<?php
+	}
+
+
 
 	private function display_translation_term_action($item,$locale){
 		//only display action if post locale is set to all (or missing)

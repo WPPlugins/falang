@@ -557,6 +557,7 @@ class Falang_Model {
 	/**
 	 * Returns post types that need to be translated
 	 * TODO the post types list is cached for better better performance
+	 * TODO Check is the right way with the below method get_transtable_post_types
 	 * wait for 'after_setup_theme' to apply the cache to allow themes adding the filter in functions.php
 	 *
 	 * @since 1.0
@@ -606,6 +607,27 @@ class Falang_Model {
 		return $filter ? array_intersect( $post_types, get_post_types() ) : $post_types;
 	}
 
+	/*
+	 *  Return post type that can be translated due to falang option
+	 *
+	 *  @since 1.0
+	 *
+	 *  @param bool $filter true remove the default excluded post type
+	 */
+	public function get_transtable_post_types($filter=false){
+		$exluded_post_type    = array( 'nav_menu_item','attachment','revision' );
+		$post_types = $this->options['post_type'];
+		foreach ($post_types as $index => $pt){
+			if (isset($pt['translatable']) && $pt['translatable'] === false){
+				unset($post_types[$index]);
+			}
+			if ($filter && in_array($index,$exluded_post_type)){
+				unset($post_types[$index]);
+			}
+		}
+		return array_keys($post_types);
+	}
+
 	/**
 	 * Returns true if Falang manages languages and translations for this post type
 	 *
@@ -619,6 +641,27 @@ class Falang_Model {
 		return ( is_array( $post_type ) && array_intersect( $post_type, $post_types ) || in_array( $post_type, $post_types ) || 'any' === $post_type && ! empty( $post_types ) );
 	}
 
+
+	/*
+	 *  Return term/taxo type that can be translated due to falang option
+	 *
+	 *  @since 1.0
+	 *
+	 *  @param bool $filter true remove the default excluded post type
+	 */
+	public function get_transtable_taxonomy_types($filter=false){
+		$exluded_taxonomy_type    = array();
+		$term_types = $this->options['taxonomy'];
+		foreach ($term_types as $index => $tt){
+			if (isset($tt['translatable']) && $tt['translatable'] === false){
+				unset($term_types[$index]);
+			}
+			if ($filter && in_array($index,$exluded_taxonomy_type)){
+				unset($term_types[$index]);
+			}
+		}
+		return array_keys($term_types);
+	}
 
 	/*
 	 * ref from www/wp-content/plugins/bogo/includes/functions.php

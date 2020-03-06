@@ -259,14 +259,26 @@ class Falang_Admin extends Falang_Rewrite {
 			case 'translation':
 				$post_list_table = new \Falang\Table\Post( $this->model );
 				//TODO probably put a configuration in settings to have specifc menu and remove it here
-				$exluded_post_type    = array( 'nav_menu_item','attachment','revision' );
-				$translable_post_list = get_posts( array(
-					'post_type'   => $this->model->get_translated_post_types( true, $exluded_post_type ),
-					'post_status' => 'any',
-					'orderby'     => 'post_title',
-					'order'       => 'ASC',
-					'nopaging'    => true
-				) );
+				//if post_type filter is used exclude all post_type without the filter TODO put this in other place
+				if ( isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter'] ) {
+					$translable_post_list = get_posts( array(
+						'post_type'   => $_REQUEST['pt-filter'],
+						'post_status' => 'any',
+						'orderby'     => 'post_title',
+						'order'       => 'ASC',
+						'nopaging'    => true
+					) );
+				} else {
+					$translable_post_list = get_posts( array(
+//						'post_type'   => $this->model->get_translated_post_types( true, $exluded_post_type ),
+						'post_type'   => $this->model->get_transtable_post_types(true),
+						'post_status' => 'any',
+						'orderby'     => 'post_title',
+						'order'       => 'ASC',
+						'nopaging'    => true
+					) );
+				}
+
 				$post_list_table->prepare_items( $translable_post_list );
 				if ( 'edit' === $action ) {
 					return $this->display_edit_post_page();
@@ -278,7 +290,15 @@ class Falang_Admin extends Falang_Rewrite {
 
 			case 'terms':
 				$term_list_table      = new \Falang\Table\Term();
-				$translable_term_list = $this->get_terms_to_translate();
+				//TODO put this like translation in another place.
+				if ( isset($_REQUEST['tt-filter']) && $_REQUEST['tt-filter'] ) {
+					$args = array(
+						'name' =>  $_REQUEST['tt-filter']
+					);
+					$translable_term_list = $this->get_terms_to_translate($args);
+				} else {
+					$translable_term_list = $this->get_terms_to_translate();
+				}
 				$term_list_table->prepare_items( $translable_term_list );
 
 				//need to laoad Translator for thibox don't work inside
@@ -1664,12 +1684,14 @@ class Falang_Admin extends Falang_Rewrite {
 
 	/*
 	 * Get the list of the term to be translated
+	 * $args taxonomies filter
 	 * */
-	public function get_terms_to_translate() {
+	//TODO not working yet.
+	public function get_terms_to_translate( $args = array()) {
 		$items = array();
 		remove_filter( 'get_term', '' );
 
-		foreach ( (array) get_taxonomies( array(), 'objects' ) as $taxonomy ) {
+		foreach ( (array) get_taxonomies(  array(), 'objects' ) as $taxonomy ) {
 			$tax_labels = get_taxonomy_labels( $taxonomy );
 			$terms      = get_terms( array(
 				'taxonomy'   => $taxonomy->name,

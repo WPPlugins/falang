@@ -124,15 +124,25 @@ class Post extends \WP_List_Table {
 		return 'name';
 	}
 
-	/**
-	 * Prepares the list of items for displaying
+	/** ************************************************************************
+	 * REQUIRED! This is where you prepare your data for display. This method will
+	 * usually be used to query the database, sort and filter the data, and generally
+	 * get it ready to be displayed. At a minimum, we should set $this->items and
+	 * $this->set_pagination_args(), although the following properties and methods
+	 * are frequently interacted with here...
 	 *
 	 * @since 1.0
 	 *
 	 * @param array $data
-	 */
+	 *
+	 * @uses $this->_column_headers
+	 * @uses $this->items
+	 * @uses $this->get_columns()
+	 * @uses $this->get_sortable_columns()
+	 * @uses $this->get_pagenum()
+	 * @uses $this->set_pagination_args()
+	 **************************************************************************/
 	public function prepare_items( $data = array()) {
-
 		// Filter for search post
 		$s = empty( $_POST['s'] ) ? '' : wp_unslash( $_POST['s'] );
 		foreach ( $data as $key => $row ) {
@@ -160,19 +170,51 @@ class Post extends \WP_List_Table {
 
 	// status filter links
 	// http://wordpress.stackexchange.com/questions/56883/how-do-i-create-links-at-the-top-of-wp-list-table
-//	function get_views() {
-//		$views = array();
-//
-//		// $base_url = remove_query_arg( array( 'action', 'listing', 'listing_status' ) );
-//		$base_url = esc_url_raw( remove_query_arg( array( 'action', 'listing' ) ) );
-//
-//		// handle search query
-//		if ( isset($_REQUEST['s']) && $_REQUEST['s'] ) {
-//			$base_url = add_query_arg( 's', $_REQUEST['s'], $base_url );
-//		}
-//
-//		return $views;
-//	}
+	function get_views() {
+		$views      = array();
+		//TODO check remove query args
+		$base_url   = esc_url_raw( remove_query_arg( array( 'post_type' ) ) );
+
+		// handle search query
+		if ( isset($_REQUEST['s']) && $_REQUEST['s'] ) {
+			$base_url = add_query_arg( 's', $_REQUEST['s'], $base_url );
+		}
+
+		// handle post_type filter
+		if ( isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter'] ) {
+			$base_url = add_query_arg( 'post_type', $_REQUEST['pt-filter'], $base_url );
+		}
+
+		return $views;
+
+	}
+
+
+	/**
+	 * Add extra markup in the toolbars before or after the list
+	 * @param string $which, helps you decide if you add the markup after (bottom) or before (top) the list
+	 */
+	function extra_tablenav( $which ) {
+		if ( 'top' != $which ) return;
+		$post_type = $this->model->get_transtable_post_types(true);
+		?>
+			<div class="alignleft actions bulkactions">
+				<select name="pt-filter" class="post-type-filter">
+					<option value="">Filter by Post Type</option>
+					<?php  foreach ($post_type as $pt) {
+					    $selected = '';
+					    if( $_REQUEST['pt-filter'] == $pt ){$selected = ' selected = "selected"';}
+					    ?>
+					    <option value="<?php echo $pt; ?>" <?php echo $selected; ?>><?php echo $pt; ?></option>
+					    <?php
+				    }
+					?>
+				</select>
+				<input type="submit" name="" id="pt_filter_btn" class="button" value="<?php echo __('Filter', 'falangw') ?>">
+			</div>
+		<?php
+	}
+
 
 	private function display_translation_post_action($item,$locale){
 		//only display action if post locale is set to all (or missing)
