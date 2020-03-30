@@ -431,7 +431,6 @@ class Falang {
 							}
 						}
 
-						if(get_post_meta($post_id,Falang_Core::get_prefix($locale).'published' , true)){$status = 'dashicons yes-alt';}
 						echo sprintf( '<a href="%1$s" target="_blank""><span class="falang_post_status %2$s">%3$s</span></a> ',
 							esc_url( add_query_arg(
 								array( 'page' => 'falang-translation', 'language' => $language->locale, 'action' => 'edit', 'post_id' => $post_id ),

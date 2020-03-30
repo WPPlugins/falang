@@ -54,9 +54,6 @@
     float: left;
     width : calc(55% - 75px - 150px);
 }
-#edit-translation .col-target input{
-    width: 90%;
-}
 #edit-translation .col-label{
     width: 75px;
     float: left;
@@ -296,3 +293,7 @@ img.tips {
 .falang_post_status.dashicons:before{position: absolute;right: 0;top:3px;}
 .falang_post_status.dashicons-marker{color: grey}
 .falang_post_status.dashicons-yes-alt{color: green}
+
+/* page listing post , products...*/
+.fixed .column-translation{width: 10%;}
+.fixed .column-id{width: 70px;}

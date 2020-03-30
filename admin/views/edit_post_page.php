@@ -13,6 +13,15 @@ use Falang\Factory\TranslatorFactory;
 $original_post = get_post($falang_original_post_id);
 $falang_model = new Falang_Model();
 
+$editor_settings_dest = array(
+	'wpautop' => false,
+);
+$editor_settings_source = array(
+	'wpautop' => false,
+	'readonly' => true
+);
+
+
 if ($falang_model->get_option('enable_service')){
 	TranslatorFactory::getTranslator($falang_target_language_locale);
 }
@@ -56,7 +65,7 @@ if ($falang_model->get_option('enable_service')){
 
                         <div class="col-target">
                             <?php if ($key == 'post_content') { ?>
-	                            <?php echo wp_editor($previous_value[0],$key);?>
+	                            <?php echo wp_editor($previous_value[0],$key,$editor_settings_dest);?>
                             <?php } else { ?>
                                 <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>">
                             <?php } ?>
@@ -74,7 +83,7 @@ if ($falang_model->get_option('enable_service')){
                                 <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>" style="display:none" >
 		                            <?php echo $original_post->{$key}; ?>
                                 </div>
-    	                        <?php echo wp_editor($original_post->{$key},'fake_original_value_'.$key,array('readonly' => true)); ?>
+    	                        <?php echo wp_editor($original_post->{$key},'fake_original_value_'.$key,$editor_settings_source); ?>
 	                        <?php }  else { ?>
                                 <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>">
 	                                <?php echo $original_post->{$key}; ?>

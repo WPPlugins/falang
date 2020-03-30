@@ -75,6 +75,17 @@ class Menu extends \WP_List_Table {
 		}
 	}
 
+	/**
+	 * Displays the id information in the column 'id'
+	 *
+	 * @since 1.0.6
+	 *
+	 * @param object $item
+	 * @return string
+	 */
+	public function column_id( $item ) {
+		return esc_html($item->ID);
+	}
 
 	/**
 	 * Gets the list of columns
@@ -96,6 +107,9 @@ class Menu extends \WP_List_Table {
 			$columns[$language->locale] =  $language->get_flag();
 
 		}
+
+		//add ID column to the end
+		$columns['id'] =  esc_html__( 'ID', 'falang' );
 
 		return $columns;
 	}

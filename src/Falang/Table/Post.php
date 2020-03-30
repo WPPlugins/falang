@@ -88,6 +88,17 @@ class Post extends \WP_List_Table {
 	}
 
 	/**
+	 * Displays the id information in the column 'id'
+	 *
+	 * @since 1.0.6
+	 *
+	 * @param object $item
+	 * @return string
+	 */
+	public function column_id( $item ) {
+		return esc_html($item->ID);
+	}
+	/**
 	 * Gets the list of columns
 	 *
 	 * @since 0.1
@@ -108,6 +119,9 @@ class Post extends \WP_List_Table {
 				$columns[$language->locale] = $language->get_flag();
 
 		}
+
+		//add ID column to the end
+        $columns['id'] =  esc_html__( 'ID', 'falang' );
 
 		return $columns;
 	}
@@ -147,7 +161,7 @@ class Post extends \WP_List_Table {
 		$s = empty( $_POST['s'] ) ? '' : wp_unslash( $_POST['s'] );
 		foreach ( $data as $key => $row ) {
 //			if ( ( -1 !== $this->selected_group && $row['context'] !== $this->selected_group ) || ( ! empty( $s ) && stripos( $row['name'], $s ) === false && stripos( $row['string'], $s ) === false ) ) {
-			if ( ( ! empty( $s ) && stripos( $row->post_title, $s ) === false && stripos( $row->post_title, $s ) === false ) ) {
+			if ( (!empty( $s ) && $row->ID != (int)$s)  && ( ! empty( $s ) && stripos( $row->post_title, $s ) === false) ) {
 				unset( $data[ $key ] );
 			}
 		}

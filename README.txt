@@ -5,7 +5,7 @@ Tags: multilanguage, multilingual, bilingual, language, translation, internation
 Requires at least: 4.7
 Tested up to: 5.3
 Requires PHP: 5.6
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,14 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+=1.0.6(30/03/2020)
+* add ID column to the post,term,menu translation page
+* fix display problem on post/page/woocommerce product page.....
+* fix bug on page to display published status
+* fix display for block content loose <p>
+* fix display on text input view in wp_editor
+
+
 =1.0.5
 * add post type filter in post translation page.
 
