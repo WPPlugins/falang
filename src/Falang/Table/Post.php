@@ -217,7 +217,7 @@ class Post extends \WP_List_Table {
 					<option value="">Filter by Post Type</option>
 					<?php  foreach ($post_type as $pt) {
 					    $selected = '';
-					    if( $_REQUEST['pt-filter'] == $pt ){$selected = ' selected = "selected"';}
+					    if( isset($_REQUEST['pt-filter']) && ($_REQUEST['pt-filter'] == $pt) ){$selected = ' selected = "selected"';}
 					    ?>
 					    <option value="<?php echo $pt; ?>" <?php echo $selected; ?>><?php echo $pt; ?></option>
 					    <?php

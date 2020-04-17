@@ -3,9 +3,9 @@ Contributors: sbouey
 Donate link: www.faboba.com/falangw/
 Tags: multilanguage, multilingual, bilingual, language, translation, international, localization, multi language, wpml, polylang
 Requires at least: 4.7
-Tested up to: 5.3
+Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,12 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+=1.0.7 (17/04/2020)
+* improve options translation speed and memory
+* fix 404 when show_slug is on
+* fix post notice translation.
+* add page_on_front to option translation
+
 =1.0.6(30/03/2020)
 * add ID column to the post,term,menu translation page
 * fix display problem on post/page/woocommerce product page.....

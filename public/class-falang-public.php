@@ -1082,8 +1082,8 @@ class Falang_Public extends Falang_Core{
 
 		} else if ($menu_item->type == 'custom') {
 
-//			if ($menu_item->title == 'language') {
-//
+			if ($menu_item->title == 'language') {
+
 //				static $languages, $language_index;
 //
 //				if (!isset($languages)) {
@@ -1114,8 +1114,8 @@ class Falang_Public extends Falang_Core{
 //				$menu_item->classes[] = $language->post_name;
 //
 //				$language_index++;
-//
-//			}
+
+			}
 
 			$menu_item = $this->translate_nav_menu_item($menu_item, true);
 
@@ -1268,7 +1268,10 @@ class Falang_Public extends Falang_Core{
 
 				if ($this->model->get_option('show_slug')) {
 
-					$this->canonical = false;
+					//sbou manage 404 images
+					if (!preg_match("/^.*\.(jpg|jpeg|png|gif|ico)$/i", $_SERVER['REQUEST_URI'])) {
+						$this->canonical = false;
+					}
 
 				}
 

@@ -65,9 +65,9 @@ if ($falang_model->get_option('enable_service')){
 
                         <div class="col-target">
                             <?php if ($key == 'post_content') { ?>
-	                            <?php echo wp_editor($previous_value[0],$key,$editor_settings_dest);?>
+	                            <?php echo wp_editor(isset($previous_value[0])?$previous_value[0]:'',$key,$editor_settings_dest);?>
                             <?php } else { ?>
-                                <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>">
+                                <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo isset($previous_value[0])?$previous_value[0]:''; ?>">
                             <?php } ?>
                         </div><!-- col-target -->
                         <div class="col-action">

@@ -169,10 +169,11 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
                     $ul = $("ul.falang-options");
                     url = ajaxurl;
                     action = "falang_export_options";
+                    option_name = '<?php echo $option_name;?>';
 
                     return $.ajax({
                         url: url,
-                        data: {action: action},
+                        data: {action: action, option_name: option_name},
                         success: function(data) {
                             $ul.on("click", ".handle, label", function() {
                                 $li = $(this).closest("li");
@@ -272,9 +273,12 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
                     return this.findTranslation(path, this.translation);
                 },
                 loadTranslations: function() {
+                    option_name = '<?php echo $option_name; ?>';
+
                     return $.ajax({
                         url: ajaxurl,
-                        data: {action: "falang_option_translations"},
+                        data: {action: "falang_option_translations", option_name: option_name },
+
                         success: function(translationData) {
                             explorer.translation = translationData;
                             $("ul.falang-options").on("explorer:open:endpoint", "li", function(e, args) {

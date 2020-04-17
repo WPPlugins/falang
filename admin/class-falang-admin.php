@@ -357,8 +357,17 @@ class Falang_Admin extends Falang_Rewrite {
 				}
 				break;
 			case 'options' :
+
 				$options_list_table      = new  \Falang\Table\FOptions( $this->model );
-				$translable_options_list = $this->get_options_to_translate();
+				if ( 'edit' === $action ) {
+						return $this->display_options_page();
+						break;
+				}
+				if ( isset($_POST['s']) && $_POST['s'] ) {
+					$translable_options_list = $this->get_options_to_translate($_POST['s'] );
+				} else {
+					$translable_options_list = $this->get_options_to_translate();
+				}
 				$options_list_table->prepare_items( $translable_options_list );
 
 				//need to laoad Translator for thibox don't work inside
@@ -367,12 +376,8 @@ class Falang_Admin extends Falang_Rewrite {
 					\Falang\Factory\TranslatorFactory::getTranslator( $this->model->get_default_locale() );
 				}
 
-				if ( 'edit' === $action ) {
-					return $this->display_options_page();
-				} else {
-					//default action for edit_language_page
-					$this->handle_options_actions( $action );
-				}
+				//default action for option_language_page
+				$this->handle_options_actions( $action );
 				break;
 		}
 
@@ -660,7 +665,12 @@ class Falang_Admin extends Falang_Rewrite {
 	public function ajax_export_options() {
 		global $wpdb;
 
-		$options = $wpdb->get_results( "SELECT option_name, option_value FROM $wpdb->options ORDER BY option_name" );
+		$option_name   = empty( $_GET['option_name'] ) ? '' : sanitize_text_field($_GET['option_name']);
+
+		$options = $wpdb->get_results(
+			$wpdb->prepare("SELECT option_name, option_value FROM $wpdb->options WHERE option_name = %s",
+				$option_name)
+		);
 
 		$unserialized_options = array();
 
@@ -1333,7 +1343,7 @@ class Falang_Admin extends Falang_Rewrite {
 
 
 	/**
-	 * Display the ajax string translation popup
+	 * Display the ajax option translation popup
 	 */
 	public function ajax_falang_option_translation() {
 		$name             = empty( $_GET['name'] ) ? '' : sanitize_key($_GET['name']);
@@ -1724,18 +1734,27 @@ class Falang_Admin extends Falang_Rewrite {
 
 	}
 
-	public function get_options_to_translate() {
+	public function get_options_to_translate($filter = null) {
 		global $wpdb;
 
 		$sql_blacklist = "option_name NOT IN ('" . implode( "', '", array_map( 'esc_sql', $this->get_options_blacklist() ) ) . "')";
 
-		$options = $wpdb->get_results( "
+		//TODO not nice filter
+		if ( empty( $filter ) ) {
+			$options = $wpdb->get_results( "
+				SELECT option_name as name, option_value as value
+				FROM $wpdb->options
+				WHERE option_name NOT LIKE '_transient%' AND option_name NOT LIKE '_site_transient%' AND option_name NOT LIKE '_wp_session%' AND $sql_blacklist 
+				ORDER BY option_name"
+			);
+		} else {
+			$options = $wpdb->get_results( "
 			SELECT option_name as name, option_value as value
 			FROM $wpdb->options
-			WHERE option_name NOT LIKE '_transient%' AND option_name NOT LIKE '_site_transient%' AND $sql_blacklist
+			WHERE option_name NOT LIKE '_transient%' AND option_name NOT LIKE '_site_transient%' AND option_name NOT LIKE '_wp_session%'  AND option_name like '%" . $filter . "%' AND  $sql_blacklist 
 			ORDER BY option_name"
-		);
-
+			);
+		}
 		return $options;
 
 	}
@@ -1806,7 +1825,7 @@ class Falang_Admin extends Falang_Rewrite {
 			'nav_menu_options',
 			'page_comments',
 			'page_for_posts',
-			'page_on_front',
+			//'page_on_front', need to be translatable TODO via option
 			'permalink_structure',
 			'ping_sites',
 			'posts_per_page',
@@ -1824,8 +1843,8 @@ class Falang_Admin extends Falang_Rewrite {
 			'start_of_week',
 			'sticky_posts',
 			'stylesheet',
-			'sublanguage_options',
-			'sublanguage_translations',
+			'falang_options',
+			'falang_translations',
 			'tag_base',
 			'template',
 			'theme_mods_twentyfifteen',
