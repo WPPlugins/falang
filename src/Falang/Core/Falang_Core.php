@@ -89,6 +89,10 @@ class Falang_Core {
 		return $this->version;
 	}
 
+	public function get_model(){
+		return $this->model;
+	}
+
 	/**
 	 * Register all filters needed for site and admin section
 	 *

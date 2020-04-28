@@ -68,7 +68,6 @@ class Falang {
 	 * @since    1.0.0
 	 */
 	public function __construct() {
-		global $falang;
 		if ( defined( 'FALANG_VERSION' ) ) {
 			$this->version = FALANG_VERSION;
 		} else {
@@ -81,6 +80,11 @@ class Falang {
 
 		//add_action( 'init' , array( $this, 'register_taxonony' ), 9 );
 		$this->register_taxonony();
+
+		// Plugin initialization
+		// Take no action before all plugins are loaded
+		add_action( 'plugins_loaded', array( $this, 'init' ), 1 );
+
 
 
 		if (is_admin()) {
@@ -301,6 +305,21 @@ class Falang {
 		add_action( 'wp_loaded', array( $this, 'add_filters' ), 5 );
 	}
 
+	/**
+	 * Falang initialization
+	 *
+	 *
+	 * @since 1.1
+	 */
+	public function init(){
+
+		if ( ! defined( 'FALANG_WPML_COMPAT' ) || FALANG_WPML_COMPAT ) {
+			require_once FALANG_EXT . '/wpml/wpml-compat.php';
+			FALANG_WPML_COMPAT::instance(); // WPML API
+			//FALANG_WPML_COMPAT::instance(); //TODO wpml-config.xml parisng not yet in use
+		}
+
+	}
 
 	public function add_filters() {
 		//TODO

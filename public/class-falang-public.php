@@ -41,6 +41,7 @@ class Falang_Public extends Falang_Core{
 	public function __construct( $plugin_name, $version ) {
 
 		parent::__construct($plugin_name, $version);
+
 		//change the locale language, based on the lang pass on the url.
 		add_filter('locale', array($this, 'get_locale'));
 		add_action('plugins_loaded', array($this, 'load'));
@@ -65,7 +66,7 @@ class Falang_Public extends Falang_Core{
 			}
 
 			// from sublanguage current (parent)
-			add_action( 'parse_query', array( $this, 'parse_query' ) );
+			add_action('parse_query', array( $this, 'parse_query' ) );
 			add_filter('get_object_terms', array($this, 'filter_get_object_terms'), 10, 4);
 			add_filter('get_term', array($this, 'translate_get_term'), 10, 2); // hard translate term
 			add_filter('get_terms', array($this, 'translate_get_terms'), 10, 3); // hard translate terms
@@ -91,9 +92,9 @@ class Falang_Public extends Falang_Core{
 			add_filter('wp_setup_nav_menu_item', array($this, 'translate_menu_nav_item'));
 			add_filter('wp_nav_menu_objects', array($this, 'filter_nav_menu_objects'), 10, 2); // -> @from 1.0. Filter list for hidden items
 			add_filter('tag_cloud_sort', array($this,'translate_tag_cloud'), 10, 2);
-			add_filter( 'query_vars', array($this,'query_vars') );
+			add_filter('query_vars', array($this,'query_vars') );
 			add_action('init', array($this, 'init'));
-			add_action( 'widgets_init', array($this, 'register_widget'));
+			add_action('widgets_init', array($this, 'register_widget'));
 
 			//TODO check translate the post and the page.
 //			add_filter('the_posts', array($this, 'translate_the_posts'), 10, 2);

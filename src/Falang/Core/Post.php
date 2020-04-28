@@ -373,6 +373,7 @@ class Post {
 
 	/**
 	 * get post field translation if it exists
+	 * TODO check this method to improve front performance
 	 *
 	 * @from 1.0
 	 *
@@ -383,19 +384,31 @@ class Post {
 	 */
 	public function get_post_field_translation($post, $field, $language = null) {
 		global $falang_core;
-		if ($falang_core->is_default($language)) {
-			return $post->$field;
+
+		//front-part
+		if ($falang_core instanceof \Falang_Public) {
+			if ( $falang_core->is_default( $language ) ) {
+				return $post->$field;
+			}
+
+			if ( isset( $language ) && $this->is_post_type_translatable( $post->post_type ) && in_array( $field, $this->get_post_type_fields( $post->post_type ) ) ) {
+				//get translation publish //$this->>is_published() ne marche pas car Post n'est pas initilisé en front
+				$published = get_post_meta( $post->ID, Falang_Core::get_prefix( $language->locale ) . 'published', true );
+				if ( $published ) {
+					return get_post_meta( $post->ID, Falang_Core::get_prefix( $language->locale ) . $field, true );
+				} else {
+					return $post->$field;
+				}
+			} else {
+				return $post->$field;
+			}
 		}
 
-//		if (!$this->is_default($language) && $this->is_post_type_translatable($post->post_type) && in_array($field, $this->get_post_type_fields($post->post_type))) {
-		if (isset($language) && $this->is_post_type_translatable($post->post_type) && in_array($field, $this->get_post_type_fields($post->post_type))) {
+		if ($falang_core instanceof \Falang_Admin) {
 			return get_post_meta($post->ID,  Falang_Core::get_prefix($language->locale) . $field, true);
-		} else {
-
-			return $post->$field;
-
 		}
 
+		return $post->$field;
 	}
 
 

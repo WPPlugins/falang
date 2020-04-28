@@ -30,7 +30,7 @@ class FStrings extends \WP_List_Table {
 	public function __construct(Falang_Model $model) {
 		parent::__construct(
 			array(
-				'plural' => 'Posts', // Do not translate ( used for css class )
+				'plural' => 'Strings translations', // Do not translate ( used for css class )
 				'ajax'   => false,
 			)
 		);
@@ -38,7 +38,17 @@ class FStrings extends \WP_List_Table {
 		$this->language_list = $this->model->get_languages_list(array( 'hide_default' => true));
 		$this->strings = FString::get_strings();
 		$this->groups = array_unique( wp_list_pluck( $this->strings, 'context' ) );
-		$this->selected_group = empty( $_GET['group'] ) || ! in_array( $_GET['group'], $this->groups ) ? -1 : sanitize_key($_GET['group']);
+
+		$this->selected_group = -1;
+
+		if ( ! empty( $_REQUEST['group'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$group = sanitize_text_field( wp_unslash( $_REQUEST['group'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			if ( in_array( $group, $this->groups ) ) {
+				$this->selected_group = $group;
+			}
+		}
+
+
 
 	}
 
@@ -157,12 +167,9 @@ class FStrings extends \WP_List_Table {
 	public function prepare_items() {
 		$data = $this->strings;
 
-		// Filter for search string
-		$s = empty( $_POST['s'] ) ? '' : wp_unslash( $_POST['s'] );
-		foreach ( $data as $key => $row ) {
-			if ( ( -1 !== $this->selected_group && $row['context'] !== $this->selected_group ) || ( ! empty( $s ) && stripos( $row['name'], $s ) === false && stripos( $row['string'], $s ) === false ) ) {
-				unset( $data[ $key ] );
-			}
+		// Filter by selected group
+		if ( -1 !== $this->selected_group ) {
+			$data = wp_list_filter( $data, array( 'context' => $this->selected_group ) );
 		}
 
 		// Load translations
@@ -173,6 +180,21 @@ class FStrings extends \WP_List_Table {
 			foreach ( $data as $key => $row ) {
 				$data[ $key ]['translations'][ $language->locale ] = $mo->translate( $row['string'] );
 				$data[ $key ]['row'] = $key; // Store the row number for convenience
+			}
+		}
+
+		// Filter for search string
+		$s = empty( $_REQUEST['s'] ) ? '' : wp_unslash( $_REQUEST['s'] );
+		if ( ! empty( $s ) ) {
+
+			// Search in translations
+			//TODO not yet implemented.
+			//$in_translations = $this->search_in_translations( $mo, $s );
+
+			foreach ( $data as $key => $row ) {
+				if ( ( - 1 !== $this->selected_group && $row['context'] !== $this->selected_group ) || ( ! empty( $s ) && stripos( $row['name'], $s ) === false && stripos( $row['string'], $s ) === false ) ) {
+					unset( $data[ $key ] );
+				}
 			}
 		}
 
@@ -235,7 +257,7 @@ class FStrings extends \WP_List_Table {
 		foreach ( $this->groups as $group ) {
 			printf(
 				'<option value="%s"%s>%s</option>' . "\n",
-				esc_attr( urlencode( $group ) ),
+				esc_attr( sanitize_text_field( $group ) ),
 				$this->selected_group === $group ? ' selected="selected"' : '',
 				esc_html( $group )
 			);
@@ -249,21 +271,34 @@ class FStrings extends \WP_List_Table {
 	private function display_translation_string_action($item,$locale) {
 		$language_list_locale = $this->model->get_available_locales(array('exclude' => 'all'));
 
-		$out = format_to_edit($item['translations'][$locale]);
+		//get translation title
+		if (strcmp($item['translations'][$locale],$item['string']) !== 0){
+			$out = format_to_edit($item['translations'][$locale]);
+		} else {
+			$out = '<i style="color: grey">'.format_to_edit($item['translations'][$locale]).'</i>';
+		}
+
+
+		$url_params ='admin-ajax.php';
+		$url_params = add_query_arg('row',$item["row"],$url_params);
+		$url_params = add_query_arg('language',$locale,$url_params);
+		if ( isset($_REQUEST['s']) )	$return_url = add_query_arg( 's', 	sanitize_text_field($_REQUEST['s']), $url_params );
+		if ( isset($_REQUEST['group']) )	$return_url = add_query_arg( 'group', 	sanitize_text_field($_REQUEST['group']), $url_params );
+
 
 		$actions = array(
 			'edit'   => sprintf(
 				'<a class="thickbox" href="%s">%s</a>',
 				//esc_attr__( 'Edit', 'falang' ),
-				esc_url( admin_url('admin-ajax.php?action=falang_string_translation&width=800&height=400&amp;row=' . $item["row"] . '&amp;language=' . $locale ) ),
+				esc_url( wp_nonce_url(add_query_arg(array('action' => 'falang_string_translation','width' => 800, 'height' => 400), $url_params ) )),
 				esc_html__( 'Edit', 'falang' )
 			),
 			'delete' => sprintf(
-				'<a class="ajax-delete-action"  title="%s" href="%s">%s</a>',
-				esc_attr__( 'Delete this translation postdata', 'falang' ),
-				wp_nonce_url( 'admin-ajax.php?action=falang_string_delete_translation&amp;row=' . $item["row"] . '&amp;language=' . $locale, 'delete-term-translation' ),
+				'<a class="ajax-delete-action"  title="%1$s" href="%2$s">%3$s</a>',
+				/*$1%s*/ esc_attr__( 'Delete this translation', 'falang' ),
+				/*$2%s*/ wp_nonce_url(add_query_arg('action','falang_string_delete_translation',$url_params)),
 				//esc_js( __( 'You are about to permanently delete this translation. Are you sure?', 'falang' ) ),
-				esc_html__( 'Delete', 'falang' )
+				/*$3%s*/ esc_html__( 'Delete', 'falang' )
 			),
 		);
 

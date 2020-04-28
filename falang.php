@@ -16,7 +16,7 @@
  * Plugin Name:       Falang
  * Plugin URI:        www.faboba.com/falangw/
  * Description:       Adds multilingual capability to WordPress
- * Version:           1.0.7
+ * Version:           1.1
  * Author:            Faboba
  * Author URI:        www.faboba.com
  * License:           GPL-2.0+
@@ -35,13 +35,14 @@ require_once( dirname( __FILE__ ) . '/vendor/autoload.php' );
 /**
  * Currently plugin version.
  */
-define( 'FALANG_VERSION', '1.0.7' );
+define( 'FALANG_VERSION', '1.1' );
 define( 'FALANG_MIN_WP_VERSION', '4.7' );
 define( 'FALANG_FILE', __FILE__ ); // this file
 define( 'FALANG_BASENAME', plugin_basename( FALANG_FILE ) ); // plugin name as known by WP
 define( 'FALANG_DIR', dirname( FALANG_FILE ) ); // our directory
 define( 'FALANG_ADMIN', FALANG_DIR . '/admin');
 define( 'FALANG_INC', FALANG_DIR . '/includes');
+define( 'FALANG_EXT', FALANG_DIR . '/ext');
 define ('FALANG_ADMIN_URL', plugins_url('falang/admin'));
 
 
@@ -74,6 +75,11 @@ require_once ABSPATH . 'wp-admin/includes/plugin.php';
  * admin-specific hooks, and public-facing site hooks.
  */
 require plugin_dir_path( __FILE__ ) . 'includes/class-falang.php';
+
+/**
+ *  The api class
+ */
+require plugin_dir_path( __FILE__ ) . 'includes/api.php';
 
 /**
  * Begins execution of the plugin.

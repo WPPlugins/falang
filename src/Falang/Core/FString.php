@@ -97,9 +97,9 @@ class FString {
 
 		/**
 		 * Filter the list of strings registered for translation
-		 * Mainly for use by our PLL_WPML_Compat class
+		 * Mainly for use by our FALANG_WPML_Compat class
 		 *
-		 * @since 1.0.2
+		 * @since 1.1
 		 *
 		 * @param array $strings list of strings
 		 */
@@ -111,7 +111,7 @@ class FString {
 	/**
 	 * Performs the sanitization ( before saving in DB ) of default strings translations
 	 *
-	 * @since 1.6
+	 * @since 1.1
 	 *
 	 * @param string $translation translation to sanitize
 	 * @param string $name        unique name for the string
@@ -125,11 +125,11 @@ class FString {
 		}
 
 		if ( $name == self::$default_strings['widget_title'] ) {
-			$translation = strip_tags( $translation );
+			$translation = sanitize_text_field( $translation );
 		}
 
 		if ( $name == self::$default_strings['widget_text'] && ! current_user_can( 'unfiltered_html' ) ) {
-			$translation = wp_unslash( wp_filter_post_kses( addslashes( $translation ) ) ); // wp_filter_post_kses() expects slashed
+			$translation = wp_kses_post( $translation );
 		}
 
 		return $translation;

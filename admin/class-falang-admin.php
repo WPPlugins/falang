@@ -90,6 +90,8 @@ class Falang_Admin extends Falang_Rewrite {
 
 		//update string translation
 		add_action( 'wp_ajax_falang_string_update_translation', array( &$this, 'ajax_update_string_translation' ) );
+		//ajax delete post
+		add_action( 'wp_ajax_falang_string_delete_translation', array( &$this, 'ajax_falang_string_delete_translation' ) );
 
 		//update option translation
 		add_action( 'wp_ajax_falang_option_update_translation', array( &$this, 'ajax_update_option_translation' ) );
@@ -496,7 +498,7 @@ class Falang_Admin extends Falang_Rewrite {
 	public function handle_strings_actions( $action ) {
 		$request_action = $this->request_action();
 
-		// save string
+		// save string (normally done directoy by ajax
 		if ( $request_action == 'falang_save_string' ) {
 			//check_admin_referer( 'falang_save_pody' );
 			//$this->save_translation_string();
@@ -1051,6 +1053,12 @@ class Falang_Admin extends Falang_Rewrite {
 
 	}
 
+	/**
+	 * Saves the strings translations in DB
+	 * Optionaly clean the DB
+	 *
+	 * @since 0.9
+	 */
 	public function save_string_translation() {
 		$row             = empty( $_POST['row'] ) ? '' : sanitize_text_field($_POST['row']);
 		$translation     = empty( $_POST['translation'] ) ? '' : sanitize_textarea_field($_POST['translation']);
@@ -1076,6 +1084,7 @@ class Falang_Admin extends Falang_Rewrite {
 		 */
 
 		//$translation = apply_filters( 'falang_sanitize_string_translation', $translation, $this->strings[ $key ]['name'], $context );
+		//$translation = FString::sanitize_string_translation($translation,$context);
 
 		$falang_mo->add_entry( $falang_mo->make_entry( $orginal_value, $translation ) );
 
@@ -1105,7 +1114,6 @@ class Falang_Admin extends Falang_Rewrite {
 
 		return true;
 	}
-
 
 	public function save_option_translation(){
 		$option_name =  empty( $_POST['name'] ) ? '' : sanitize_text_field($_POST['name']); ;
@@ -1341,6 +1349,55 @@ class Falang_Admin extends Falang_Rewrite {
 		wp_die();
 	}
 
+	/**
+	 * Delete ajax string translation
+	 */
+	public function ajax_falang_string_delete_translation() {
+
+		$response          = new stdClass();
+		$response->success = true;
+		$response->success = $this->string_delete_translation();
+		if ( $response->success ) {
+			$response->message = esc_html__( 'String translation deleted', 'falang' );
+		} else {
+			$response->message = esc_html__( 'String translation not deleted', 'falang' );
+		}
+		$this->return_json( $response );
+		exit();
+
+	}
+
+	public function string_delete_translation() {
+		$row             = empty( $_GET['row'] ) ? '' : sanitize_key($_GET['row']);
+		$locale        = empty($_GET['language']) ? '' : sanitize_html_class($_GET['language']); //locale
+
+		if ( wp_verify_nonce( $_GET['_wpnonce']) &&
+		     ! empty( $row ) &&
+		     ! empty( $locale )
+		) {
+			$language = $this->model->get_language_by_locale( $locale );
+
+			$falang_mo = new Falang_Mo();
+			$falang_mo->import_from_db( $language );
+
+			$new_mo = new Falang_Mo();
+
+			$strings = FString::get_strings();
+
+			foreach ( $strings as $key => $string ) {
+				if ($row != $key) {
+					$new_mo->add_entry( $falang_mo->make_entry( $string['string'], $falang_mo->translate( $string['string'] ) ) );
+				}
+			}
+
+			$new_mo->export_to_db( $language );
+
+			return true;
+
+		}
+		return false;
+
+	}
 
 	/**
 	 * Display the ajax option translation popup
@@ -1824,7 +1881,7 @@ class Falang_Admin extends Falang_Rewrite {
 			'moderation_notify',
 			'nav_menu_options',
 			'page_comments',
-			'page_for_posts',
+			//'page_for_posts', need to be translatable TODO via option
 			//'page_on_front', need to be translatable TODO via option
 			'permalink_structure',
 			'ping_sites',
