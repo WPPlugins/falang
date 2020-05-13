@@ -5,7 +5,7 @@ Tags: multilanguage, multilingual, bilingual, language, translation, internation
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.1
+Stable tag: 1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,15 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+=1.2 (12/05/2020)
+* add print_language_switch action (display switcher by code in template)
+* add language image on post translation page
+* change source and target position
+* add hide source on post translation page
+* add filter by language in widget
+* add first activation notice
+* modify display in translation page
+
 =1.1 (28/04/2020)
 * add wpml compatiblity for string translation <3.2 and >3.2
 * add filter by string context

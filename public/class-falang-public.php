@@ -13,6 +13,7 @@
 use Falang\Core\Falang_Core;
 use Falang\Core\Language;
 use Falang\Core\Falang_Mo;
+use Falang\Core\Cache;
 
 /**
  * The public-facing functionality of the plugin.
@@ -31,6 +32,8 @@ class Falang_Public extends Falang_Core{
 	 */
 	var $canonical = true;
 
+	private $cache;
+
 	/**
 	 * Initialize the class and set its properties.
 	 *
@@ -41,6 +44,8 @@ class Falang_Public extends Falang_Core{
 	public function __construct( $plugin_name, $version ) {
 
 		parent::__construct($plugin_name, $version);
+
+		$this->cache = new Cache();
 
 		//change the locale language, based on the lang pass on the url.
 		add_filter('locale', array($this, 'get_locale'));
@@ -96,6 +101,11 @@ class Falang_Public extends Falang_Core{
 			add_action('init', array($this, 'init'));
 			add_action('widgets_init', array($this, 'register_widget'));
 
+			// Filters the widgets according to the current language
+			add_filter( 'widget_display_callback', array( $this, 'widget_display_callback' ), 10, 2 );
+			add_filter( 'sidebars_widgets', array( $this, 'sidebars_widgets' ) );
+
+
 			//TODO check translate the post and the page.
 //			add_filter('the_posts', array($this, 'translate_the_posts'), 10, 2);
 //			add_filter('get_pages', array($this, 'translate_the_pages'), 10, 2);
@@ -134,6 +144,10 @@ class Falang_Public extends Falang_Core{
 
 		// print hreflang in template head
 //		add_action('wp_head', array($this, 'print_hreflang'));
+
+		//API
+		add_action('falang_print_language_switch', array($this, 'print_language_switch'));
+		add_filter('falang_custom_translate', array($this, 'custom_translate'), 10, 3);
 
 		/**
 		 * Hook called after initializing most hooks and filters
@@ -1177,6 +1191,158 @@ class Falang_Public extends Falang_Core{
 		}
 
 		return $sorted_menu_items;
+	}
+
+	/**
+	 * Print language switch
+	 *
+	 * hook for 'falang_print_language_switch'
+	 *
+	 * @from 1.0
+	 */
+	public function print_language_switch($context = null) {
+		$languages = $this->model->get_languages_list();
+		if (has_action('print_custom_language_switch')) {
+
+			/**
+			 * Customize language switch output
+			 *
+			 * @from 1.2
+			 *
+			 * @param array of languages
+			 * @param Falang_site $this The Falang instance.
+			 * @param mixed context
+			 */
+			do_action_ref_array('print_custom_language_switch', array($languages, $this, $context));
+
+		} else {
+
+			$output = '<ul class="falang-language-switcher">';
+
+
+			foreach ($languages as $language) {
+
+				$class = array();
+				$flag_url = '';
+				if ( $this->is_default($language)) {
+					$class[] = ' current';
+				}
+
+
+				$file = FALANG_DIR.'/flags/' . $language->flag_code . '.png';
+				if ( ! empty( $language->flag_code ) && file_exists( $file) ) {
+					$flag_url = plugins_url( 'flags/'.$language->flag_code . '.png', FALANG_FILE );
+				}
+
+				/**
+				 * Filter language name
+				 *
+				 * @from 1.2
+				 *
+				 * @param string language name
+				 * @param WP_Post language custom post
+				 */
+				//display flag
+				$output .= sprintf(
+					'<li><a class="%1$s" href="%2$s"><img src="%3$s" alt="%4$s"/>%5$s</a></li>',
+					implode(" ", $class),
+					$this->get_translated_url($language),
+					$flag_url,
+					$language->name,
+					'');
+
+				//display language name
+//				$output .= sprintf('<li class="%s%s"><a href="%s">%s</a></li>',
+//					$language->name,
+//					($this->is_default($language) ? ' current' : ''),
+//					$this->get_translated_url($language),
+//					apply_filters('falang_language_name', $language->name, $language)
+//				);
+
+			}
+
+			$output .= '</ul>';
+
+			echo $output;
+
+		}
+
+	}
+
+	/**
+	 * Custom translation. Falang API
+	 *
+	 * Filter for 'falang_custom_translate'
+	 *
+	 * @from 1.0
+	 */
+	public function custom_translate($content, $callback, $args = null) {
+
+		if ($this->has_language()) {
+
+			return call_user_func($callback, $content, $this->model->get_languages_list(), $this, $args);
+
+		}
+
+		return $content;
+	}
+
+	public function get_translated_url( $language ) {
+		$args = array(
+			'using_permalinks' => (bool) get_option( 'permalink_structure' ),
+		);
+		global $wp_query, $wp_rewrite;
+
+		$query_object = get_queried_object();
+
+
+		$this->set_language($language); // -> pretend this is the current language
+
+		$link = '';
+
+		if ( is_category() || is_tag() || is_tax() ) {
+
+			$original_term = get_term( $query_object->term_id, $query_object->taxonomy );
+
+			$link = get_term_link( $original_term, $original_term->taxonomy );
+
+		} else if ( is_post_type_archive() ) {
+
+			$link = get_post_type_archive_link( get_post_type() );
+
+		} else if ( is_singular() || $wp_query->is_posts_page ) {
+
+			$link = get_permalink( $query_object->ID );
+
+		} else if ( is_date() ) {
+
+			if ( is_day() ) {
+				$link = get_day_link( get_query_var( 'year' ), get_query_var( 'monthnum' ), get_query_var( 'day' ) );
+			} else if ( is_month() ) {
+				$link = get_month_link( get_query_var( 'year' ), get_query_var( 'monthnum' ) );
+			} else if ( is_year() ) {
+				$link = get_year_link( get_query_var( 'year' ) );
+			} else {
+				$link = home_url( '/' );
+			}
+
+		} else if ( is_author() ) {
+
+			$link = get_author_posts_url( get_user_by( 'slug', get_query_var( 'author_name' ) )->ID );
+
+		} else if ( is_search() ) {
+
+			$link = get_search_link( get_search_query() );
+
+		} else { // is_home, is_404
+
+			$link = home_url( '/' );
+
+		}
+
+		$this->restore_language();
+
+		return $link;
 	}
 
 	/**
@@ -2401,5 +2567,70 @@ class Falang_Public extends Falang_Core{
 
 	}
 
+	/**
+	 * Filters the widgets according to the current language
+	 * Don't display if a language filter is set and this is not the current one
+	 *
+	 * @since 1.2
+	 *
+	 * @param array  $instance Widget settings
+	 * @param object $widget   WP_Widget object
+	 * @return bool|array false if we hide the widget, unmodified $instance otherwise
+	 */
+	public function widget_display_callback( $instance, $widget ) {
+		// FIXME it looks like this filter is useless, now the we use the filter sidebars_widgets
+		$test = $this->get_current_language();
+		return ! empty( $instance['falang_lang'] ) && $instance['falang_lang'] != $this->get_current_language()->locale ? false : $instance;
+	}
+
+	/**
+	 * Remove widgets from sidebars if they are not visible in the current language
+	 * Needed to allow is_active_sidebar() to return false if all widgets are not for the current language. See #54
+	 *
+	 * @since 1.2 The result is cached as the function can be very expensive in case there are a lot of widgets
+	 *
+	 * @param array $sidebars_widgets An associative array of sidebars and their widgets
+	 * @return array
+	 */
+	public function sidebars_widgets( $sidebars_widgets ) {
+		global $wp_registered_widgets;
+
+		if ( empty( $wp_registered_widgets ) ) {
+			return $sidebars_widgets;
+		}
+
+		$cache_key         = md5( maybe_serialize( $sidebars_widgets ) );
+		$_sidebars_widgets = $this->cache->get( "sidebars_widgets_{$cache_key}" );
+
+		if ( false !== $_sidebars_widgets ) {
+			return $_sidebars_widgets;
+		}
+
+		foreach ( $sidebars_widgets as $sidebar => $widgets ) {
+			if ( 'wp_inactive_widgets' === $sidebar || empty( $widgets ) ) {
+				continue;
+			}
+
+			foreach ( $widgets as $key => $widget ) {
+				// Nothing can be done if the widget is created using pre WP2.8 API :(
+				// There is no object, so we can't access it to get the widget options
+				if ( ! isset( $wp_registered_widgets[ $widget ]['callback'] ) || ! is_array( $wp_registered_widgets[ $widget ]['callback'] ) || ! isset( $wp_registered_widgets[ $widget ]['callback'][0] ) || ! is_object( $wp_registered_widgets[ $widget ]['callback'][0] ) || ! method_exists( $wp_registered_widgets[ $widget ]['callback'][0], 'get_settings' ) ) {
+					continue;
+				}
+
+				$widget_settings = $wp_registered_widgets[ $widget ]['callback'][0]->get_settings();
+				$number          = $wp_registered_widgets[ $widget ]['params'][0]['number'];
+
+				// Remove the widget if not visible in the current language
+				if ( ! empty( $widget_settings[ $number ]['falang_lang'] ) && $widget_settings[ $number ]['falang_lang'] !== $this->get_current_language()->locale ) {
+					unset( $sidebars_widgets[ $sidebar ][ $key ] );
+				}
+			}
+		}
+
+		$this->cache->set( "sidebars_widgets_{$cache_key}", $sidebars_widgets );
+
+		return $sidebars_widgets;
+	}
 
 }

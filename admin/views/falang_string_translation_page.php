@@ -130,45 +130,45 @@ if ($falang_model->get_option('enable_service')){
 			&nbsp;
 		</div>
 		<div class="col-title">
-			<div class="col-target">
-				<h3><?php echo esc_html__( 'Translations Destination', 'falang' ); ?></h3>
-			</div><!-- col-target -->
+            <div class="col-source">
+                <h3><?php echo esc_html__( 'Source', 'falang' ); ?></h3>
+            </div><!-- col-source -->
 			<div class="col-action">
-				<h3><?php echo esc_html__( 'Action', 'falang' ); ?></h3>
+				&nbsp;
 			</div><!-- col-action -->
-			<div class="col-source">
-				<h3><?php echo esc_html__( 'Translations Source', 'falang' ); ?></h3>
-			</div><!-- col-source -->
+            <div class="col-target">
+                <h3><?php echo esc_html__( 'Target', 'falang' ); ?></h3>
+            </div><!-- col-target -->
 		</div>
 	</div>
 		<div class="row">
 			<div class="col-label">
 				<label><?php echo  _($tdata['name']);?></label>
 			</div>
-			<div class="col-target">
+            <div class="col-source">
+                <div id="original_value_translation" name="original_value_translation" style="display: none">
+					<?php echo  $tdata['string']; ?>
+                </div>
 				<?php if ($tdata['multiline']) { ?>
-					<textarea name="translation" id="translation"  cols="22" rows="4"><?php echo $translation;?></textarea>
+                    <textarea name="fake_original_value" id="fake_original_value"  cols="22" rows="4" readonly><?php echo $tdata['string']?></textarea>
 				<?php } else { ?>
-					<input type="text" name="translation" id="translation" value="<?php echo $translation; ?>">
+                    <input type="text" name="fake_original_value" id="fake_original_value" value="<?php echo $tdata['string']; ?>" readonly class="falang">
 				<?php } ?>
-			</div>
+            </div>
 			<div class="col-action">
-				<button class="button-secondary button-copy" onclick="copyToTranslation('translation','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><?php echo  __( 'Copy', 'falang' ) ?></button>
+				<button class="button-secondary button-copy" onclick="copyToTranslation('translation','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
 				<!-- add yandex button -->
 				<?php if ($falang_model->get_option('enable_service') == '1') { ?>
-					<button class="button-secondary button-copy" onclick="copyToTranslation('translation','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><?php echo  __( 'Yandex', 'falang' ) ?></button>
+					<button class="button-secondary button-copy" onclick="copyToTranslation('translation','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
 				<?php } ?>
 			</div>
-			<div class="col-source">
-				<div id="original_value_translation" name="original_value_translation" style="display: none">
-					<?php echo  $tdata['string']; ?>
-				</div>
+            <div class="col-target">
 				<?php if ($tdata['multiline']) { ?>
-					<textarea name="fake_original_value" id="fake_original_value"  cols="22" rows="4" readonly><?php echo $tdata['string']?></textarea>
+                    <textarea name="translation" id="translation"  cols="22" rows="4"><?php echo $translation;?></textarea>
 				<?php } else { ?>
-					<input type="text" name="fake_original_value" id="fake_original_value" value="<?php echo $tdata['string']; ?>" readonly>
+                    <input type="text" name="translation" id="translation" value="<?php echo $translation; ?>" class="falang">
 				<?php } ?>
-			</div>
+            </div>
 		</div>
 	<div class="row action">
 		<a href="#" class="button button-primary action-cancel"><?php echo __( 'Cancel', 'falang' );?> </a>

@@ -65,7 +65,7 @@ class Walker_Dropdown extends \Walker {
 	 * List of parameters accepted in $args:
 	 *
 	 * flag     => display the selected language flag in front of the dropdown if set to 1, defaults to 0
-	 * value    => the language field to use as value attribute, defaults to 'slug'
+	 * value    => the language field to use as value attribute, defaults to 'locale'
 	 * selected => the selected value, mandatory
 	 * name     => the select name attribute, defaults to 'lang_choice'
 	 * id       => the select id attribute, defaults to $args['name']
@@ -81,9 +81,9 @@ class Walker_Dropdown extends \Walker {
 		//TODO check what to do when no args is set
 		$output = '';
 		if ( isset( $args[0] ) && is_array( $args[0] ) ) {
-			$args = wp_parse_args( $args[0], array( 'value' => 'slug', 'name' => 'language_choice' ) );
+			$args = wp_parse_args( $args[0], array( 'value' => 'locale', 'name' => 'language_choice' ) );
 		} else {
-			$args = wp_parse_args( $args, array( 'value' => 'slug', 'name' => 'language_choice' ) );
+			$args = wp_parse_args( $args, array( 'value' => 'locale', 'name' => 'language_choice' ) );
 		}
 
 		if ( ! empty( $args['flag'] ) ) {

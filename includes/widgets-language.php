@@ -86,6 +86,7 @@ class Falang_Widget_Language_Switcher extends WP_Widget {
 	function form( $instance ) {
 		$instance = wp_parse_args( (array) $instance, array( 'title' => '' ) );
 		$title = strip_tags( $instance['title'] );
+
 		?>
 		<!-- title -->
 		<p>

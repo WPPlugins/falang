@@ -43,18 +43,21 @@ if ($falang_model->get_option('enable_service')){
 	        <?php echo __('Published', 'falang'); ?>
             <!-- value not submited when unchecked-->
             <input type="checkbox" name="published"  id="published" value="1" <?php echo $falang_post->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
+            <br/>
+            <br/>
+            <button id="toogle-source-panel" class="button button-primary" data-show-reference="<?php echo __( 'Show Reference', 'falang' );?>" data-hide-reference="<?php echo __( 'Hide Reference', 'falang' );?>"><?php echo __( 'Hide Reference', 'falang' );?></button>
 	    </div>
         <div id="col-container">
             <div class="col-title">
-                <div class="col-target">
-                    <h3><?php echo esc_html__( 'Translations Destination', 'falang' ); ?></h3>
-                </div><!-- col-target -->
-                <div class="col-action">
-                    <h3><?php echo esc_html__( 'Action', 'falang' ); ?></h3>
-                </div><!-- col-action -->
                 <div class="col-source">
-                    <h3><?php echo esc_html__( 'Translations Source', 'falang' ); ?></h3>
+                    <h3><?php echo esc_html__( 'Source', 'falang' ); ?></h3>
                 </div><!-- col-source -->
+                <div class="col-action">
+                    &nbsp;
+                </div><!-- col-action -->
+                <div class="col-target">
+                    <h3><?php echo esc_html__( 'Target : ', 'falang' ).$falang_target_language_locale; ?></h3>
+                </div><!-- col-target -->
             </div>
                 <?php foreach ($falang_post->fields as $key) { ?>
                     <?php $search_metakey = Falang_Core::get_prefix($falang_target_language_locale).$key?>
@@ -63,33 +66,35 @@ if ($falang_model->get_option('enable_service')){
 
                         <h2><?php echo $key ?></h2>
 
-                        <div class="col-target">
-                            <?php if ($key == 'post_content') { ?>
-	                            <?php echo wp_editor(isset($previous_value[0])?$previous_value[0]:'',$key,$editor_settings_dest);?>
-                            <?php } else { ?>
-                                <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo isset($previous_value[0])?$previous_value[0]:''; ?>">
-                            <?php } ?>
-                        </div><!-- col-target -->
-                        <div class="col-action">
-                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><?php echo  __( 'Copy', 'falang' ) ?></button>
-                            <!-- add yandex button -->
-		                    <?php if ($falang_model->get_option('enable_service') == '1') { ?>
-                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><?php echo  __( 'Yandex', 'falang' ) ?></button>
-		                    <?php } ?>
-                        </div><!-- col-action -->
                         <div class="col-source">
                             <!-- with wp_editor like post_content hide the orignal value (translate/copy problem encoding) -->
-	                        <?php if ($key == 'post_content') { ?>
+		                    <?php if ($key == 'post_content') { ?>
                                 <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>" style="display:none" >
-		                            <?php echo $original_post->{$key}; ?>
+				                    <?php echo $original_post->{$key}; ?>
                                 </div>
-    	                        <?php echo wp_editor($original_post->{$key},'fake_original_value_'.$key,$editor_settings_source); ?>
-	                        <?php }  else { ?>
-                                <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>">
-	                                <?php echo $original_post->{$key}; ?>
+			                    <?php echo wp_editor($original_post->{$key},'fake_original_value_'.$key,$editor_settings_source); ?>
+		                    <?php }  else { ?>
+                                <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>" style="display: inline-block">
+				                    <?php echo $original_post->{$key}; ?>
                                 </div>
-                            <?php }  ?>
+		                    <?php }  ?>
                         </div><!-- col-source -->
+
+                        <div class="col-action">
+                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
+                            <!-- add yandex button -->
+		                    <?php if ($falang_model->get_option('enable_service') == '1') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+		                    <?php } ?>
+                        </div><!-- col-action -->
+
+                        <div class="col-target">
+		                    <?php if ($key == 'post_content') { ?>
+			                    <?php echo wp_editor(isset($previous_value[0])?$previous_value[0]:'',$key,$editor_settings_dest);?>
+		                    <?php } else { ?>
+                                <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo isset($previous_value[0])?$previous_value[0]:''; ?>" class="falang">
+		                    <?php } ?>
+                        </div><!-- col-target -->
                     </div><!-- row -->
                 <?php }//foreach ?>
 	        <?php foreach ($falang_translated_metakeys as $key) { ?>
@@ -97,21 +102,21 @@ if ($falang_model->get_option('enable_service')){
 		        <?php $previous_value = isset($falang_post->metakey[$search_metakey])?$falang_post->metakey[$search_metakey]:''; ?>
                 <div class="row">
                     <h2><?php echo $key ?></h2>
-                    <div class="col-target">
-                            <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>">
-                    </div><!-- col-target -->
+                    <div class="col-source">
+                        <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>" style="display: inline-block">
+			                <?php echo $original_post->{$key}; ?>
+                        </div>
+                    </div><!-- col-source -->
                     <div class="col-action">
-                        <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><?php echo  __( 'Copy', 'falang' ) ?></button>
+                        <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="far fa-copy"></i></button>
                         <!-- add yandex button -->
 				        <?php if ($falang_model->get_option('enable_service') == '1') { ?>
-                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><?php echo  __( 'Yandex', 'falang' ) ?></button>
+                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><?php echo  __( 'Yandex', 'falang' ) ?></button>
 				        <?php } ?>
                     </div><!-- col-action -->
-                    <div class="col-source">
-                            <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>">
-						        <?php echo $original_post->{$key}; ?>
-                            </div>
-                    </div><!-- col-source -->
+                    <div class="col-target">
+                        <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>" class="falang">
+                    </div><!-- col-target -->
                 </div><!-- row -->
 	        <?php }//foreach metakeay ?>
                 <div class="row">

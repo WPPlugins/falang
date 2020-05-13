@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {exit;} // Don't access directly
 	foreach ( $falang_model->get_languages_list(array('hide_default' => true)) as $language ) {
 	    //if ( isset( $locale ) && ( $locale != $language->locale ) ) {
 		    $link = $admin_links->display_post_translation_link( $post_id, $language );
-		    echo $link;
+		    echo '<span>'.$language->get_flag().'</span> '. $link;
 	    //}
 	    echo '<br/>';
     }

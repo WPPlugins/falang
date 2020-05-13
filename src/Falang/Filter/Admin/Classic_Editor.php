@@ -65,14 +65,14 @@ class Classic_Editor extends Filters {
 
 		$all_language = new \stdClass();
 		$all_language->name = 'All';
-		$all_language->slug = 'all';//TODO the walker use slug due to the langauge list (check)
+		$all_language->locale = 'all';//TODO the walker use slug due to the langauge list (check)
 		$available_locales_list[] = $all_language;
 
 
 		foreach ($model->get_languages_list() as $lg){
 			$language = new \stdClass();
 			$language->name = $lg->name;
-			$language->slug = $lg->locale;
+			$language->locale = $lg->locale;
 			$available_locales_list[] = $language;
 		}
 

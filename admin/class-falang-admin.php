@@ -14,6 +14,8 @@ use Falang\Core\Falang_Rewrite;
 use Falang\Core\Falang_Core;
 use Falang\Core\Falang_Mo;
 use Falang\Core\FString;
+use Falang\Core\Walker_Dropdown;
+use Falang\Core\Admin_Notices;
 /**
  * The admin-specific functionality of the plugin.
  *
@@ -63,6 +65,7 @@ class Falang_Admin extends Falang_Rewrite {
 
 		// register post types without UI not use for all (ex: menu)
 //		add_action('init', array($this, 'register_extra_post'), 20);
+		$this->notices = new Admin_Notices();
 
 		//post settings option
 		//TODO put this in Ajax Handler
@@ -122,6 +125,12 @@ class Falang_Admin extends Falang_Rewrite {
 		add_filter( 'falang_default-nav_menu_item', array( $this, 'nav_menu_item_default_options' ) );
 		add_filter( 'falang_type_metakeys', array( $this, 'nav_menu_item_metakeys' ), 10, 2 );
 
+		// Widgets languages filter
+		add_action( 'in_widget_form', array( $this, 'in_widget_form' ), 10, 3 );
+		add_filter( 'widget_update_callback', array( $this, 'widget_update_callback' ), 10, 4 );
+
+		// Adds row meta links to the plugin list table
+		add_filter( 'plugin_row_meta', array( $this, 'plugin_row_meta' ), 10, 2 );
 
 	}
 
@@ -145,8 +154,9 @@ class Falang_Admin extends Falang_Rewrite {
 		 */
 
 		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/falang-admin.css', array(), $this->version, 'all' );
-
 		wp_enqueue_style( 'select2', plugin_dir_url( __FILE__ ) . 'css/select2.min.css', array(), '4.0.11', 'all' );
+		//font awesome
+		wp_enqueue_style( 'fontawesome513', plugin_dir_url( __FILE__ ) . 'css/all.min.css', array(), '5.13.0', 'all' );
 
 	}
 
@@ -1749,6 +1759,105 @@ class Falang_Admin extends Falang_Rewrite {
 		return $value;
 	}
 
+	public function widgets_init(){
+
+	}
+	/**
+	 * Modifies the widgets forms to add our language dropdown list
+	 *
+	 * @since 1.2
+	 *
+	 * @param object $widget   Widget instance
+	 * @param null   $return   Not used
+	 * @param array  $instance Widget settings
+	 */
+	public function in_widget_form( $widget, $return, $instance ) {
+		$screen = get_current_screen();
+		// Test the Widgets screen and the Customizer to avoid displaying the option in page builders
+		// Saving the widget reloads the form. And curiously the action is in $_REQUEST but neither in $_POST, nor in $_GET.
+		if ( ( isset( $screen ) && 'widgets' === $screen->base ) || ( isset( $_REQUEST['action'] ) && 'save-widget' === $_REQUEST['action'] ) || isset( $GLOBALS['wp_customize'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$dropdown = new Walker_Dropdown();
+
+			$dropdown_html = $dropdown->walk(
+				array_merge(
+					array( (object) array( 'locale' => 0, 'name' => __( 'All languages', 'falang' ) ) ),
+					$this->model->get_languages_list()
+				),
+				-1,
+				array(
+					'name'     => $widget->id . '_lang_choice',
+					'class'    => 'tags-input falang-lang-choice',
+					'selected' => empty( $instance['falang_lang'] ) ? '' : $instance['falang_lang'],
+				)
+			);
+
+			printf(
+				'<p><label for="%1$s">%2$s %3$s</label></p>',
+				esc_attr( $widget->id . '_lang_choice' ),
+				esc_html__( 'The widget is displayed for:', 'falang' ),
+				$dropdown_html // phpcs:ignore WordPress.Security.EscapeOutput
+			);
+
+			//display language on widget top
+			if (!empty( $instance['falang_lang']) && isset($widget->widget_options['classname'])){
+
+			}
+		}
+	}
+
+	/**
+	 * Called when widget options are saved
+	 * saves the language associated to the widget
+	 *
+	 * @since 1.2
+	 *
+	 * @param array  $instance     Widget options
+	 * @param array  $new_instance Not used
+	 * @param array  $old_instance Not used
+	 * @param object $widget       WP_Widget object
+	 * @return array Widget options
+	 */
+	public function widget_update_callback( $instance, $new_instance, $old_instance, $widget ) {
+		$key = $widget->id . '_lang_choice';
+
+		if ( ! empty( $_POST[ $key ] ) && $lang = $this->model->get_language_by_locale(  sanitize_text_field($_POST[ $key ])  ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$instance['falang_lang'] = $lang->locale;
+		} else {
+			unset( $instance['falang_lang'] );
+		}
+
+		return $instance;
+	}
+
+	/**
+	 * Plugin row meta.
+	 *
+	 * Adds row meta links to the plugin list table
+	 *
+	 * Fired by `plugin_row_meta` filter.
+	 *
+	 * @since 1.2
+	 * @access public
+	 *
+	 * @param array  $plugin_meta An array of the plugin's metadata, including
+	 *                            the version, author, author URI, and plugin URI.
+	 * @param string $plugin_file Path to the plugin file, relative to the plugins
+	 *                            directory.
+	 *
+	 * @return array An array of plugin row meta links.
+	 */
+	public function plugin_row_meta( $plugin_meta, $plugin_file ) {
+
+		if ( FALANG_BASENAME === $plugin_file ) {
+			$row_meta = [
+				'docs' => '<a href="https://www.faboba.com/falangw/documentation/" aria-label="' . esc_attr( __( 'View Falang Documentation', 'falang' ) ) . '" target="_blank">' . __( 'Docs & FAQs', 'falang' ) . '</a>'
+			];
+
+			$plugin_meta = array_merge( $plugin_meta, $row_meta );
+		}
+
+		return $plugin_meta;
+	}
 	/*
 	 * Get the list of the term to be translated
 	 * $args taxonomies filter

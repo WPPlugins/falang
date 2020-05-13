@@ -180,6 +180,7 @@ class Falang_Core {
 	}
 
 
+
 	/**
 	 * Check whether language is default
 	 *

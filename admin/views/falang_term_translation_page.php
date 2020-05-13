@@ -106,6 +106,7 @@ if ($falang_model->get_option('enable_service')){
 	<h2><?php echo __('Translatable Term', 'falang'); ?></h2>
     <div class="info">
         <b><?php echo __( 'Target language : ', 'falang' ).$falang_target_language_locale;?></b>
+        <br/>
 		<?php echo __('Published', 'falang'); ?>
         <!-- value not submited when unchecked-->
         <input type="checkbox" name="published"  id="published" value="1" <?php echo $core_taxonomy->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
@@ -116,15 +117,15 @@ if ($falang_model->get_option('enable_service')){
             &nbsp;
         </div>
         <div class="col-title">
-            <div class="col-target">
-                <h3><?php echo esc_html__( 'Translations Destination', 'falang' ); ?></h3>
-            </div><!-- col-target -->
-            <div class="col-action">
-                <h3><?php echo esc_html__( 'Action', 'falang' ); ?></h3>
-            </div><!-- col-action -->
             <div class="col-source">
-                <h3><?php echo esc_html__( 'Translations Source', 'falang' ); ?></h3>
+                <h3><?php echo esc_html__( 'Source', 'falang' ); ?></h3>
             </div><!-- col-source -->
+            <div class="col-action">
+                &nbsp;
+            </div><!-- col-action -->
+            <div class="col-target">
+                <h3><?php echo esc_html__( 'Target', 'falang' ); ?></h3>
+            </div><!-- col-target -->
         </div>
     </div>
             <?php foreach ($falang_taxonomy_fields as $field ) { ?>
@@ -135,29 +136,29 @@ if ($falang_model->get_option('enable_service')){
                     <div class="col-label">
                         <label><?php echo  __($field, 'falang');?></label>
                     </div>
-                    <div class="col-target">
-                        <?php if ($field == 'description') { ?>
-                            <textarea name="<?php echo $field; ?>" id="<?php echo $field; ?>"  cols="22" rows="4"><?php echo $previous_value;?></textarea>
-                        <?php } else { ?>
-                            <input type="text" name="<?php echo $field; ?>" id="<?php echo $field; ?>" value="<?php echo $previous_value; ?>">
-                        <?php } ?>
-                    </div>
-                    <div class="col-action">
-                        <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field; ?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><?php echo  __( 'Copy', 'falang' ) ?></button>
-                        <!-- add yandex button -->
-                        <?php if ($falang_model->get_option('enable_service') == '1') { ?>
-                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field; ?>','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><?php echo  __( 'Yandex', 'falang' ) ?></button>
-                        <?php } ?>
-                    </div>
                     <div class="col-source">
                         <div id="original_value_<?php echo $field;?>" name="original_value_<?php echo $field;?>" style="display: none">
-	                        <?php echo $original_term->$field; ?>
+			                <?php echo $original_term->$field; ?>
                         </div>
-	                    <?php if ($field == 'description') { ?>
+		                <?php if ($field == 'description') { ?>
                             <textarea name="fake_original_value_<?php echo $field; ?>" id="fake_original_value_<?php echo $field; ?>"  cols="22" rows="4" readonly><?php echo $original_term->$field;?></textarea>
-	                    <?php } else { ?>
-                            <input type="text" name="fake_original_value_<?php echo $field; ?>" id="fake_original_value_<?php echo $field; ?>" value="<?php echo $original_term->$field; ?>" readonly>
-	                    <?php } ?>
+		                <?php } else { ?>
+                            <input type="text" name="fake_original_value_<?php echo $field; ?>" id="fake_original_value_<?php echo $field; ?>" value="<?php echo $original_term->$field; ?>" readonly class="falang">
+		                <?php } ?>
+                    </div>
+                    <div class="col-action">
+                        <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field; ?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
+                        <!-- add yandex button -->
+                        <?php if ($falang_model->get_option('enable_service') == '1') { ?>
+                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field; ?>','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+                        <?php } ?>
+                    </div>
+                    <div class="col-target">
+		                <?php if ($field == 'description') { ?>
+                            <textarea name="<?php echo $field; ?>" id="<?php echo $field; ?>"  cols="22" rows="4"><?php echo $previous_value;?></textarea>
+		                <?php } else { ?>
+                            <input type="text" name="<?php echo $field; ?>" id="<?php echo $field; ?>" value="<?php echo $previous_value; ?>" class="falang">
+		                <?php } ?>
                     </div>
                 </div>
             <?php } ?>

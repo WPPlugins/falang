@@ -87,15 +87,15 @@ $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
     </div>
 <div id="col-container">
     <div class="col-title">
-        <div class="col-target">
-            <h3><?php echo esc_html__( 'Translations Destination', 'falang' ); ?></h3>
-        </div><!-- col-target -->
-        <div class="col-action">
-            <h3><?php echo esc_html__( 'Action', 'falang' ); ?></h3>
-        </div><!-- col-action -->
         <div class="col-source">
-            <h3><?php echo esc_html__( 'Translations Source', 'falang' ); ?></h3>
+            <h3><?php echo esc_html__( 'Source', 'falang' ); ?></h3>
         </div><!-- col-source -->
+        <div class="col-action">
+            &nbsp;
+        </div><!-- col-action -->
+        <div class="col-target">
+            <h3><?php echo esc_html__( 'Target', 'falang' ); ?></h3>
+        </div><!-- col-target -->
     </div>
 
 		<?php foreach ($falang_post->fields as $key) { ?>
@@ -106,27 +106,27 @@ $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
 				<!-- post_title -->
 				<?php if('post_title' == $key) {?>
                     <h2><?php echo $key ?></h2>
-					<div class="col-target">
-						<input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>">
-					</div><!-- col-target -->
+                    <div class="col-source">
+                        <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>">
+							<?php echo $orginal_post_title; ?>
+                        </div>
+                    </div><!-- col-source -->
 					<div class="col-action">
-                        <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><?php echo  __( 'Copy', 'falang' ) ?></button>
+                        <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
                         <!-- add yandex button -->
 						<?php if ($falang_model->get_option('enable_service') == '1') { ?>
-                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><?php echo  __( 'Yandex', 'falang' ) ?></button>
+                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
 						<?php } ?>
 					</div><!-- col-action -->
-					<div class="col-source">
-                        <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>">
-                            <?php echo $orginal_post_title; ?>
-                        </div>
-					</div><!-- col-source -->
+                    <div class="col-target">
+                        <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>" class="falang">
+                    </div><!-- col-target -->
 				<?php }//post_title?>
 			</div><!-- row -->
 		<?php }//foreach ?>
 
         <h2><?php echo __( 'Parameters', 'falang' ); ?></h2>
-        <table>
+        <table class="menu-param">
             <tbody>
 			<?php if (isset($post_object)) { ?>
                 <tr><td><label><?php echo __('Page Title', 'falang'); ?></label></td><td><input type="text" value="<?php echo $post_object; ?>" readonly/> (<a target="_blank" href="<?php echo $edit_link ?>"><?php echo __('edit', 'falang'); ?></a>)</td></tr>

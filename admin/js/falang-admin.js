@@ -87,3 +87,28 @@ jQuery( document ).ready(function($) {
 
     });
 });
+
+jQuery( document ).ready(function($) {
+
+    // Attach behaviour to toggle button.
+    jQuery(document).on('click', '#toogle-source-panel', function()
+    {
+        var referenceHide = this.getAttribute('data-hide-reference');
+        var referenceShow = this.getAttribute('data-show-reference');
+
+        if ($(this).text() === referenceHide)
+        {
+            $(this).text(referenceShow);
+        }
+        else
+        {
+            $(this).text(referenceHide);
+        }
+
+        $('.col-source').toggle();
+        $('.col-action').toggle();
+        $('.col-target').toggleClass('full-width');
+
+        return false;
+    });
+});
