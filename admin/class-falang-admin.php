@@ -37,6 +37,8 @@ class Falang_Admin extends Falang_Rewrite {
 	 */
 	var $disable_translate_home_url = false;
 
+	public $filters_columns;//reference to Admin_Filters_Columns object
+
 	/**
 	 * Initialize the class and set its properties.
 	 *
@@ -66,6 +68,10 @@ class Falang_Admin extends Falang_Rewrite {
 		// register post types without UI not use for all (ex: menu)
 //		add_action('init', array($this, 'register_extra_post'), 20);
 		$this->notices = new Admin_Notices();
+
+		// Setup filters for admin pages
+		// Priority 5 to make sure filters are there before customize_register is fired
+		add_action( 'wp_loaded', array( $this, 'add_filters' ), 5 );
 
 		//post settings option
 		//TODO put this in Ajax Handler
@@ -119,6 +125,9 @@ class Falang_Admin extends Falang_Rewrite {
 		// Flush rewrite rules if needed
 		add_action('wp_loaded', array($this, 'flush_rewrite_rules'), 12);
 		add_action('generate_rewrite_rules', array($this, 'generate_rewrite_rules'));
+		add_action('save_post_page', array($this, 'save_page'), 10, 3);
+		add_action('post_updated', array($this, 'update_page'), 10, 3);
+
 
 
 		// set nav menu item translation defaults
@@ -129,7 +138,7 @@ class Falang_Admin extends Falang_Rewrite {
 		add_action( 'in_widget_form', array( $this, 'in_widget_form' ), 10, 3 );
 		add_filter( 'widget_update_callback', array( $this, 'widget_update_callback' ), 10, 4 );
 
-		// Adds row meta links to the plugin list table
+		// Adds row meta links to the plugin list table aka Documentation and Faq
 		add_filter( 'plugin_row_meta', array( $this, 'plugin_row_meta' ), 10, 2 );
 
 	}
@@ -194,7 +203,6 @@ class Falang_Admin extends Falang_Rewrite {
 	}
 
 	public function add_admin_menu() {
-		$falang_model = new \Falang\Model\Falang_Model();
 		$falang_post  = new \Falang\Core\Post();
 
 		//TODO check if we add a menu link to all translateble post_type
@@ -210,7 +218,7 @@ class Falang_Admin extends Falang_Rewrite {
 		$tabs = array();
 
 		// Only if at least one language has been created
-		if ( $falang_model->get_languages_list() ) {
+		if ( $this->model->get_languages_list() ) {
 			$tabs['translation'] = __( 'Translate Posts', 'Falang' );
 			$tabs['terms']       = __( 'Translate Terms/Taxo', 'Falang' );
 			$tabs['menus']       = __( 'Translate Menus', 'Falang' );
@@ -349,6 +357,8 @@ class Falang_Admin extends Falang_Rewrite {
 				} else {
 					//default action for edit_language_page
 					$this->handle_settings_actions( $action );
+					//return to settings here due to error on update
+					return $this->display_settings_page();
 				}
 				break;
 			case 'strings' :
@@ -595,12 +605,20 @@ class Falang_Admin extends Falang_Rewrite {
 		$fields      = $falang_post->get_post_type_option( $post->post_type, 'fields', $falang_post->fields );//TODO Fallback pas normal ici on doit utiliser les optiosn
 		$post_meta_key    = $falang_post->get_post_type_metakeys($post->post_type);
 
+		//save fields
 		foreach ( $fields as $field ) {
-			$field_value = $this->get_value_from_post( $field, '' );
-			$meta_key    = Falang_Core::get_prefix( $language ) . $field;
+			//alias(postname) and title need to be sanitized
+			if ( 'post_name' == $field ) {
+				$field_value = $this->sanitize_slug( $this->get_value_from_post( $field, '' ) );
+			} else {
+				//todo sanitize other field type
+				$field_value = $this->get_value_from_post( $field, '' );
+			}
+			$meta_key = Falang_Core::get_prefix( $language ) . $field;
 			update_post_meta( $post_id, $meta_key, $field_value );
 		}
 
+		//save meta
 		foreach ( $post_meta_key as $post_meta ) {
 			$field_value = $this->get_value_from_post( $post_meta, '' );
 			$meta_key    = Falang_Core::get_prefix( $language ) . $post_meta;
@@ -1697,7 +1715,7 @@ class Falang_Admin extends Falang_Rewrite {
 	 * Flush rewrite rules
 	 *
 	 * @hook 'wp_loaded'
-	 * @from 2.0
+	 * @from 1.0
 	 */
 	public function flush_rewrite_rules() {
 
@@ -1719,11 +1737,43 @@ class Falang_Admin extends Falang_Rewrite {
 	 * Remove 'need_flush' flag after flush
 	 *
 	 * @hook for 'generate_rewrite_rules'
-	 * @from 2.0
+	 * @from 1.0
 	 */
 	public function generate_rewrite_rules($wp_rewrite) {
 
 		$this->model->update_option('need_flush', 0);
+
+	}
+
+	/**
+	 * Flush after creating a root page
+	 *
+	 * @hook for 'generate_rewrite_rules'
+	 * @from 1.2.1
+	 */
+	public function save_page($post_ID, $post, $update) {
+
+		if (!$update && $post->post_parent === 0) {
+
+			$this->model->update_option('need_flush', 1);
+
+		}
+
+	}
+
+	/**
+	 * Flush after editing a root page
+	 *
+	 * @hook for 'post_updated'
+	 * @from 1.2.1
+	 */
+	public function update_page($post_ID, $post_after, $post_before) {
+
+		if (($post_after->post_type === 'page' || $post_before->post_type === 'page') && $post_after->post_name !== $post_before->post_name && ($post_after->post_parent === 0 || $post_before->post_parent === 0) && ($post_after->post_status === 'publish' || $post_before->post_status === 'publish')) {
+
+			$this->model->update_option('need_flush', 1);
+
+		}
 
 	}
 
@@ -2032,4 +2082,33 @@ class Falang_Admin extends Falang_Rewrite {
 			'WPLANG'
 		) );
 	}
+
+	/**
+	 * Setup filters for admin pages
+	 *
+	 * @since 1.2.1
+	 */
+	public function add_filters() {
+		$classes = array( 'Classic_Editor','Filters_Columns','Filters_WC_Columns');
+
+//		$obj = strtolower( 'Classic_Editor' );
+//		$this->obj = new \Falang\Filter\Admin\Classic_Editor($this);
+
+		foreach ( $classes as $class ) {
+			$obj = strtolower( $class );
+			/**
+			 * Filter the class to instantiate when loading admin filters
+			 *
+			 * @since 1.2.1
+			 *
+			 * @param string $class class name
+			 */
+			$class = apply_filters( 'falang_' . $obj, $class );
+			$class = '\Falang\Filter\Admin\\'.$class;
+			$this->$obj = new $class( $this );
+		}
+
+
+	}
+
 }

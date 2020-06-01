@@ -112,6 +112,10 @@ class Falang_Public extends Falang_Core{
 
 			$this->add_options_filters();
 
+			//woocommerce attribute label support
+			add_filter( 'woocommerce_attribute_label', array( $this,'translate_woocommerce_attribute_label'), 10, 3 );
+
+
 		}
 
 	}
@@ -900,13 +904,17 @@ class Falang_Public extends Falang_Core{
 	 *	Filter for 'the_content'
 	 *
 	 * @from 1.0
-	 * @from 2.5 check wether content corresponds to global post ('the_content' filter may be used outside of The Loop or when global $post does not match)
+	 * @from 1.3 check wether content corresponds to global post ('the_content' filter may be used outside of The Loop or when global $post does not match)
 	 */
 	public function translate_post_content($content) {
 		global $post;
 		$falang_post = new \Falang\Core\Post($post->ID);
 
-		if ($post && $falang_post->is_post_type_translatable($post->post_type)){
+		//Divi edition page don't translate content
+		if (isset($_GET['et_fb'])){return $content;}
+
+
+		if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
 //		if ($post && $post->post_content === $content && $this->is_sub() && $this->is_post_type_translatable($post->post_type) && empty($post->sublanguage)) {
 
 			$content = $falang_post->translate_post_field($post, 'post_content', $this->current_language, $content);
@@ -924,6 +932,7 @@ class Falang_Public extends Falang_Core{
 	 *
 	 * @from 1.0
 	 * @from $post parameter (@since wp 4.5)
+	 *
 	 */
 	public function translate_post_excerpt($excerpt, $post = null) {
 		if (!isset($post)){
@@ -931,7 +940,8 @@ class Falang_Public extends Falang_Core{
 		}
 		$falang_post = new \Falang\Core\Post($post->id);
 
-		if ($post && $falang_post->is_post_type_translatable($post->post_type)){
+
+		if ($post  && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
 //		if ($post && $this->is_sub() && $this->is_post_type_translatable($post->post_type) && empty($post->sublanguage)) {
 
 			$excerpt = $falang_post->translate_post_field($post, 'post_excerpt', $this->current_language, $excerpt);
@@ -2631,6 +2641,28 @@ class Falang_Public extends Falang_Core{
 		$this->cache->set( "sidebars_widgets_{$cache_key}", $sidebars_widgets );
 
 		return $sidebars_widgets;
+	}
+
+	/** Display the translated attribute label
+	 *
+	 * @since 1.2.1
+	 */
+	public function translate_woocommerce_attribute_label( $label, $name, $product ) {
+		//TODO put this in the constructor
+		$falang_wc_options = get_option('falang_wc_attributes');
+
+		$key = $name.'_label_'.$this->get_current_language()->locale;
+		if (isset( $falang_wc_options[$key])){
+			$translated_label = $falang_wc_options[$key];
+		}
+
+		//return orginal or translated
+		if (!empty($translated_label)){
+			return $translated_label;
+		} else {
+			return $label;
+		}
+
 	}
 
 }

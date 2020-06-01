@@ -20,4 +20,27 @@ class Filters {
 	public function __construct( &$falang ) {
 
 	}
+
+	/**
+	 * Adds languages and translations columns in posts, pages, media, categories and tags tables
+	 *
+	 * @since 1.2.1
+	 *
+	 * @param array  $columns List of table columns
+	 * @param string $before  The column before which we want to add our languages
+	 * @return array modified list of columns
+	 */
+	protected function add_column( $columns, $before ) {
+		if ( $n = array_search( $before, array_keys( $columns ) ) ) {
+			$end = array_slice( $columns, $n );
+			$columns = array_slice( $columns, 0, $n );
+		}
+
+		foreach ( Falang()->get_model()->get_languages_list() as $language ) {
+			$columns[ 'language_' . $language->slug ] = $language->flag ? $language->flag . '<span class="screen-reader-text">' . esc_html( $language->name ) . '</span>' : esc_html( $language->slug );
+		}
+
+		return isset( $end ) ? array_merge( $columns, $end ) : $columns;
+	}
+
 }

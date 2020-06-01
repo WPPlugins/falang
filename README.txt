@@ -5,7 +5,7 @@ Tags: multilanguage, multilingual, bilingual, language, translation, internation
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.2
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,13 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+=1.2.1  (01/06/2020)
+* add Divi support.
+* add woocommerce attributes support
+* fix post_name save now sanitized
+* fix rewrite_rules problem
+* fix update settings warning
+
 =1.2 (12/05/2020)
 * add print_language_switch action (display switcher by code in template)
 * add language image on post translation page

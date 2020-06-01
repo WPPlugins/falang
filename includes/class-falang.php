@@ -111,9 +111,6 @@ class Falang {
 
 		add_action( 'save_post', array( $this, 'falang_save_post'), 10, 2);
 
-
-		$this->add_admin_filters();
-
 	}
 
 	/**
@@ -301,10 +298,6 @@ class Falang {
 
 	}
 
-	public function add_admin_filters(){
-		add_action( 'wp_loaded', array( $this, 'add_filters' ), 5 );
-	}
-
 	/**
 	 * Falang initialization
 	 *
@@ -318,32 +311,6 @@ class Falang {
 			FALANG_WPML_COMPAT::instance(); // WPML API
 			//FALANG_WPML_COMPAT::instance(); //TODO wpml-config.xml parisng not yet in use
 		}
-
-	}
-
-	public function add_filters() {
-		//TODO
-		//add admin filter from namespace not array
-		$classes = array( 'Classic_Editor');
-
-		$obj = strtolower( 'Classic_Editor' );
-		$this->obj = new \Falang\Filter\Admin\Classic_Editor($this);
-
-//		foreach ( $classes as $class ) {
-//			$obj = strtolower( $class );
-//			/**
-//			 * Filter the class to instantiate when loading admin filters
-//			 *
-//			 * @since 1.5
-//			 *
-//			 * @param string $class class name
-//			 */
-//			$class = apply_filters( 'falang_' . $obj, $class );
-//			$class = "\Falang\Filter\Admin\".$class;
-//
-//			$this->$obj = new $class( $this );
-//		}
-
 
 	}
 
