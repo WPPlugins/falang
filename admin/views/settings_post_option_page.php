@@ -112,7 +112,7 @@
 								<?php } ?>
 								<?php //$this->restore_language(); ?>
                             </ul>
-							<p class="description"><?php echo sprintf(__('Archive slug is originally: %s. It is overwrited by Sublanguage.'), '<code>'.$falang_post_type_obj->has_archive.'</code>'); ?></p>
+							<p class="description"><?php echo sprintf(__('Archive slug is originally: %s. It is overwrited by Falang.'), '<code>'.$falang_post_type_obj->has_archive.'</code>'); ?></p>
 						</td>
 					</tr>
 				<?php } ?>

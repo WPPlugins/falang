@@ -114,7 +114,9 @@
 #edit-translation .menu-param input{
     width: 300px;
 }
-
+#edit-translation .col-target textarea.falang{
+    width: 100%;
+}
 
 
 #add-language .cancel-edit{

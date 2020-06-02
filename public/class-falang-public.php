@@ -113,8 +113,9 @@ class Falang_Public extends Falang_Core{
 			$this->add_options_filters();
 
 			//woocommerce attribute label support
-			add_filter( 'woocommerce_attribute_label', array( $this,'translate_woocommerce_attribute_label'), 10, 3 );
-
+			add_filter( 'woocommerce_attribute_label', array( $this,'translate_wc_attribute_label'), 10, 3 );
+			//woocommerce the_excerpt short_description translation => wc don't use get_the_excerpt
+			add_filter('woocommerce_short_description', array($this, 'translate_wc_post_excerpt'), 9);
 
 		}
 
@@ -2647,7 +2648,7 @@ class Falang_Public extends Falang_Core{
 	 *
 	 * @since 1.2.1
 	 */
-	public function translate_woocommerce_attribute_label( $label, $name, $product ) {
+	public function translate_wc_attribute_label( $label, $name, $product ) {
 		//TODO put this in the constructor
 		$falang_wc_options = get_option('falang_wc_attributes');
 
@@ -2663,6 +2664,24 @@ class Falang_Public extends Falang_Core{
 			return $label;
 		}
 
+	}
+
+	/**
+	 * Display the wc short_description post_exc
+	 *
+	 * @since 1.2.2
+	*/
+	public function translate_wc_post_excerpt( $post_excerpt) {
+		global $post;
+		if (is_product()){//wc function
+			$falang_post = new \Falang\Core\Post($post->ID);
+
+			if (!$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
+				$post_excerpt = $falang_post->translate_post_field($post, 'post_excerpt', $this->current_language, $post_excerpt);
+			}
+		}
+
+		return $post_excerpt;
 	}
 
 }

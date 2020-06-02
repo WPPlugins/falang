@@ -91,7 +91,9 @@ if ($falang_model->get_option('enable_service')){
                         <div class="col-target">
 		                    <?php if ($key == 'post_content') { ?>
 			                    <?php echo wp_editor(isset($previous_value[0])?$previous_value[0]:'',$key,$editor_settings_dest);?>
-		                    <?php } else { ?>
+		                    <?php } elseif ($key == 'post_excerpt')  { ?>
+                                <textarea name="<?php echo $key; ?>" id="<?php echo $key; ?>" class="falang"><?php echo isset($previous_value[0])?$previous_value[0]:''; ?></textarea>
+		                    <?php } else {?>
                                 <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo isset($previous_value[0])?$previous_value[0]:''; ?>" class="falang">
 		                    <?php } ?>
                         </div><!-- col-target -->
