@@ -10,6 +10,8 @@ class Classic_Editor extends Filters {
 
 	public function __construct(&$falang) {
 
+		parent::__construct($falang);
+
 		// Adds the Languages box in the 'Edit Post' and 'Edit Page' panels
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ), 10, 2 );
 
@@ -24,9 +26,8 @@ class Classic_Editor extends Filters {
 	 * @param object $post      Current post
 	 */
 	public function add_meta_boxes( $post_type, $post ) {
-		$falangModel = new Falang_Model();
 
-		if ( $falangModel->is_translated_post_type( $post_type ) ) {
+		if ( $this->falang->get_model()->is_translated_post_type( $post_type ) ) {
 			add_meta_box( 'ml_box', __( 'Languages', 'falang' ), array( $this, 'post_language' ), $post_type, 'side', 'high' );
 		}
 	}
@@ -116,6 +117,26 @@ class Classic_Editor extends Filters {
 			echo '<div id="post-translations" class="translations">';
 				include FALANG_ADMIN . '/views/view-translations-' . ( 'attachment' == $post_type ? 'media' : 'post' ) . '.php';
 			echo '</div>' . "\n";
+		}
+
+		/**
+		 * Display debug link
+		 *
+		 * @since 1.2.3
+		 */
+		$debug_admin = $this->falang->get_model()->get_option('debug_admin',false);
+
+		if ($debug_admin){
+			$args = array(
+				'action' => 'falang_debug_display',
+				'post_id' => $post_ID,
+				'width' => 800,
+				'height' => 400
+			);
+
+			$debug_link = wp_nonce_url( add_query_arg( $args, admin_url( 'admin-ajax.php' ) ), 'show' );
+
+			echo '<a href='.$debug_link.' class="falang_debug thickbox">'.esc_html( __( 'Debug', 'falang' )).'</a>';
 		}
 	}
 

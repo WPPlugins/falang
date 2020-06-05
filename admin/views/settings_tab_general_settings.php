@@ -66,6 +66,16 @@
     </tr>
 -->
     <tr>
+        <th><?php echo __('Debug admin', 'falang'); ?></th>
+        <td>
+            <label>
+                <input type="checkbox" name="debug_admin" value="1" <?php echo $falang_model->get_option('debug_admin') ? ' checked' : ''; ?>/>
+			    <?php echo __('View debug info on admin section', 'falang'); ?>
+            </label>
+        </td>
+    </tr>
+
+    <tr>
         <th><?php echo __('Delete Translations on uninstall', 'falang'); ?></th>
         <td>
             <label>

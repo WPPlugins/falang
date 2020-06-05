@@ -10,6 +10,8 @@ namespace Falang\Filter;
 
 class Filters {
 
+	var $falang = null;
+
 	/**
 	 * Constructor: setups filters
 	 *
@@ -18,7 +20,7 @@ class Filters {
 	 * @param object $falang
 	 */
 	public function __construct( &$falang ) {
-
+		$this->falang = $falang;
 	}
 
 	/**

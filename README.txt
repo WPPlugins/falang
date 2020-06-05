@@ -5,7 +5,7 @@ Tags: multilanguage, multilingual, bilingual, language, translation, internation
 Requires at least: 4.7
 Tested up to: 5.4
 Requires PHP: 5.6
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,13 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
+=1.2.3  (05/06/2020)
+* fix short description display
+* fix preview url in post/product
+* fix excerpt translation problem
+* add debug display for post
+* fix language list target on post page
+
 =1.2.2  (02/06/2020)
 * add woocommerce short description support
 * post_excerpt translation changed to textarea

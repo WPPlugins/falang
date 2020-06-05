@@ -141,6 +141,18 @@ class Falang_Admin extends Falang_Rewrite {
 		// Adds row meta links to the plugin list table aka Documentation and Faq
 		add_filter( 'plugin_row_meta', array( $this, 'plugin_row_meta' ), 10, 2 );
 
+		// on load post.php
+		add_action('load-post.php', array($this, 'admin_post_page'));
+		add_action('load-post-new.php', array($this, 'admin_post_page'));
+
+		add_filter('preview_post_link', array($this, 'translate_preview_post_link'), 10 , 2);
+		add_filter('get_sample_permalink', array($this, 'translate_sample_permalink'), 10, 5);
+		add_filter('post_type_link', array($this, 'translate_custom_post_link'), 10, 3);
+
+		//debug post popup
+		add_action( 'wp_ajax_falang_debug_display', array( &$this, 'ajax_falang_debug_display' ) );
+
+
 	}
 
 	/**
@@ -893,6 +905,7 @@ class Falang_Admin extends Falang_Rewrite {
 				$options['service_name']   = ( isset( $_POST['service_name'] ) && $_POST['service_name'] ) ? $_POST['service_name'] : '';
 				$options['yandex_key']     = ( isset( $_POST['yandex_key'] ) && $_POST['yandex_key'] ) ? $_POST['yandex_key'] : '';
 
+				$options['debug_admin']     = ( isset( $_POST['debug_admin'] ) && $_POST['debug_admin'] ) ? $_POST['debug_admin'] : '';
 				$options['delete_trans_on_uninstall']     = ( isset( $_POST['delete_trans_on_uninstall'] ) && $_POST['delete_trans_on_uninstall'] ) ? $_POST['delete_trans_on_uninstall'] : '';
 
 //				$options['azure_key'] = (isset($_POST['azure_key']) && $_POST['azure_key']) ? $_POST['azure_key'] : '';
@@ -2091,9 +2104,6 @@ class Falang_Admin extends Falang_Rewrite {
 	public function add_filters() {
 		$classes = array( 'Classic_Editor','Filters_Columns','Filters_WC_Columns');
 
-//		$obj = strtolower( 'Classic_Editor' );
-//		$this->obj = new \Falang\Filter\Admin\Classic_Editor($this);
-
 		foreach ( $classes as $class ) {
 			$obj = strtolower( $class );
 			/**
@@ -2110,5 +2120,96 @@ class Falang_Admin extends Falang_Rewrite {
 
 
 	}
+
+
+	/* Posts UI
+	----------------------------------------------- */
+
+	/**
+	 * Fire filters on post.php
+	 *
+	 * Hook for 'load-post.php'
+	 *
+	 * @from 1.2.3
+	 */
+	public function admin_post_page() {
+
+		$current_screen = get_current_screen();
+		$falang_post = new \Falang\Core\Post();
+
+		if ($this->model->get_languages_list() && isset($current_screen->post_type) && $falang_post->is_post_type_translatable($current_screen->post_type)) {
+
+			// allow translate home url
+			add_filter('home_url', array($this,'translate_home_url'), 10, 4);
+
+		}
+
+	}
+
+	/**
+	 * Translate post slug
+	 *
+	 * @filter 'get_sample_permalink'
+	 * @from 1.2.3
+	 */
+	public function translate_sample_permalink($permalink, $post_id, $title, $name, $post) {
+		$falang_post = new \Falang\Core\Post();
+		if ($falang_post->is_post_type_translatable($post->post_type)) {
+
+			$translation = $falang_post->translate_cpt($post->post_type, null, $post->post_type);
+			$permalink[0] = str_replace("%{$post->post_type}-slug%", $translation, $permalink[0]);
+
+			if (!$this->is_default()) {
+
+				// translate ancestors slugs
+				$current = $post;
+				while ($current->post_parent) {
+					$current = get_post($current->post_parent);
+					$original_name = $current->post_name;
+					$translated_name = $falang_post->translate_post_field($current, 'post_name');
+					if ($original_name !== $translated_name) {
+						$permalink[0] = str_replace("/$original_name/", "/$translated_name/", $permalink[0]);
+					}
+				}
+
+				$permalink[1] = $name ? $name : $falang_post->translate_post_field($post, 'post_name');
+
+			}
+
+		}
+		return $permalink;
+	}
+
+	/**
+	 *	Rectify preview post link
+	 *	Filter for 'preview_post_link'
+	 *
+	 * @from 1.2.3
+	 */
+	public function translate_preview_post_link($url, $post) {
+
+		// Now using uncanonical link
+
+		return $url;
+
+	}
+
+
+	/**
+	 * Display the ajax debug post popup
+
+	 * @from 1.2.3
+	 */
+	public function ajax_falang_debug_display() {
+		//TODO throw error if no context
+		$post_id  = empty( $_GET['post_id'] ) ? '' : sanitize_key($_GET['post_id']);
+
+		$aData = array(
+			'post_id'                => $post_id,
+		);
+		$this->display( 'falang_debug_display_page', $aData );
+		wp_die();
+	}
+
 
 }

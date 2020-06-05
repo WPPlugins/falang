@@ -85,7 +85,7 @@ class Admin_Links extends Links {
 	public function display_post_translation_link( $post_id, $language, $target = '_blank' ) {
 		$link = $this->get_post_translation_link( $post_id, $language );
 		return $link ? sprintf(
-			'<a href="%1$s" class="falang_language_link" target="%2%s"><span class="">%3$s</span></a>',
+			'<a href="%1$s" class="falang_language_link" target="%2$s"><span class="">%3$s</span></a>',
 			esc_url( $link ),
 			$target,
 			/* translators: accessibility text, %s is a native language name */

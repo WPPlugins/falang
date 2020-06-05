@@ -91,7 +91,7 @@ class Falang_Public extends Falang_Core{
 
 			add_filter('the_content', array($this, 'translate_post_content'), 9);
 			add_filter('the_title', array($this, 'translate_post_title'), 10, 2);
-			add_filter('get_the_excerpt', array($this, 'translate_post_excerpt'), 9);
+			add_filter('get_the_excerpt', array($this, 'translate_post_excerpt'), 9,2);
 			add_filter('single_post_title', array($this, 'translate_single_post_title'), 10, 2);
 			add_filter('get_post_metadata', array($this, 'translate_meta_data'), 10, 4);
 			add_filter('wp_setup_nav_menu_item', array($this, 'translate_menu_nav_item'));
@@ -1803,55 +1803,6 @@ class Falang_Public extends Falang_Core{
 		return $link;
 	}
 
-	/**
-	 * Translate custom post type link
-	 * Filter for 'post_type_link'
-	 *
-	 * @from 1.0
-	 */
-	public function translate_custom_post_link($link, $post_id, $sample = false) {
-		$falang_post = new \Falang\Core\Post();
-		global $wp_rewrite;
-
-		if (!$sample) {
-
-			$post = get_post($post_id);
-
-			if ($post && $falang_post->is_post_type_translatable($post->post_type) && get_option('permalink_structure')) {
-
-				$post_type_obj = get_post_type_object($post->post_type);
-
-				$translated_cpt = ($post_type_obj->rewrite['with_front']) ? $wp_rewrite->front : $wp_rewrite->root;
-
-				$translated_cpt .= $falang_post->translate_cpt($post->post_type, $this->get_current_language(), $post->post_type);
-
-				$translated_slug = $falang_post->translate_post_field($post, 'post_name',$this->get_current_language());
-
-				if ($post_type_obj->hierarchical) {
-
-					$parent_id = $post->post_parent;
-
-					while ($parent_id != 0) {
-
-						$parent = get_post($parent_id);
-						$parent_slug = $falang_post->translate_post_field($parent, 'post_name',$this->get_current_language());
-						$translated_slug = $parent_slug.'/'.$translated_slug;
-						$parent_id = $parent->post_parent;
-
-					}
-
-				}
-
-				$post_link = $translated_cpt.'/'.user_trailingslashit($translated_slug);
-
-				$link = home_url($post_link);
-
-			}
-
-		}
-
-		return $link;
-	}
 
 	/**
 	 * Translate attachment link
@@ -2675,13 +2626,13 @@ class Falang_Public extends Falang_Core{
 		global $post;
 		if (is_product()){//wc function
 			$falang_post = new \Falang\Core\Post($post->ID);
-
-			if (!$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
+			//need to check empty in other can be displayed several times
+			if (!empty($post_excerpt) && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
 				$post_excerpt = $falang_post->translate_post_field($post, 'post_excerpt', $this->current_language, $post_excerpt);
 			}
 		}
-
 		return $post_excerpt;
 	}
+
 
 }
