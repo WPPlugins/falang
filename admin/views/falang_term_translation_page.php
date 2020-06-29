@@ -7,13 +7,11 @@ use Falang\Factory\TranslatorFactory;
 
 //falang_id is the term_id
 //TODO need to user term or taxo more clearly
-$falang_model = new \Falang\Model\Falang_Model();
-$core_taxonomy = new \Falang\Core\Taxonomy($falang_id,$falang_model);
+$core_taxonomy = new \Falang\Core\Taxonomy($falang_id,$this->model);
 $original_term = get_term($falang_id);
+$target_language = $this->model->get_language_by_locale($falang_target_language_locale);
 
-
-
-if ($falang_model->get_option('enable_service')){
+if ($this->model->get_option('enable_service')){
 	$translator =  TranslatorFactory::getTranslator($falang_target_language_locale);
     $target_code_iso = strtolower($translator->languageCodeToISO($falang_target_language_locale));
 }
@@ -103,10 +101,11 @@ if ($falang_model->get_option('enable_service')){
     <input type="hidden" name="context" value="<?php echo $falang_context; ?>">
     <input type="hidden" name="taxonomy" value="<?php echo $falang_taxonomy?>">
 
-	<h2><?php echo __('Translatable Term', 'falang'); ?></h2>
+    <!-- Put message is the Term is not set as translatable -->
+    <?php if (!$core_taxonomy->is_taxonomy_translatable($falang_taxonomy)){?>
+        <div class="alert alert-warning"><?php echo __('Term is not enabled for translation in Falang settings , Translation not visible in front-end', 'falang'); ?></div>
+    <?php }?>
     <div class="info">
-        <b><?php echo __( 'Target language : ', 'falang' ).$falang_target_language_locale;?></b>
-        <br/>
 		<?php echo __('Published', 'falang'); ?>
         <!-- value not submited when unchecked-->
         <input type="checkbox" name="published"  id="published" value="1" <?php echo $core_taxonomy->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
@@ -124,7 +123,7 @@ if ($falang_model->get_option('enable_service')){
                 &nbsp;
             </div><!-- col-action -->
             <div class="col-target">
-                <h3><?php echo esc_html__( 'Target', 'falang' ); ?></h3>
+                <h3><?php echo esc_html__( 'Target', 'falang' ).' '.$target_language->get_flag(); ?></h3>
             </div><!-- col-target -->
         </div>
     </div>
@@ -149,7 +148,7 @@ if ($falang_model->get_option('enable_service')){
                     <div class="col-action">
                         <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field; ?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
                         <!-- add yandex button -->
-                        <?php if ($falang_model->get_option('enable_service') == '1') { ?>
+                        <?php if ($this->model->get_option('enable_service') == '1') { ?>
                             <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field; ?>','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
                         <?php } ?>
                     </div>

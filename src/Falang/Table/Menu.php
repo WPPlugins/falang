@@ -238,7 +238,7 @@ class Menu extends \WP_List_Table {
 
 					$object_post = get_post( $_menu_item_object_id );
 
-					$title = apply_filters( 'sublanguage_translate_post_field', $object_post->post_title, $object_post, 'post_title' );
+					$title = apply_filters( 'falang_translate_post_field', $object_post->post_title, $object_post, 'post_title' );
 				}
 
 				} else if ( $_menu_item_type === 'taxonomy' ) {

@@ -118,7 +118,7 @@ class Post {
 	 */
 	private function get_post_meta_keys_blacklist() {
 
-		return apply_filters('sublanguage_meta_keys_blacklist', array(
+		return apply_filters('falang_meta_keys_blacklist', array(
 			'_wp_attached_file',
 			'_wp_attachment_metadata',
 			'_edit_lock',

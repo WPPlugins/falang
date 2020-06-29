@@ -132,6 +132,21 @@
 }
 
 /* page term translation*/
+#edit-term-translation .alert{
+    text-align: center;
+    border: 1px solid transparent;
+    border-radius: .25rem;
+    padding: 5px 0px;
+}
+#edit-term-translation .alert-warning{
+    color: #856404;
+    background-color: #fff3cd;
+    border-color: #ffeeba;
+}
+
+#edit-term-translation .info{
+ margin-top: 5px;
+}
 
 #edit-term-translation .row{
     clear: both;
@@ -223,6 +238,11 @@
 /* fin page string translation*/
 
 /* page option translation*/
+
+#options-translation .serialized-data{
+    font-style: italic;
+}
+
 #edit-option-translation .row{
     clear: both;
     padding-bottom: 20px;
@@ -352,7 +372,8 @@ img.tips {
 .falang_language_link{text-decoration: none;margin-left: 5px}
 
 /* page listing post , products...*/
-.fixed .column-translation{width: 10%;}
+.fixed .column-translation{width: 8%;}
+.fixed .column-locale{width: 8%;}
 .fixed .column-id{width: 70px;}
 
 /* Notice message box*/

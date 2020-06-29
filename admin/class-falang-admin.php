@@ -152,6 +152,13 @@ class Falang_Admin extends Falang_Rewrite {
 		//debug post popup
 		add_action( 'wp_ajax_falang_debug_display', array( &$this, 'ajax_falang_debug_display' ) );
 
+		// tags table
+		add_action('load-edit-tags.php', array($this, 'admin_edit_tags'));
+		// save term translations in wp term view (categories...)
+		add_action('edit_term', array($this, 'save_admin_term_translation'), 10, 3);
+
+
+
 
 	}
 
@@ -882,7 +889,8 @@ class Falang_Admin extends Falang_Rewrite {
 
 				foreach ( $taxonomy_objs as $taxonomy_obj ) {
 
-					if ( isset( $_POST['taxonomy'] ) && in_array( $taxonomy_obj->name, $_POST['taxonomy'] ) ) {
+					//in post taxo need to be use and not taxonomy //PHP Warning:  Illegal offset type in isset or empty in D:\Projet\falangw\www\wp-includes\taxonomy.php on line 289
+					if ( isset( $_POST['taxo'] ) && in_array( $taxonomy_obj->name, $_POST['taxo'] ) ) {
 
 						$taxonomies_options[ $taxonomy_obj->name ]                 = $falang_tax->get_taxonomy_options( $taxonomy_obj->name ); // use filter to set default options
 						$taxonomies_options[ $taxonomy_obj->name ]['translatable'] = true;
@@ -1053,7 +1061,7 @@ class Falang_Admin extends Falang_Rewrite {
 	/**
 	 * Sanitize slug
 	 *
-	 * @from 2.3
+	 * @from 1.0
 	 */
 	public function sanitize_slug( $slug ) {
 
@@ -1061,14 +1069,18 @@ class Falang_Admin extends Falang_Rewrite {
 
 	}
 
+	/**
+	 * Sanitize slug
+	 *
+	 * since 1.2.4 : allow translation for non term set as translatable
+	 * @from 1.0
+	 */
 	public function save_term_translation() {
 
 		$taxonomy        = empty( $_POST['taxonomy'] ) ? '' : $_POST['taxonomy'];
 		$falang_taxonomy = new \Falang\Core\Taxonomy( null, $this->model );
 
-		//TODO display a message when taxonomy is not translatable (or disable edit button)
-		if ( $falang_taxonomy->is_taxonomy_translatable( $taxonomy )
-		     && isset( $_POST['falang_term_nonce'] )
+		if ( isset( $_POST['falang_term_nonce'] )
 		     && wp_verify_nonce( $_POST['falang_term_nonce'], 'falang_action' )
 		) {
 
@@ -2210,6 +2222,68 @@ class Falang_Admin extends Falang_Rewrite {
 		$this->display( 'falang_debug_display_page', $aData );
 		wp_die();
 	}
+
+
+	/* Terms UI
+	----------------------------------------------- */
+
+	/**
+	 * fire filters on edit.php
+	 *
+	 * @hook 'load-edit-tags.php'
+	 * @from 1.2.4
+	 */
+	public function admin_edit_tags() {
+
+		$current_screen = get_current_screen();
+		$taxonomy = new \Falang\Core\Taxonomy( null, $this->model );
+
+		if ($this->model->get_languages_list() && isset($current_screen->taxonomy) && $taxonomy->is_taxonomy_translatable($current_screen->taxonomy)) {
+
+			add_action($current_screen->taxonomy.'_edit_form_fields', array($this, 'add_term_edit_form'), 12, 2);
+
+		}
+
+	}
+
+	/**
+	 * Add translation box on terms edit form.
+	 *
+	 * @from 1.0
+	 */
+	public function add_term_edit_form($tag, $taxonomy) {
+
+		include plugin_dir_path( __FILE__ ) . 'views/terms-edit-form.php';
+
+	}
+
+	/**
+	 * Intercept update term and save term translation
+	 *
+	 * @hook "edit_term"
+	 * @from 1.0
+	 */
+	public function save_admin_term_translation($term_id, $tt_id, $taxonomy) {
+
+		if ( isset($_POST['falang_term_nonce'], $_POST['falang_term'][$taxonomy])
+		    && wp_verify_nonce($_POST['falang_term_nonce'], 'falang')) {
+
+			foreach ($_POST['falang_term'][$taxonomy] as $locale => $data) {
+
+				$language = $this->model->get_language_by_locale($locale);
+
+				if (!$this->is_default($language)) {
+
+					$this->update_term_translation($term_id, $data, $locale);
+
+				}
+
+			}
+
+		}
+
+	}
+
 
 
 }

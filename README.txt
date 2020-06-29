@@ -3,9 +3,9 @@ Contributors: sbouey
 Donate link: www.faboba.com/falangw/
 Tags: multilanguage, multilingual, bilingual, language, translation, international, localization, multi language, wpml, polylang
 Requires at least: 4.7
-Tested up to: 5.4
+Tested up to: 5.4.2
 Requires PHP: 5.6
-Stable tag: 1.2.3
+Stable tag: 1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,6 +14,7 @@ Falang is the easiest multilanguage plugin you can use to translate a wordpress 
 == Description ==
 
 Falang is a multilanguage plugin for wordpress. It's allows you to translate an exisiting wordpress site to other languages.
+Support natively woocommerce (product, variation, category,tag,attribute...)
 
 Concept :
 - Support all languages supported by Wordpress (rtl and ltr)
@@ -38,7 +39,7 @@ Concept :
 == Frequently Asked Questions ==
 
 = Is Falang Translate free? =
-Yes but with less function and without on site support.
+Yes but without on site support.
 
 = Where to find help ? =
 * First time users should read [Falang - Documentation](https://www.faboba.com/falangw/), which explains the basics with a lot of screenshots.
@@ -51,14 +52,28 @@ Yes but with less function and without on site support.
 3. The Language Listing panel.
 
 == Changelog ==
-=1.2.3  (05/06/2020)
+=1.3 (29/06/2020)
+ add display category and tag translation in wp admin
+ nav_menu_item is set translatable by default on install
+ post_tag is set translatable by default on install
+ woocommerce reformat attribute page translation
+ woocommerce display atribute translation in table
+ atachement is translatable
+ change term translation page display
+ change menu translation page display
+ change posts/.... translation page display
+ taxonomy can be saved even if not enabled in settings
+ fix bug on woocommerce endpoint translation
+ fix warning message on save settings
+
+=1.2.3 (05/06/2020)
 * fix short description display
 * fix preview url in post/product
 * fix excerpt translation problem
 * add debug display for post
 * fix language list target on post page
 
-=1.2.2  (02/06/2020)
+=1.2.2 (02/06/2020)
 * add woocommerce short description support
 * post_excerpt translation changed to textarea
 

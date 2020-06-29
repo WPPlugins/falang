@@ -5,7 +5,7 @@ namespace Falang\Filter;
 /**
  * Setup filters common to admin and site
  *
- * @since 1.4
+ * @since 1.2.3
  */
 
 class Filters {
@@ -38,8 +38,8 @@ class Filters {
 			$columns = array_slice( $columns, 0, $n );
 		}
 
-		foreach ( Falang()->get_model()->get_languages_list() as $language ) {
-			$columns[ 'language_' . $language->slug ] = $language->flag ? $language->flag . '<span class="screen-reader-text">' . esc_html( $language->name ) . '</span>' : esc_html( $language->slug );
+		foreach ( Falang()->get_model()->get_languages_list(array('hide_default' => true)) as $language ) {
+			$columns[ 'language_' . $language->locale ] = $language->get_flag();
 		}
 
 		return isset( $end ) ? array_merge( $columns, $end ) : $columns;

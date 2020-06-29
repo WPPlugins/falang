@@ -1184,7 +1184,7 @@ class Falang_Public extends Falang_Core{
 	public function filter_nav_menu_objects($sorted_menu_items, $args) {
 		$falang_post = new \Falang\Core\Post();
 
-		if ($falang_post->is_post_type_translatable('nav_menu_item') && in_array('sublanguage_hide', $falang_post->get_post_type_metakeys('nav_menu_item'))) {
+		if ($falang_post->is_post_type_translatable('nav_menu_item') && in_array('falang_hide', $falang_post->get_post_type_metakeys('nav_menu_item'))) {
 
 			$filtered_items = array();
 
@@ -1318,8 +1318,7 @@ class Falang_Public extends Falang_Core{
 			$link = get_term_link( $original_term, $original_term->taxonomy );
 
 		} else if ( is_post_type_archive() ) {
-
-			$link = get_post_type_archive_link( get_post_type() );
+			$link = get_post_type_archive_link( $query_object->name );
 
 		} else if ( is_singular() || $wp_query->is_posts_page ) {
 
@@ -1578,18 +1577,17 @@ class Falang_Public extends Falang_Core{
 	/**
 	 * Check if taxonomy is translatable.
 	 *
-	 * @from 2.0 $taxonomy should no longer be an array.
-	 * @from 1.4.5
+	 * @from 1.2.3
 	 *
 	 * @param string $taxonomy
 	 *
 	 * @return boolean
 	 */
 	public function is_taxonomy_translatable($taxonomy) {
+		//TODO not the right place put it in core
 		$falang_taxonomy = new \Falang\Core\Taxonomy( null, $this->model );
 		return $falang_taxonomy->is_taxonomy_translatable($taxonomy);
 	}
-
 
 	/**
 	 * Register the stylesheets for the public-facing side of the site.
@@ -2165,7 +2163,7 @@ class Falang_Public extends Falang_Core{
 
 		} else if (is_array($post_type)) {
 
-			return array_filter($post_type, array($this, 'is_post_type_translatable')); // at least one is
+			return array_filter($post_type, array($falang_post, 'is_post_type_translatable')); // at least one is
 
 		}
 
@@ -2602,6 +2600,11 @@ class Falang_Public extends Falang_Core{
 	public function translate_wc_attribute_label( $label, $name, $product ) {
 		//TODO put this in the constructor
 		$falang_wc_options = get_option('falang_wc_attributes');
+
+		//old version send name without pa_ key stored without pa_ in falang_wc_attributes
+		if (strpos($name, 'pa_') === 0){
+			$name = str_replace('pa_','',$name);
+		}
 
 		$key = $name.'_label_'.$this->get_current_language()->locale;
 		if (isset( $falang_wc_options[$key])){

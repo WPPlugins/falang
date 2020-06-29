@@ -12,6 +12,7 @@ use Falang\Factory\TranslatorFactory;
 
 $original_post = get_post($falang_original_post_id);
 $falang_model = new Falang_Model();
+$target_language = $falang_model->get_language_by_locale($falang_target_language_locale);
 
 $editor_settings_dest = array(
 	'wpautop' => false,
@@ -38,8 +39,6 @@ if ($falang_model->get_option('enable_service')){
         </div>
 
         <div class="info">
-            <b><?php echo __( 'Target language : ', 'falang' ).$falang_target_language_locale;?></b>
-            <br/>
 	        <?php echo __('Published', 'falang'); ?>
             <!-- value not submited when unchecked-->
             <input type="checkbox" name="published"  id="published" value="1" <?php echo $falang_post->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
@@ -56,7 +55,7 @@ if ($falang_model->get_option('enable_service')){
                     &nbsp;
                 </div><!-- col-action -->
                 <div class="col-target">
-                    <h3><?php echo esc_html__( 'Target : ', 'falang' ).$falang_target_language_locale; ?></h3>
+                    <h3><?php echo esc_html__( 'Target', 'falang' ).' '.$target_language->get_flag(); ?></h3>
                 </div><!-- col-target -->
             </div>
                 <?php foreach ($falang_post->fields as $key) { ?>

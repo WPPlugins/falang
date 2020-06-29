@@ -2,20 +2,20 @@
 
 if ( ! defined( 'ABSPATH' ) ) {exit;} // Don't access directly
 use Falang\Core\Falang_Core;
-use Falang\Model\Falang_Model;
 use \Falang\Core\Falang_Mo;
 use Falang\Factory\TranslatorFactory;
 use Falang\Core\FString;
 
 //falang_id is the term_id
 //TODO need to user term or taxo more clearly
-$falang_model = new \Falang\Model\Falang_Model();
 $falang_mo = new Falang_Mo();
-$language = $falang_model->get_language_by_locale($falang_target_language_locale);
+$language = $this->model->get_language_by_locale($falang_target_language_locale);
+$target_language = $this->model->get_language_by_locale($falang_target_language_locale);
+
 
 $option_name = $falang_name;
 
-if ($falang_model->get_option('enable_service')){
+if ($this->model->get_option('enable_service')){
 	$translator =  TranslatorFactory::getTranslator($falang_target_language_locale);
 	$target_code_iso = strtolower($translator->languageCodeToISO($falang_target_language_locale));
 }
@@ -30,7 +30,7 @@ if (is_array($option_value) ) {
 
 
 
-$translations = $falang_model->get_option('translations', array());
+$translations = $this->model->get_option('translations', array());
 
 $translation = null;
 if (isset($translations['option'][$falang_target_language_locale][$option_name]) && $translations['option'][$falang_target_language_locale][$option_name]) {
@@ -114,7 +114,7 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 
     </script>
 
-	<?php foreach ($falang_model->get_languages_list() as $language) {
+	<?php foreach ($this->model->get_languages_list() as $language) {
 		if ($language->locale == $falang_target_language_locale){  ?>
             <script type="text/javascript">
                 var falang = {
@@ -319,9 +319,11 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 	<input type="hidden" name="target_language" value="<?php echo $falang_target_language_locale; ?>"/>
 	<input type="hidden" name="name" value="<?php echo $falang_name?>">
 
-	<h2><?php echo __('Translatable : '.$option_name, 'falang'); ?></h2>
+	<h2><?php echo __('Translate: '.$option_name, 'falang'); ?></h2>
 	<div class="info">
-		<b><?php echo __( 'Target language : ', 'falang' ).$falang_target_language_locale;?></b>
+        <?php  if ($multiple) {?>
+		<b><?php echo __( 'Target language : ', 'falang' ).' '.$target_language->get_flag();?></b>
+        <?php } ?>
 	</div>
 
 	<?php if ($multiple) { ?>
@@ -329,7 +331,7 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
             <li>
                 <span class="handle dashicons dashicons-arrow-right"></span>
                 <label for="<?php $option_name ?>"><?php echo esc_html( $option_name ); ?></label>
-                <input class="regular-text all-options" type="text" name="sublanguage_translate_options[<?php $name ?>]" id="<?php echo $option_name; ?>" value="<?php echo esc_attr( $option_value ); ?>" readonly="readonly" />
+                <input class="regular-text all-options" type="text" name="falang_translate_options[<?php $name ?>]" id="<?php echo $option_name; ?>" value="DATA" readonly="readonly" />
             </li>
         </ul>
     <?php } else { ?>
@@ -345,7 +347,7 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 				<h3>&nbsp;</h3>
 			</div><!-- col-action -->
             <div class="col-target">
-                <h3><?php echo esc_html__( 'Target', 'falang' ); ?></h3>
+                <h3><?php echo esc_html__( 'Target', 'falang' ).' '.$target_language->get_flag(); ?></h3>
             </div><!-- col-target -->
 		</div>
 	</div>
@@ -366,7 +368,7 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 			<div class="col-action">
 				<button class="button-secondary button-copy" onclick="copyToTranslation('translation','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
 				<!-- add yandex button -->
-				<?php if ($falang_model->get_option('enable_service') == '1' && !$multiple) { ?>
+				<?php if ($this->model->get_option('enable_service') == '1' && !$multiple) { ?>
 					<button class="button-secondary button-copy" onclick="copyToTranslation('translation','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
 				<?php } ?>
 			</div>

@@ -33,6 +33,9 @@ class Filters_WC_Columns extends Filters {
 		//delte translated attributes on default attribute language deleted
 		add_action('woocommerce_attribute_deleted', array($this ,'woocommerce_attribute_deleted'), 10, 3);
 
+		//add column in attributes table
+		add_action('admin_head', array($this ,'add_attributes_column') );
+
 
 	}
 
@@ -52,30 +55,41 @@ class Filters_WC_Columns extends Filters {
 			)
 		);
 
-		foreach ( Falang()->get_model()->get_languages_list(array('hide_default' => true)) as $language ) {
-			?>
+		$att_label   = format_to_edit( $attribute_to_edit->attribute_label );
+		$att_name    = $attribute_to_edit->attribute_name;
+		?>
+		<tr>
+            <th><h2><?php echo __('Translations', 'falang'); ?></h2></th>
+        </tr>
+        <?php
+		foreach ( Falang()->get_model()->get_languages_list(array('hide_default' => true)) as $language ) { ?>
+            <tr>
+                <th>
+                    <label><?php echo $language->name.' '.$language->get_flag(); ?></label>
+                </th>
 			<!-- label is name displayed-->
-			<tr class="form-field form-required">
-				<th><?php echo $language->get_flag() ?><?php echo esc_html_e( 'Name', 'woocommerce' ); ?></th>
-				<td>
-                    <?php
-                    $key = $attribute_to_edit->attribute_name."_label_".$language->locale;
-                    $label = isset($this->falang_wc_attributes_options[$key])?$this->falang_wc_attributes_options[$key]:'';
-                    ?>
-					<input name="<?php echo "attribute_label_".$language->locale;?>" id="<?php echo "attribute_label_".$language->locale;?>" type="text" value="<?php echo $label; ?>"/>
-				</td>
-			</tr>
-			<!-- name is slug displayed-->
-			<tr class="form-field form-required">
-                <th><?php echo $language->get_flag() ?><?php echo esc_html_e( 'Slug', 'woocommerce' ); ?></th>
-				<td>
-					<?php
-					$key = $attribute_to_edit->attribute_name."_name_".$language->locale;
-					$name = isset($this->falang_wc_attributes_options[$key])?$this->falang_wc_attributes_options[$key]:'';
-                    ?>
-                    <input name="<?php echo "attribute_name_".$language->locale;?>" id="<?php echo "attribute_name_".$language->locale;?>" type="text" value="<?php echo $name; ?>" maxlength="28"/>
-				</td>
-			</tr>
+			<td>
+                <div style="display:flex;display: -webkit-flex;flex-wrap:wrap;-webkit-flex-wrap:wrap">
+                    <div style="margin-bottom:1em; width:100%">
+                        <?php
+                        $key = $attribute_to_edit->attribute_name."_label_".$language->locale;
+                        $label = isset($this->falang_wc_attributes_options[$key])?$this->falang_wc_attributes_options[$key]:'';
+                        ?>
+                        <input name="<?php echo "attribute_label_".$language->locale;?>" id="<?php echo "attribute_label_".$language->locale;?>"
+                               type="text" value="<?php echo $label; ?>"  placeholder="<?php echo $att_label; ?>" style="box-sizing:border-box"/>
+                        <p class="description"><?php echo __('Atribute name', 'falang'); ?></p>
+                    </div>
+                    <div style="margin-bottom:1em;  width:100%">
+	                    <?php
+	                    $key = $attribute_to_edit->attribute_name."_name_".$language->locale;
+	                    $name = isset($this->falang_wc_attributes_options[$key])?$this->falang_wc_attributes_options[$key]:'';
+	                    ?>
+                        <input name="<?php echo "attribute_name_".$language->locale;?>" id="<?php echo "attribute_name_".$language->locale;?>"
+                               type="text" value="<?php echo $name; ?>" maxlength="28" placeholder="<?php echo $att_name; ?>" style="box-sizing:border-box"/>
+                        <p class="description"><?php echo __('Atribute slug', 'falang'); ?></p>
+                    </div>
+                </div>
+            </tr>
 		   <?php
 		}
 	}
@@ -108,7 +122,7 @@ class Filters_WC_Columns extends Filters {
 			$label = "attribute_label_".$language->locale;
 		    if (isset($_POST[$label])) {
 		        if(!empty($_POST[$label])){
-			        $this->falang_wc_attributes_options[$data['attribute_name'].'_label_'.$language->locale] = $_POST[$label];
+			        $this->falang_wc_attributes_options[$data['attribute_name'].'_label_'.$language->locale] = ucfirst($_POST[$label]);
 			        update_option($this->option_wc_attr_name, $this->falang_wc_attributes_options);
                 } else {
 			        unset($this->falang_wc_attributes_options[$data['attribute_name'].'_label_'.$language->locale]);
@@ -117,7 +131,7 @@ class Filters_WC_Columns extends Filters {
             }
 			$name = "attribute_name_".$language->locale;
 			if (isset($_POST[$name])) {
-				if(!empty($_POST[$label])) {
+				if(!empty($_POST[$name])) {
 					$this->falang_wc_attributes_options[ $data['attribute_name'].'_name_'.$language->locale ] = sanitize_title( $_POST[ $name ] );
 					update_option( $this->option_wc_attr_name, $this->falang_wc_attributes_options );
 				} else {
@@ -137,25 +151,88 @@ class Filters_WC_Columns extends Filters {
 	 * remove name and label for each language of this attributes
 	 *
 	 * @since 1.2.1
+     * @update 1.2.4 use $name and no key to delete
 	 *
 	 */
 	public function woocommerce_attribute_deleted( $id, $name, $taxonomy ){
 		//TODO see security
 		foreach ( Falang()->get_model()->get_languages_list(array('hide_default' => true)) as $language ) {
 		    //remove name and label for each language of this attributes
-			$label = $id."_label_".$language->locale;
+			$label = $name."_label_".$language->locale;
 			unset($this->falang_wc_attributes_options[$label]);
-			$name = $id."_name_".$language->locale;
+			$name = $name."_name_".$language->locale;
 			unset($this->falang_wc_attributes_options[$name]);
 
 			update_option($this->option_wc_attr_name, $this->falang_wc_attributes_options);
 		}
 
-		//remove $key
-		if (!isset($this->falang_wc_attributes_options[$name])){
-			unset($this->falang_wc_attributes_options[$name]);
-			update_option($this->option_wc_attr_name, $this->falang_wc_attributes_options);
-		}
+    }
+
+	/**
+	 * add column on attibute table for each language
+	 *
+	 * @since 1.2.4
+	 *
+	 */
+    public function add_attributes_column (){
+        if (isset($_GET['post_type']) && $_GET['post_type']  == 'product' &&
+            isset($_GET['page']) && $_GET['page']  == 'product_attributes' &&
+            empty( $_GET['edit']) ){
+            //only attributes list
+            $languages = Falang()->get_model()->get_languages_list(array('hide_default' => true));
+            //put flag image in language
+            foreach ($languages as $key => $language){
+                $language->flag_img = $language->get_flag();
+            }
+            $attributes = array();
+	        $wc_attributes = wc_get_attribute_taxonomies();
+	        foreach ($wc_attributes as $wc_attribute){
+		        foreach ($languages as $language) {
+			        $key = $wc_attribute->attribute_name."_label_".$language->locale;
+			        $label = isset($this->falang_wc_attributes_options[$key])?$this->falang_wc_attributes_options[$key]:'';
+			        $attributes['pa_'.$wc_attribute->attribute_name][$language->locale] = $label;
+		        }
+            }
+
+	        ?>
+		        <script type="text/javascript">
+                     /* <![CDATA[ */
+                     jQuery( document ).ready(function() {
+                         var languages = <?php echo json_encode($languages); ?>;
+                         var language_count = Object.keys(languages).length;
+                         var attributes = <?php echo json_encode($attributes); ?>;
+
+                         //add language header
+                         jQuery('.attributes-table thead').find('tr').each(function(){
+                             for (i = 0 ; i < language_count; i++){
+                                 jQuery(this).find('th').eq(1).after('<td>'+languages[i+1]['flag_img']+'</td>');
+                             }
+                         });
+                         jQuery('.attributes-table tbody').find('tr').each(function(){
+                             //add thead
+                             for (i = 0 ; i < language_count; i++){
+                                 var link = jQuery(this).find('td').eq(0).find('a').attr('href');
+                                 var taxo = getURLParameter(link,'taxonomy');
+                                 var locale = languages[i+1]['locale']
+                                 var value = attributes[taxo][locale];
+                                 if (value === ''){
+                                     var original_value = jQuery(this).find('td').eq(0).find('a').first().text();
+                                     value = '<span style="color: grey;font-style: italic">'+original_value+'</span>';
+                                 }
+                                 //1 after slug
+                                 jQuery(this).find('td').eq(1).after('<td>'+value+'</td>');
+                             }
+                         });
+
+                         function getURLParameter(url, name) {
+                             return (RegExp(name + '=' + '(.+?)(&|$)').exec(url)||[,null])[1];
+                         }
+                     });
+		        	/* ]]> */
+                </script>
+	       <?php
+        }
+	    //add column
 
     }
 

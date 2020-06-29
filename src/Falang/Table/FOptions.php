@@ -181,7 +181,7 @@ class FOptions extends \WP_List_Table {
 
 		if (is_serialized($item->value) && !is_serialized_string($item->value)) {
 
-			$out = 'Serialized data';
+			$out = '<span class="serialized-data">'.esc_html__( 'Multiple values', 'falang' ).'</span>';
 
 		} else {
 			$out = esc_html($item->value);
@@ -196,7 +196,8 @@ class FOptions extends \WP_List_Table {
 
 		$actions = array(
 			'edit'   => sprintf(
-				'<a class="thickbox" href="%s">%s</a>',
+				'<a class="thickbox" title="%s" href="%s">%s</a>',
+				esc_html__( 'Options translation', 'falang' ),
 				esc_url( admin_url('admin-ajax.php?action=falang_option_translation&width=800&height=400&amp;name=' . $item->name . '&amp;language=' . $locale ) ),
 				esc_html__( 'Edit', 'falang' )
 			),

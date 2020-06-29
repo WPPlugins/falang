@@ -102,14 +102,10 @@ class Language_Switcher {
 			$is_singular = true;
 		}
 
-//		var_dump( $is_singular );
-
-		$fpost     = new Post( get_queried_object_id() );
+		//TODO get only publised $langauge
 		$languages = $fmodel->get_languages_list();
 
 		foreach ( $languages as $language ) {
-
-			$published = $fpost->is_published( $language->locale );
 
 			$link = array(
 				'locale'      => $language->locale,
@@ -126,11 +122,11 @@ class Language_Switcher {
 //				     && ! empty( $translations[$language->locale] )
 ////				     && 'publish' == get_post_status( $translations[$language->locale] ) ) {
 					//$link['href'] = get_permalink( $translations[$language->locale] );
-					$link['href'] = $this->get_translated_url( $language );
+					$link['href'] = Falang()->get_translated_url( $language );
 
 				}
 			} else {
-				$link['href'] = $this->get_translated_url( $language );
+				$link['href'] = Falang()->get_translated_url( $language );
 //				if ( $locale != $language->locale ) {
 //					$link['href'] = $this->get_translated_url( $language );
 //				}
@@ -141,66 +137,6 @@ class Language_Switcher {
 		}
 
 		return $links;
-	}
-
-	//TODO put this in class-falang or falang_core
-	private function get_translated_url( $language ) {
-		$args = array(
-			'using_permalinks' => (bool) get_option( 'permalink_structure' ),
-		);
-		global $wp_query, $wp_rewrite;
-
-		$query_object = get_queried_object();
-
-		global $falang_core;
-
-		$falang_core->set_language($language); // -> pretend this is the current language
-
-		$link = '';
-
-		if ( is_category() || is_tag() || is_tax() ) {
-
-			$original_term = get_term( $query_object->term_id, $query_object->taxonomy );
-
-			$link = get_term_link( $original_term, $original_term->taxonomy );
-
-		} else if ( is_post_type_archive() ) {
-
-			$link = get_post_type_archive_link( get_post_type() );
-
-		} else if ( is_singular() || $wp_query->is_posts_page ) {
-
-			$link = get_permalink( $query_object->ID );
-
-		} else if ( is_date() ) {
-
-			if ( is_day() ) {
-				$link = get_day_link( get_query_var( 'year' ), get_query_var( 'monthnum' ), get_query_var( 'day' ) );
-			} else if ( is_month() ) {
-				$link = get_month_link( get_query_var( 'year' ), get_query_var( 'monthnum' ) );
-			} else if ( is_year() ) {
-				$link = get_year_link( get_query_var( 'year' ) );
-			} else {
-				$link = home_url( '/' );
-			}
-
-		} else if ( is_author() ) {
-
-			$link = get_author_posts_url( get_user_by( 'slug', get_query_var( 'author_name' ) )->ID );
-
-		} else if ( is_search() ) {
-
-			$link = get_search_link( get_search_query() );
-
-		} else { // is_home, is_404
-
-			$link = home_url( '/' );
-
-		}
-
-		$falang_core->restore_language();
-
-		return $link;
 	}
 
 

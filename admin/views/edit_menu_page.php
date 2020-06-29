@@ -10,10 +10,12 @@ use Falang\Model\Falang_Model;
 if ( ! defined( 'ABSPATH' ) ) {exit;} // Don't access directly
 
 //todo put this in the call of the page
+$falang_model = new Falang_Model();
 $translate_language_prefix = Falang_Core::get_prefix($falang_target_language_locale);
+$target_language = $falang_model->get_language_by_locale($falang_target_language_locale);
+
 
 add_thickbox();
-$falang_model = new Falang_Model();
 
 if ($falang_model->get_option('enable_service')){
 	TranslatorFactory::getTranslator($falang_target_language_locale);
@@ -80,8 +82,6 @@ $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
         <?php submit_button( __( 'Save', 'falang' ) ); ?>
     </div>
     <div class="info">
-        <b><?php echo __( 'Target language : ', 'falang' ).$falang_target_language_locale;?></b>
-        <br/>
         <?php echo __('Published', 'falang'); ?>
         <input type="checkbox" name="published"  id="published" value="1" <?php echo $falang_post->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
     </div>
@@ -94,7 +94,7 @@ $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
             &nbsp;
         </div><!-- col-action -->
         <div class="col-target">
-            <h3><?php echo esc_html__( 'Target', 'falang' ); ?></h3>
+            <h3><?php echo esc_html__( 'Target', 'falang' ).' '.$target_language->get_flag(); ?></h3>
         </div><!-- col-target -->
     </div>
 

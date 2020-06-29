@@ -615,7 +615,7 @@ class Falang_Model {
 	 *  @param bool $filter true remove the default excluded post type
 	 */
 	public function get_transtable_post_types($filter=false){
-		$exluded_post_type    = array( 'nav_menu_item','attachment','revision' );
+		$exluded_post_type    = array( 'nav_menu_item','revision' );
 		$post_types = $this->options['post_type'];
 		foreach ($post_types as $index => $pt){
 			if (isset($pt['translatable']) && $pt['translatable'] === false){

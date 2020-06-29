@@ -91,10 +91,12 @@ class Falang_Activator {
 		return array(
 			'post_type' => array(
 				'post' => array('translatable' => true),
-				'page' => array('translatable' => true)
+				'page' => array('translatable' => true),
+				'nav_menu_item' => array('translatable' => true)
 			),
 			'taxonomy' => array(
-				'category' => array('translatable' => true)
+				'category' => array('translatable' => true),
+				'post_tag' => array('translatable' => true)
 			),
 			'show_slug' => false,
 			'autodetect' => false,

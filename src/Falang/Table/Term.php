@@ -238,9 +238,9 @@ class Term extends \WP_List_Table {
 
 		$actions = array(
 			'edit'   => sprintf(
-				'<a class="thickbox" href="%s">%s</a>',
-				//esc_attr__( 'Edit', 'falang' ),
-				esc_url( admin_url('admin-ajax.php?action=falang_term_translation&width=800&height=400&amp;context=' . $item->context . '&amp;taxonomy='.$item->taxonomy.'&amp;id=' . $item->id . '&amp;language=' . $locale ) ),
+				'<a class="thickbox" title="%s" href="%s">%s</a>',
+				esc_html__( 'Translatable Term', 'falang' ),
+				esc_url( admin_url('admin-ajax.php?action=falang_term_translation&width=800&height=350&amp;context=' . $item->context . '&amp;taxonomy='.$item->taxonomy.'&amp;id=' . $item->id . '&amp;language=' . $locale ) ),
 				esc_html__( 'Edit', 'falang' )
 			),
 			'delete' => sprintf(
