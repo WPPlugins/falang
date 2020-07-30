@@ -97,8 +97,8 @@ class Menu extends \WP_List_Table {
 	public function get_columns() {
 
 		$columns = array(
-			'name'         => esc_html__( 'Title', 'falang' ),
-			'type'  => esc_html__( 'Type', 'falang' ),
+			'name'         => __( 'Title', 'falang' ),
+			'type'  => _x( 'Type', 'falang' ),
 		);
 
 		//add language column
@@ -109,7 +109,7 @@ class Menu extends \WP_List_Table {
 		}
 
 		//add ID column to the end
-		$columns['id'] =  esc_html__( 'ID', 'falang' );
+		$columns['id'] =  __( 'ID', 'falang' );
 
 		return $columns;
 	}
@@ -198,7 +198,7 @@ class Menu extends \WP_List_Table {
 			),
 			'delete' => sprintf(
 				'<a class="ajax-delete-action" title="%s" href="%s">%s</a>',
-				esc_attr__( 'Delete this translation menu data', 'falang' ),
+				esc_attr__( 'Delete Menu data for this translation', 'falang' ),
 				wp_nonce_url( 'admin-ajax.php?action=falang_menu_delete_translation&amp;post_id=' . $item->ID . '&amp;language=' . $locale, 'delete-menu-translation' ),
 				//esc_js( __( 'You are about to permanently delete this translation. Are you sure?', 'falang' ) ),
 				esc_html__( 'Delete', 'falang' )

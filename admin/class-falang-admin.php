@@ -238,21 +238,17 @@ class Falang_Admin extends Falang_Rewrite {
 
 		// Only if at least one language has been created
 		if ( $this->model->get_languages_list() ) {
-			$tabs['translation'] = __( 'Translate Posts', 'Falang' );
-			$tabs['terms']       = __( 'Translate Terms/Taxo', 'Falang' );
-			$tabs['menus']       = __( 'Translate Menus', 'Falang' );
-			$tabs['strings'] = __( 'Translate Strings', 'Falang' );
-			$tabs['options'] = __( 'Translate Options', 'Falang' );
+			$tabs['translation'] = __( 'Translate Posts', 'falang' );
+			$tabs['terms']       = __( 'Translate Terms/Taxo', 'falang' );
+			$tabs['menus']       = __( 'Translate Menus', 'falang' );
+			$tabs['strings'] = __( 'Translate Strings', 'falang' );
+			$tabs['options'] = __( 'Translate Options', 'falang' );
 		}
 
 
-//		$tabs['options'] = __( 'Translate Options', 'Falang' );
-
-		$tabs['language'] = __( 'Languages', 'Falang' );
-
-		$tabs['settings'] = __( 'Settings', 'Falang' );
-
-		$tabs['help'] = __( 'Get Help', 'Falang' );
+		$tabs['language'] = __( 'Languages', 'falang' );
+		$tabs['settings'] = __( 'Settings', 'falang' );
+		$tabs['help'] = __( 'Get Help', 'falang' );
 		//$tabs = apply_filters( 'falang_settings_tabs', $tabs );
 
 
@@ -261,7 +257,7 @@ class Falang_Admin extends Falang_Rewrite {
 			$page = 'falang' === $tab ? 'falang' : "falang-$tab";
 			if ( empty( $parent ) ) {
 				$parent = $page;
-				add_menu_page( $title, __( 'Falang', 'Falang' ), 'manage_options', $page, null, FALANG_ADMIN_URL.'/img/icon-20.png', '90' );
+				add_menu_page( $title, __( 'Falang', 'falang' ), 'manage_options', $page, null, FALANG_ADMIN_URL.'/img/icon-20.png', '90' );
 			}
 
 			add_submenu_page( $parent, $title, $title, 'manage_options', $page, array( $this, 'languages_page' ) );
@@ -1155,7 +1151,7 @@ class Falang_Admin extends Falang_Rewrite {
 		isset( $new_mo ) ? $new_mo->export_to_db( $language ) : $falang_mo->export_to_db( $language );
 
 
-		add_settings_error( 'general', 'falang_strings_translations_updated', __( 'Translations updated.', 'falang' ), 'updated' );
+		add_settings_error( 'general', 'falang_strings_translations_updated', __( 'Translations updated', 'falang' ), 'updated' );
 
 
 		/**
@@ -1925,7 +1921,7 @@ class Falang_Admin extends Falang_Rewrite {
 
 		if ( FALANG_BASENAME === $plugin_file ) {
 			$row_meta = [
-				'docs' => '<a href="https://www.faboba.com/falangw/documentation/" aria-label="' . esc_attr( __( 'View Falang Documentation', 'falang' ) ) . '" target="_blank">' . __( 'Docs & FAQs', 'falang' ) . '</a>'
+				'docs' => '<a href="https://www.faboba.com/falangw/documentation/" aria-label="' . esc_attr( __( 'View Falang documentation', 'falang' ) ) . '" target="_blank">' . __( 'Docs & FAQs', 'falang' ) . '</a>'
 			];
 
 			$plugin_meta = array_merge( $plugin_meta, $row_meta );
@@ -2114,7 +2110,7 @@ class Falang_Admin extends Falang_Rewrite {
 	 * @since 1.2.1
 	 */
 	public function add_filters() {
-		$classes = array( 'Classic_Editor','Filters_Columns','Filters_WC_Columns');
+		$classes = array( 'Classic_Editor','Filters_Columns','Filters_WC_Columns','Nav_Menu');
 
 		foreach ( $classes as $class ) {
 			$obj = strtolower( $class );

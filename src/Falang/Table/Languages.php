@@ -174,14 +174,14 @@ class Languages extends \WP_List_Table {
 	 */
 	public function get_columns() {
 		return array(
-			'flag'         => esc_html__( 'Flag', 'falang' ),
-			'name'         => esc_html__( 'Full name', 'falang' ),
-			'locale'       => esc_html__( 'Locale', 'falang' ),
-			'slug'         => esc_html__( 'Code', 'falang' ),
-			'default_language' => esc_html__( 'Default', 'falang'),
-			'term_group'   => esc_html__( 'Order', 'falang' ),
-			'count'        => esc_html__( 'Posts', 'falang' ),
-			'action'       => esc_html__( 'Action', 'falang' ),
+			'flag'         => __( 'Flag', 'falang' ),
+			'name'         => __( 'Name', 'falang' ),
+			'locale'       => _x( 'Locale', 'falang' ),
+			'slug'         => _x( 'Code', 'falang' ),
+			'default_language' => __( 'Default', 'falang'),
+			'term_group'   => _x( 'Order', 'falang' ),
+			'count'        => _x( 'Posts', 'falang' ),
+			'action'       => __( 'Action', 'falang' ),
 		);
 	}
 

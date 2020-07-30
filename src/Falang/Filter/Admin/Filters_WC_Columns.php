@@ -77,7 +77,7 @@ class Filters_WC_Columns extends Filters {
                         ?>
                         <input name="<?php echo "attribute_label_".$language->locale;?>" id="<?php echo "attribute_label_".$language->locale;?>"
                                type="text" value="<?php echo $label; ?>"  placeholder="<?php echo $att_label; ?>" style="box-sizing:border-box"/>
-                        <p class="description"><?php echo __('Atribute name', 'falang'); ?></p>
+                        <p class="description"><?php echo __('Atribute Name', 'falang'); ?></p>
                     </div>
                     <div style="margin-bottom:1em;  width:100%">
 	                    <?php
@@ -86,7 +86,7 @@ class Filters_WC_Columns extends Filters {
 	                    ?>
                         <input name="<?php echo "attribute_name_".$language->locale;?>" id="<?php echo "attribute_name_".$language->locale;?>"
                                type="text" value="<?php echo $name; ?>" maxlength="28" placeholder="<?php echo $att_name; ?>" style="box-sizing:border-box"/>
-                        <p class="description"><?php echo __('Atribute slug', 'falang'); ?></p>
+                        <p class="description"><?php echo __('Atribute Slug', 'falang'); ?></p>
                     </div>
                 </div>
             </tr>
@@ -177,9 +177,10 @@ class Filters_WC_Columns extends Filters {
     public function add_attributes_column (){
         if (isset($_GET['post_type']) && $_GET['post_type']  == 'product' &&
             isset($_GET['page']) && $_GET['page']  == 'product_attributes' &&
-            empty( $_GET['edit']) ){
+            empty( $_GET['edit']) ) {
             //only attributes list
             $languages = Falang()->get_model()->get_languages_list(array('hide_default' => true));
+
             //put flag image in language
             foreach ($languages as $key => $language){
                 $language->flag_img = $language->get_flag();
@@ -205,7 +206,7 @@ class Filters_WC_Columns extends Filters {
                          //add language header
                          jQuery('.attributes-table thead').find('tr').each(function(){
                              for (i = 0 ; i < language_count; i++){
-                                 jQuery(this).find('th').eq(1).after('<td>'+languages[i+1]['flag_img']+'</td>');
+                                 jQuery(this).find('th').eq(1).after('<td>'+languages[i]['flag_img']+'</td>');
                              }
                          });
                          jQuery('.attributes-table tbody').find('tr').each(function(){
@@ -213,7 +214,7 @@ class Filters_WC_Columns extends Filters {
                              for (i = 0 ; i < language_count; i++){
                                  var link = jQuery(this).find('td').eq(0).find('a').attr('href');
                                  var taxo = getURLParameter(link,'taxonomy');
-                                 var locale = languages[i+1]['locale']
+                                 var locale = languages[i]['locale']
                                  var value = attributes[taxo][locale];
                                  if (value === ''){
                                      var original_value = jQuery(this).find('td').eq(0).find('a').first().text();

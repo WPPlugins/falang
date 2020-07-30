@@ -103,7 +103,7 @@ if ($this->model->get_option('enable_service')){
 
     <!-- Put message is the Term is not set as translatable -->
     <?php if (!$core_taxonomy->is_taxonomy_translatable($falang_taxonomy)){?>
-        <div class="alert alert-warning"><?php echo __('Term is not enabled for translation in Falang settings , Translation not visible in front-end', 'falang'); ?></div>
+        <div class="alert alert-warning"><?php echo __('Term is not enabled for translation in the Falang settings, translation will not be visible in front-end', 'falang'); ?></div>
     <?php }?>
     <div class="info">
 		<?php echo __('Published', 'falang'); ?>

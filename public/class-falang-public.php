@@ -70,6 +70,9 @@ class Falang_Public extends Falang_Core{
 				add_filter( $filter, array( $this,'falang__'), 1 );
 			}
 
+			//use for extra filter nav_menu,enfold...
+			add_action( 'wp_loaded', array( $this, 'add_filters' ), 10 );
+
 			// from sublanguage current (parent)
 			add_action('parse_query', array( $this, 'parse_query' ) );
 			add_filter('get_object_terms', array($this, 'filter_get_object_terms'), 10, 4);
@@ -153,6 +156,9 @@ class Falang_Public extends Falang_Core{
 		//API
 		add_action('falang_print_language_switch', array($this, 'print_language_switch'));
 		add_filter('falang_custom_translate', array($this, 'custom_translate'), 10, 3);
+
+		//add shortcode
+		add_shortcode('falang',array($this,'shortcode_falang'));
 
 		/**
 		 * Hook called after initializing most hooks and filters
@@ -887,7 +893,8 @@ class Falang_Public extends Falang_Core{
 		$post = get_post($id);
 		$falang_post = new \Falang\Core\Post($id);
 
-		if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
+		//add support for language in menu
+		if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type) && $post->post_name != 'languages'){
 			$title =  $falang_post->translate_post_field($post, 'post_title', $this->current_language, $title);
 		}
 
@@ -939,7 +946,7 @@ class Falang_Public extends Falang_Core{
 		if (!isset($post)){
 			return $excerpt;
 		}
-		$falang_post = new \Falang\Core\Post($post->id);
+		$falang_post = new \Falang\Core\Post($post->ID);
 
 
 		if ($post  && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
@@ -963,10 +970,9 @@ class Falang_Public extends Falang_Core{
 	public function translate_single_post_title($title, $post) {
 		$falang_post = new \Falang\Core\Post($post->ID);
 
-//		if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type) && empty($post->sublanguage)) {
 		if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)) {
 
-			$title = $falang_post->translate_post_field($post, 'post_title', null, $title);
+			$title = $falang_post->translate_post_field($post, 'post_title', $this->current_language, $title);
 
 		}
 
@@ -2637,5 +2643,52 @@ class Falang_Public extends Falang_Core{
 		return $post_excerpt;
 	}
 
+	/**
+	 * Setup filters for admin pages
+	 *
+	 * @since 1.2.1
+	 */
+	public function add_filters() {
+		$classes = array('Nav_Menu');
+
+		foreach ( $classes as $class ) {
+			$obj = strtolower( $class );
+			/**
+			 * Filter the class to instantiate when loading admin filters
+			 *
+			 * @since 1.2.1
+			 *
+			 * @param string $class class name
+			 */
+			$class = apply_filters( 'falang_' . $obj, $class );
+			$class = '\Falang\Filter\Site\\'.$class;
+			$this->$obj = new $class( $this );
+		}
+
+		//Enfold Avia Framework
+		if ( defined( 'AV_FRAMEWORK_VERSION' ) ) {
+			$this->enfold =	new \Falang\Filter\Site\Enfold();
+		}
+
+	}
+
+	/**
+	 * Display the shortcode only for selected language
+	 * Shortcode [falang lang="en_EN"] [/falang]
+	 *
+	 * @since 1.3.1
+	 */
+	public function shortcode_falang($attr, $content = null){
+		extract(shortcode_atts(array(
+			'language' => '',
+		), $attr));
+
+		if ($this->current_language->locale == $attr['lang']){
+			$output = do_shortcode($content);
+		} else {
+			$output = "";
+		}
+		return $output;
+	}
 
 }

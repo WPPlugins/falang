@@ -89,7 +89,7 @@ class Admin_Links extends Links {
 			esc_url( $link ),
 			$target,
 			/* translators: accessibility text, %s is a native language name */
-			esc_html( sprintf( __( 'Translate : %s', 'falang' ), $language->name ) )
+			esc_html( sprintf( __( 'Translate: %s', 'falang' ), $language->name ) )
 		) : '';
 	}
 

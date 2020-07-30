@@ -92,7 +92,7 @@ $taxonomy = new \Falang\Core\Taxonomy(null,$falang_model);
 	<table class="form-table">
 		<tbody>
 		<tr>
-			<th><?php echo __('Terms Link', 'falang'); ?></th>
+			<th><?php echo __('Terms link', 'falang'); ?></th>
 			<td>
 				<?php
 				add_filter('home_url', array($this,'translate_home_url'), 10, 4);
@@ -108,7 +108,7 @@ $taxonomy = new \Falang\Core\Taxonomy(null,$falang_model);
 							<code><?php echo $language->name; ?></code>
 							<span class="read-mode">
 									<a class="full-url" target="_blank" href="<?php echo home_url('/'.$translated_slug); ?>"><?php echo home_url('/'); ?><span class="slug"><?php echo $translated_slug; ?></span>/</a>
-									<button class="button button-small edit-btn" style="vertical-align: bottom;"><?php echo __('edit', 'falang'); ?></button>
+									<button class="button button-small edit-btn" style="vertical-align: bottom;"><?php echo __('Edit', 'falang'); ?></button>
 								</span>
 							<span class="edit-mode hidden"><?php echo home_url('/'); ?>
 								<input type="text" class="text-input" name="tax[<?php echo $language->locale; ?>]" value="<?php echo $tt; ?>" data-def="<?php echo $falang_taxonomy; ?>" placeholder="<?php echo $falang_taxonomy; ?>" autocomplete="off" style="padding: 0 3px;">
@@ -120,7 +120,7 @@ $taxonomy = new \Falang\Core\Taxonomy(null,$falang_model);
 			</td>
 		</tr>
 		<tr>
-			<th><?php echo __('Translatable taxonomy fields', 'falang'); ?></th>
+			<th><?php echo __('Translatable Taxonomy fields', 'falang'); ?></th>
 			<td>
 				<ul>
 					<li><label><input type="checkbox" name="fields[]" value="name" <?php if (in_array('name', $taxonomy->get_taxonomy_fields($falang_taxonomy))) echo 'checked'; ?>/><?php echo __('Name', 'falang'); ?></label></li>
@@ -131,7 +131,7 @@ $taxonomy = new \Falang\Core\Taxonomy(null,$falang_model);
 		</tr>
 		<tr>
 			<?php if ($falang_meta_keys) { ?>
-				<th><?php echo __('Translatable Term Meta', 'falang'); ?></th>
+				<th><?php echo __('Translatable Term meta', 'falang'); ?></th>
 				<td>
 					<ul>
 						<?php foreach ($falang_meta_keys as $key => $values) { ?>

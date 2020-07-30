@@ -47,7 +47,7 @@ class FOptions extends \WP_List_Table {
 	 */
 	public function get_columns() {
 		$columns = array(
-			'name'         => esc_html__( 'Name', 'falang' ),
+			'name'         => __( 'Name', 'falang' ),
 		);
 
 		//add language column
@@ -197,15 +197,15 @@ class FOptions extends \WP_List_Table {
 		$actions = array(
 			'edit'   => sprintf(
 				'<a class="thickbox" title="%s" href="%s">%s</a>',
-				esc_html__( 'Options translation', 'falang' ),
+				__( 'Options translation', 'falang' ),
 				esc_url( admin_url('admin-ajax.php?action=falang_option_translation&width=800&height=400&amp;name=' . $item->name . '&amp;language=' . $locale ) ),
-				esc_html__( 'Edit', 'falang' )
+				__( 'Edit', 'falang' )
 			),
 			'delete' => sprintf(
 				'<a class="ajax-delete-action"  title="%s" href="%s">%s</a>',
-				esc_attr__( 'Delete this translation postdata', 'falang' ),
+				esc_attr__( 'Delete Post data for this translation', 'falang' ),
 				wp_nonce_url( 'admin-ajax.php?action=falang_option_delete_translation&amp;name=' . $item->name . '&amp;language=' . $locale, 'delete-term-translation' ),
-				esc_html__( 'Delete', 'falang' )
+				__( 'Delete', 'falang' )
 			),
 		);
 

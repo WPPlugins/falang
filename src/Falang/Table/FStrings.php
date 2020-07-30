@@ -61,9 +61,9 @@ class FStrings extends \WP_List_Table {
 	 */
 	public function get_columns() {
 		$columns = array(
-			'string'       => esc_html__( 'String', 'falang' ),
-			'name'         => esc_html__( 'Name', 'falang' ),
-			'context'      => esc_html__( 'Group', 'falang' ),
+			'string'       => __( 'String', 'falang' ),
+			'name'         => __( 'Name', 'falang' ),
+			'context'      => __( 'Group', 'falang' ),
 		);
 
 		//add language column

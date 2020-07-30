@@ -19,7 +19,7 @@ class Falang_Mo extends \MO {
 	public function __construct() {
 		//TODO put here or on Falang install
 		if ( ! post_type_exists( 'falang_mo' ) ) {
-			$labels = array( 'name' => __( 'Strings translations', 'falang' ) );
+			$labels = array( 'name' => __( 'String translations', 'falang' ) );
 			register_post_type( 'falang_mo', array( 'labels' => $labels, 'rewrite' => false, 'query_var' => false, '_falang' => true ) );
 		}
 	}

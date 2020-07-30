@@ -83,7 +83,7 @@ class FString {
 				$number = $wp_registered_widgets[ $widget ]['params'][0]['number'];
 
 				// Don't enable widget translation if the widget is visible in only one language or if there is no title
-				if ( empty( $widget_settings[ $number ]['pll_lang'] ) ) {
+				if ( empty( $widget_settings[ $number ]['falang_lang'] ) ) {
 					if ( isset( $widget_settings[ $number ]['title'] ) && $title = $widget_settings[ $number ]['title'] ) {
 						self::register_string( self::$default_strings['widget_title'], $title, 'Widget' );
 					}

@@ -82,7 +82,7 @@ class Post extends \WP_List_Table {
 	public function column_locale( $item ) {
 		$post_locale = get_post_meta($item->ID,'_locale' , true);
 		if (empty($post_locale) || 'all' == $post_locale) {
-			$post_locale = esc_html__( 'All language', 'falang' );
+			$post_locale = esc_html__( 'All languages', 'falang' );
 		}
 		return esc_html($post_locale);
 	}
@@ -108,9 +108,9 @@ class Post extends \WP_List_Table {
 	public function get_columns() {
 
 		$columns = array(
-			'name'         => esc_html__( 'Full name', 'falang' ),
-			'post_type'  => esc_html__( 'Type', 'falang' ),
-			'locale'       => esc_html__( 'Locale', 'falang' )
+			'name'         => __( 'Name', 'falang' ),
+			'post_type'  => _x( 'Type', 'falang' ),
+			'locale'       => _x( 'Locale', 'falang' )
 		);
 
 		//add language column
@@ -121,7 +121,7 @@ class Post extends \WP_List_Table {
 		}
 
 		//add ID column to the end
-        $columns['id'] =  esc_html__( 'ID', 'falang' );
+        $columns['id'] =  _x( 'ID', 'falang' );
 
 		return $columns;
 	}
@@ -214,7 +214,7 @@ class Post extends \WP_List_Table {
 		?>
 			<div class="alignleft actions bulkactions">
 				<select name="pt-filter" class="post-type-filter">
-					<option value="">Filter by Post Type</option>
+					<option value=""><?php _e('Filter by Post Type','falang'); ?></option>
 					<?php  foreach ($post_type as $pt) {
 					    $selected = '';
 					    if( isset($_REQUEST['pt-filter']) && ($_REQUEST['pt-filter'] == $pt) ){$selected = ' selected = "selected"';}
@@ -224,7 +224,7 @@ class Post extends \WP_List_Table {
 				    }
 					?>
 				</select>
-				<input type="submit" name="" id="pt_filter_btn" class="button" value="<?php echo __('Filter', 'falangw') ?>">
+				<input type="submit" name="" id="pt_filter_btn" class="button" value="<?php _e('Filter', 'falang') ?>">
 			</div>
 		<?php
 	}
@@ -270,7 +270,7 @@ class Post extends \WP_List_Table {
 			),
 			'delete' => sprintf(
 				'<a class="ajax-delete-action"  title="%s" href="%s">%s</a>',
-				esc_attr__( 'Delete this translation postdata', 'falang' ),
+				esc_attr__( 'Delete Post data for this translation', 'falang' ),
 				wp_nonce_url( 'admin-ajax.php?action=falang_post_delete_translation&amp;post_id=' . $item->ID . '&amp;language=' . $locale, 'delete-post-translation' ),
 				//esc_js( __( 'You are about to permanently delete this translation. Are you sure?', 'falang' ) ),
 				esc_html__( 'Delete', 'falang' )

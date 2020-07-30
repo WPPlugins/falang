@@ -40,7 +40,7 @@ class Falang_Activator {
 			die(
 			sprintf(
 				'<p style = "font-family: sans-serif; font-size: 12px; color: #333; margin: -5px">%s</p>',
-				esc_html__('Falang cannot be installed on multisite system', 'falang' )
+				esc_html__('Falang cannot be installed on a multisite system', 'falang' )
 			)
 			);
 		}
@@ -50,7 +50,7 @@ class Falang_Activator {
 			die(
 			sprintf(
 				'<p style = "font-family: sans-serif; font-size: 12px; color: #333; margin: -5px">%s</p>',
-				esc_html__('Falang cannot be installed with polylang on the same site.', 'falang' )
+				esc_html__('Falang cannot be installed with Polylang on the same site', 'falang' )
 			)
 			);
 		}
@@ -66,6 +66,15 @@ class Falang_Activator {
 					esc_html( $wp_version ),
 					FALANG_MIN_WP_VERSION
 				)
+			)
+			);
+		}
+
+		if (self::is_polylang_installed()) {
+			die(
+			sprintf(
+				'<p style="font-family:sans-serif;font-size: 13px;color: #333; margin: -5px">%s</p>',
+				__('Falang cannot be installed now, because Polylang has not been completely removed. Falang and Polylang use the languages in taxonomies and cannot exist together on the same installation. See the Polylang documentation to remove it completely <a href="https://polylang.pro/doc/how-to-uninstall-polylang/" target="blank">here</a>. After that, you can install Falang again.', 'falang' )
 			)
 			);
 		}
@@ -161,8 +170,15 @@ class Falang_Activator {
 		}
 
 		//TODO perhaps add the language pack installed automatically
+	}
 
-
+	public static function is_polylang_installed (){
+		$polylang = get_option('polylang');
+		if ($polylang){
+			return true;
+		} else {
+			return false;
+		}
 	}
 
 }

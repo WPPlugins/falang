@@ -96,8 +96,8 @@ class Term extends \WP_List_Table {
 		//use term_name column name because it's make problem with name due to thickbox
 		//and copy
 		$columns = array(
-			'original'         => esc_html__( 'original', 'falang' ),
-			'context'         => esc_html__( 'Context', 'falang' ),
+			'original'         => __( 'Original', 'falang' ),
+			'context'         => __( 'Context', 'falang' ),
 		);
 
 		//add language column
@@ -108,7 +108,7 @@ class Term extends \WP_List_Table {
 		}
 
 		//add ID column to the end
-		$columns['id'] =  esc_html__( 'ID', 'falang' );
+		$columns['id'] =  __( 'ID', 'falang' );
 
 		return $columns;
 	}
@@ -245,7 +245,7 @@ class Term extends \WP_List_Table {
 			),
 			'delete' => sprintf(
 				'<a class="ajax-delete-action"  title="%s" href="%s">%s</a>',
-				esc_attr__( 'Delete this translation postdata', 'falang' ),
+				esc_attr__( 'Delete Post data for this translation', 'falang' ),
 				wp_nonce_url( 'admin-ajax.php?action=falang_term_delete_translation&amp;context=' . $item->context . '&amp;taxonomy='.$item->taxonomy. '&amp;term_id=' . $item->id . '&amp;language=' . $locale, 'delete-term-translation' ),
 				//esc_js( __( 'You are about to permanently delete this translation. Are you sure?', 'falang' ) ),
 				esc_html__( 'Delete', 'falang' )

@@ -61,15 +61,15 @@
 </script>
 
 <?php if ( !empty($falang_language)): ?>
-    <h1><?php echo __('Edit language','falang') ?></h1>
+    <h1><?php echo __('Edit this language','falang') ?></h1>
 <?php else: ?>
-    <h1><?php echo __('Add new language','falang') ?></h1>
+    <h1><?php echo __('Add New Language','falang') ?></h1>
 <?php endif; ?>
 
 <!-- Display info message on edition -->
 <?php if (!empty($falang_language)){?>
     <div class="update-nag notice">
-        <p><?php _e( 'Don\'t change slug and language code , it\'s not yet supported !', 'falang' );?></p>
+        <p><?php _e( 'Don\'t change slug and language code, it\'s not yet supported!', 'falang' );?></p>
     </div>
 <?php } ?>
 
@@ -111,7 +111,7 @@
 	            );
 	            ?>
                 <p class="description">
-	                <?php esc_html_e( 'The name is how it is displayed on your site (for example: English).', 'falang' ); ?>
+	                <?php esc_html_e( 'The name decides how it is displayed on your site (for example: English)', 'falang' ); ?>
                 </p>
             </td>
         </tr>
@@ -151,12 +151,12 @@
 	            printf(
 		            '<label><input name="rtl" type="radio" value="0" %s /> %s</label>',
 		            ! empty( $edit_lang ) && $edit_lang->is_rtl ? '' : 'checked="checked"',
-		            esc_html__( 'left to right', 'falang' )
+		            esc_html__( 'Left to Right', 'falang' )
 	            );
 	            printf(
 		            '<label><input name="rtl" type="radio" value="1" %s /> %s</label>',
 		            ! empty( $edit_lang ) && $edit_lang->is_rtl ? 'checked="checked"' : '',
-		            esc_html__( 'right to left', 'falang' )
+		            esc_html__( 'Right to Left', 'falang' )
 	            );
 	            ?>
 
@@ -183,7 +183,7 @@
 		            ?>
                 </select>
                 <p class="description">
-	                <?php esc_html_e( 'Choose a flag for the language.', 'falang' ); ?>
+	                <?php esc_html_e( 'Choose a flag for the language', 'falang' ); ?>
                 </p>
             </td>
         </tr>
@@ -213,10 +213,10 @@
     <div id="col-container">
         <div class="col-wrap">
             <div class="row">
-                <?php submit_button( ! empty( $falang_language ) ? __( 'Update' ) : __( 'Add new language', 'falang' ),'primary','submit', false ); ?>
+                <?php submit_button( ! empty( $falang_language ) ? __( 'Update' ) : __( 'Add New Language', 'falang' ),'primary','submit', false ); ?>
                     <a class="button button-primary cancel-edit" href="<?php echo $falang_cancel_action; ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
 	            <?php if ( !empty($falang_language)): ?>
-                    <a class="button button-link-delete" href="<?php echo $falang_delete_action; ?>"><i class="dashicons dashicons-trash"></i> <?php echo __( 'Delete Language ', 'falang' );?> </a>
+                    <a class="button button-link-delete" href="<?php echo $falang_delete_action; ?>"><i class="dashicons dashicons-trash"></i> <?php echo __( 'Delete Language', 'falang' );?> </a>
 	            <?php endif ?>
             </div>
         </div><!-- col-container -->

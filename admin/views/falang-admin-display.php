@@ -25,6 +25,7 @@ require ABSPATH . 'wp-admin/options-head.php'; // Displays the errors messages a
 		case 'settings': // Settings tab
         case 'strings': //strings pab
 		case 'options': //options pab
+		case 'help': //options pab
 			include   '' . $this->active_tab . '_page.php';
 			break;
 		default:

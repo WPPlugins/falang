@@ -5,7 +5,7 @@
 ?>
 <html>
 <head>
-    <title><?php echo __('Post options page', 'falang'); ?></title>
+    <title><?php _e('Post Options page', 'falang'); ?></title>
 </head>
 <body>
 <script type="text/javascript">
@@ -66,7 +66,7 @@
 	<?php wp_nonce_field('falang_action', 'falang_post_option', true, true); ?>
 	<input type="hidden" name="post_type" value="<?php echo $falang_post_type; ?>">
     <input type="hidden" name="action" value="update_settings_post_options"/>
-	<h2><?php echo sprintf(__('%s translate Options', 'falang'), isset($falang_post_type_obj->label) ? $falang_post_type_obj->label : $falang_post_type); ?></h2>
+	<h2><?php echo sprintf(__('%s Translate Options', 'falang'), isset($falang_post_type_obj->label) ? $falang_post_type_obj->label : $falang_post_type); ?></h2>
 	<table class="form-table">
 		<table class="form-table">
 			<tbody>
@@ -75,7 +75,7 @@
 				add_filter('home_url', array($this,'translate_home_url'), 10, 4);
 				?>
 				<tr>
-					<th><?php echo __('Post Type Permalink Base', 'falang'); ?></th>
+					<th><?php _e('Post Type Permalink Base', 'falang'); ?></th>
 					<td>
 						<ul id="falang-post-options-permalink">
 							<?php foreach ($falang_model->get_languages_list() as $language) { ?>
@@ -96,7 +96,7 @@
 				</tr>
 				<?php if ($falang_post_type_obj->has_archive && $falang_post_type_obj->has_archive !== true) { ?>
 					<tr>
-						<th><?php echo __('Post Type Archive Link', 'falang'); ?></th>
+						<th><?php _e('Post Type Archive Link', 'falang'); ?></th>
 						<td>
 
 							<ul id="falangn-post-options-permalink">
@@ -118,7 +118,7 @@
 				<?php } ?>
 			<?php } ?>
 			<tr>
-				<th><?php echo __('Translatable post fields', 'falang'); ?></th>
+				<th><?php _e('Translatable Post fields', 'falang'); ?></th>
 				<td>
 					<ul>
 						<?php foreach ($falang_post->fields as $value) { ?>
@@ -129,7 +129,7 @@
 			</tr>
 			<tr>
 				<?php if ($falang_meta_keys) { ?>
-					<th><?php echo __('Translatable post meta', 'falang'); ?></th>
+					<th><?php _e('Translatable Post meta', 'falang'); ?></th>
 					<td>
 						<ul>
 							<?php foreach ($falang_meta_keys as $key => $values) { ?>
@@ -142,12 +142,12 @@
 			<tr>
 				<th>Revisions</th>
 				<td>
-					<label><input type="checkbox" name="enable_revisions" value="1" <?php if ($falang_post->get_post_type_option($falang_post_type, 'enable_revisions')) echo 'checked' ?>/><?php echo __('Save language data in revisions', 'falang'); ?></label>
+					<label><input type="checkbox" name="enable_revisions" value="1" <?php if ($falang_post->get_post_type_option($falang_post_type, 'enable_revisions')) echo 'checked' ?>/><?php _e('Save language data in revisions', 'falang'); ?></label>
 				</td>
 			</tr>
 			</tbody>
 		</table>
-        <a href="#" onclick="FALANG.SetPostOptions.sendOptions(this);return false;" class="button"><?php echo __('Save options', 'falang'); ?></a>
+        <a href="#" onclick="FALANG.SetPostOptions.sendOptions(this);return false;" class="button"><?php _e('Save options', 'falang'); ?></a>
 
 </form>
 </body>

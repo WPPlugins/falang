@@ -61,7 +61,7 @@ $falang_options = $falang_model->options;
             <h2 class="nav-tab-wrapper">
                 <a href="#tab-general-settings" class="nav-tab"><?php _e( 'General Settings', 'falang' ); ?></a>
                 <a href="#tab-translate-options" class="nav-tab"><?php _e( 'Translate Options', 'falang' ); ?></a>
-                <a href="#tab-informations" class="nav-tab"><?php _e( 'Informations', 'falang' ); ?></a>
+                <a href="#tab-informations" class="nav-tab"><?php _e( 'Information', 'falang' ); ?></a>
             </h2>
 
             <form id="edit-settings" action="<?php echo $falang_form_action;?>" method="post">
@@ -80,7 +80,7 @@ $falang_options = $falang_model->options;
 
                 <input type="hidden" name="action" value="falang_save_settings" />
 
-		        <?php submit_button( __( 'Update settings', 'falang' )); ?>
+		        <?php submit_button( __( 'Update Settings', 'falang' )); ?>
 
             </form>
 

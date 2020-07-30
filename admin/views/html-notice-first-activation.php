@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 		</p>
         <p class="falang-message__action submit">
             <a  href="https://www.faboba.com/falangw/documentation/" class="btn button button-secondary" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'falang' ); ?></a>
-            <a  href="https://www.faboba.com/falangw/contact/" class="btn button button-secondary" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-edit"></span><span><?php esc_html_e( 'Do you have question ?', 'falang' ); ?></span></a>
+            <a  href="https://www.faboba.com/falangw/contact/" class="btn button button-secondary" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-edit"></span><span><?php esc_html_e( 'Do you have question?', 'falang' ); ?></span></a>
         </p>
 	</div>
 

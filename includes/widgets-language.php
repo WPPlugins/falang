@@ -130,7 +130,7 @@ class Falang_Widget_Language_Switcher extends WP_Widget {
 		<p>
 			<input class="checkbox" type="checkbox" id="<?php echo $this->get_field_id( 'hide_current' ); ?>" name="<?php echo $this->get_field_name( 'hide_current' ); ?>" value="1" <?php checked('1',$instance['hide_current']); ?>/>
 
-			<label for="<?php echo $this->get_field_id( 'hide_current' ); ?>"><?php _e( 'Hide Current Language', 'falang' ); ?>:</label>
+			<label for="<?php echo $this->get_field_id( 'hide_current' ); ?>"><?php _e( 'Hides the current language', 'falang' ); ?>:</label>
 		</p>
 
 

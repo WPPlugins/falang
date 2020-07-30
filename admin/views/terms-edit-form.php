@@ -37,7 +37,7 @@ $falang_taxonomy = new \Falang\Core\Taxonomy( null, $this->model );
 			<div style="display:flex;display: -webkit-flex;flex-wrap:wrap;-webkit-flex-wrap:wrap">
 				<div style="margin-bottom:1em">
 					<input name="falang_term[<?php echo $taxonomy; ?>][<?php echo $language->locale; ?>][name]" type="text" value="<?php echo $name; ?>" placeholder="<?php echo $tag->name; ?>" size="40" style="box-sizing:border-box">
-					<p class="description"><?php echo __('Term name', 'falang'); ?></p>
+					<p class="description"><?php echo __('Term Name', 'falang'); ?></p>
 				</div>
 				<div style="margin-bottom:1em">
 					<input name="falang_term[<?php echo $taxonomy; ?>][<?php echo $language->locale; ?>][slug]" type="text" value="<?php echo $slug; ?>" placeholder="<?php echo $tag->slug; ?>" size="40" style="box-sizing:border-box">

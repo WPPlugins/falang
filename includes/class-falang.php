@@ -355,7 +355,7 @@ class Falang {
 		if ( ! isset( $posts_columns['translation'] ) ) {
 			$posts_columns = array_merge(
 				array_slice( $posts_columns, 0, 3 ),
-				array( 'translation' => __( 'Translation', 'falang' ) ),
+				array( 'translation' => __( 'Translations', 'falang' ) ),
 				array_slice( $posts_columns, 3 ) );
 		}
 
@@ -393,7 +393,7 @@ class Falang {
 					echo __( 'Language removed :' .$locale, 'falang' );
 				}
 			} else {
-				echo __( 'All language', 'falang' );
+				echo __( 'All languages', 'falang' );
 			}
 		}
 

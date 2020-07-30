@@ -36,7 +36,7 @@ if ($falang_model->get_option('enable_service')){
 ?>
 <html>
 <head>
-	<title><?php echo __('String translation page', 'falang'); ?></title>
+	<title><?php echo __('Strings translations', 'falang'); ?></title>
 
     <script type="text/javascript">
 
@@ -119,7 +119,7 @@ if ($falang_model->get_option('enable_service')){
 
 	<h2><?php echo __('Translatable String', 'falang'); ?></h2>
 	<div class="info">
-		<b><?php echo __( 'Target language : ', 'falang' ).$falang_target_language_locale;?></b>
+		<b><?php echo __( 'Target language: ', 'falang' ).$falang_target_language_locale;?></b>
 		<?php //echo __('Published', 'falang'); ?>
 		<!-- value not submited when unchecked-->
 <!--		<input type="checkbox" name="published"  id="published" value="1" --><?php //echo $core_taxonomy->is_published($falang_target_language_locale) ? ' checked' : ''; ?><!--/>-->
@@ -159,7 +159,7 @@ if ($falang_model->get_option('enable_service')){
 				<button class="button-secondary button-copy" onclick="copyToTranslation('translation','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
 				<!-- add yandex button -->
 				<?php if ($falang_model->get_option('enable_service') == '1') { ?>
-					<button class="button-secondary button-copy" onclick="copyToTranslation('translation','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+					<button class="button-secondary button-copy" onclick="copyToTranslation('translation','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
 				<?php } ?>
 			</div>
             <div class="col-target">

@@ -43,7 +43,7 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 ?>
 <html>
 <head>
-	<title><?php echo __('Option translation page', 'falang'); ?></title>
+	<title><?php echo __('Options translation', 'falang'); ?></title>
 
     <script type="text/javascript">
 
@@ -322,7 +322,7 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 	<h2><?php echo __('Translate: '.$option_name, 'falang'); ?></h2>
 	<div class="info">
         <?php  if ($multiple) {?>
-		<b><?php echo __( 'Target language : ', 'falang' ).' '.$target_language->get_flag();?></b>
+		<b><?php echo __( 'Target language: ', 'falang' ).' '.$target_language->get_flag();?></b>
         <?php } ?>
 	</div>
 
@@ -369,7 +369,7 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 				<button class="button-secondary button-copy" onclick="copyToTranslation('translation','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
 				<!-- add yandex button -->
 				<?php if ($this->model->get_option('enable_service') == '1' && !$multiple) { ?>
-					<button class="button-secondary button-copy" onclick="copyToTranslation('translation','translate');return false;" title="<?php  echo __( 'Copy with yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+					<button class="button-secondary button-copy" onclick="copyToTranslation('translation','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
 				<?php } ?>
 			</div>
             <div class="col-target">

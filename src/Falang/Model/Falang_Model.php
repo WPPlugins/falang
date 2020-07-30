@@ -57,7 +57,7 @@ class Falang_Model {
 			if($hide_default){
 				foreach ( $lg as $k => $v ) {
 					if (($v->locale == $default_locale) ) {
-						unset( $lg[ $k ] );
+						array_splice($lg,$k,1);
 					}
 				}
 			}
@@ -100,7 +100,7 @@ class Falang_Model {
 			if($hide_default){
 				foreach ( $lg as $k => $v ) {
 					if (($v->locale == $default_locale) ) {
-						unset( $lg[ $k ] );
+						array_splice($lg,$k,1);
 					}
 				}
 			}
@@ -206,7 +206,7 @@ class Falang_Model {
 		$r = wp_insert_term( $args['name'], 'language', array( 'slug' => $args['slug'], 'description' => $description ) );
 		if ( is_wp_error( $r ) ) {
 			// Avoid an ugly fatal error if something went wrong ( reported once in the forum )
-			add_settings_error( 'general', 'falang_add_language', __( 'Impossible to add the language.', 'falang' ) );
+			add_settings_error( 'general', 'falang_add_language', __( 'Impossible to add the language', 'falang' ) );
 			return false;
 		}
 		wp_update_term( (int) $r['term_id'], 'language', array( 'position' => (int) $args['position'] ) ); // can't set the term group directly in wp_insert_term
@@ -246,7 +246,7 @@ class Falang_Model {
 		$this->reset_languages_list();
 		flush_rewrite_rules(); // Refresh rewrite rules
 
-		add_settings_error( 'general', 'falang_languages_created', __( 'Language added.', 'falang' ), 'updated' );
+		add_settings_error( 'general', 'falang_languages_created', __( 'Language added', 'falang' ), 'updated' );
 		return true;
 
 	}
@@ -342,7 +342,7 @@ class Falang_Model {
 
 		//$this->clean_languages_cache();
 		flush_rewrite_rules(); // Refresh rewrite rules
-		add_settings_error( 'general', 'falang_languages_updated', __( 'Language updated.', 'falang' ), 'updated' );
+		add_settings_error( 'general', 'falang_languages_updated', __( 'Language updated', 'falang' ), 'updated' );
 		return true;
 	}
 
@@ -449,7 +449,7 @@ class Falang_Model {
 
 		update_option( 'falang', $this->options );
 		flush_rewrite_rules(); // refresh rewrite rules
-		add_settings_error( 'general', 'falang_languages_deleted', __( 'Language deleted.', 'falang' ), 'updated' );
+		add_settings_error( 'general', 'falang_languages_deleted', __( 'Language deleted', 'falang' ), 'updated' );
 
 	}
 
