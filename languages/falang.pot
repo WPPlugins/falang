@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Falang\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2020-07-27 15:15+0000\n"
+"POT-Creation-Date: 2020-09-03 08:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -15,98 +15,97 @@ msgstr ""
 "X-Generator: Loco https://localise.biz/\n"
 "X-Loco-Version: 2.4.0; wp-5.4.2"
 
-#: admin/class-falang-admin.php:241
+#: admin/class-falang-admin.php:240
 msgid "Translate Posts"
 msgstr ""
 
-#: admin/class-falang-admin.php:242
+#: admin/class-falang-admin.php:241
 msgid "Translate Terms/Taxo"
 msgstr ""
 
-#: admin/class-falang-admin.php:243
+#: admin/class-falang-admin.php:242
 msgid "Translate Menus"
 msgstr ""
 
-#: admin/class-falang-admin.php:244
+#: admin/class-falang-admin.php:243
 msgid "Translate Strings"
 msgstr ""
 
-#: admin/class-falang-admin.php:245 admin/views/settings_page.php:63
+#: admin/class-falang-admin.php:244 admin/views/settings_page.php:63
 msgid "Translate Options"
 msgstr ""
 
-#: admin/class-falang-admin.php:249 includes/class-falang.php:270 
-#: src/Falang/Filter/Admin/Classic_Editor.php:31 
-#: src/Falang/Filter/Admin/Nav_Menu.php:58 
-#: src/Falang/Filter/Admin/Nav_Menu.php:61 
-#: src/Falang/Filter/Admin/Nav_Menu.php:91 
+#: admin/class-falang-admin.php:248 includes/class-falang.php:270
+#: src/Falang/Filter/Admin/Classic_Editor.php:31
+#: src/Falang/Filter/Admin/Nav_Menu.php:58
+#: src/Falang/Filter/Admin/Nav_Menu.php:61
+#: src/Falang/Filter/Admin/Nav_Menu.php:91
 #: src/Falang/Filter/Admin/Nav_Menu.php:159
 msgid "Languages"
 msgstr ""
 
-#: admin/class-falang-admin.php:250
+#: admin/class-falang-admin.php:249
 msgid "Settings"
 msgstr ""
 
-#: admin/class-falang-admin.php:251
+#: admin/class-falang-admin.php:250
 msgid "Get Help"
 msgstr ""
 
-#. Name of the plugin
-#: admin/class-falang-admin.php:260
+#: admin/class-falang-admin.php:259
 msgid "Falang"
 msgstr ""
 
-#: admin/class-falang-admin.php:561
+#: admin/class-falang-admin.php:560
 msgid "Post translation deleted"
 msgstr ""
 
-#: admin/class-falang-admin.php:563
+#: admin/class-falang-admin.php:562
 msgid "Post translation not deleted"
 msgstr ""
 
-#: admin/class-falang-admin.php:665
+#: admin/class-falang-admin.php:664
 msgid "Menu translation deleted"
 msgstr ""
 
-#: admin/class-falang-admin.php:667
+#: admin/class-falang-admin.php:666
 msgid "Menu translation not deleted"
 msgstr ""
 
-#: admin/class-falang-admin.php:1154
+#: admin/class-falang-admin.php:1151
 msgid "Translations updated"
 msgstr ""
 
-#: admin/class-falang-admin.php:1294
+#: admin/class-falang-admin.php:1291
 msgid "Term translation deleted"
 msgstr ""
 
-#: admin/class-falang-admin.php:1296
+#: admin/class-falang-admin.php:1293
 msgid "Term translation not deleted"
 msgstr ""
 
-#: admin/class-falang-admin.php:1410
+#: admin/class-falang-admin.php:1407
 msgid "String translation deleted"
 msgstr ""
 
-#: admin/class-falang-admin.php:1412
+#: admin/class-falang-admin.php:1409
 msgid "String translation not deleted"
 msgstr ""
 
-#: admin/class-falang-admin.php:1854 includes/class-falang.php:272 
-#: includes/class-falang.php:396 src/Falang/Table/Post.php:85
+#: admin/class-falang-admin.php:1851 includes/class-falang.php:272
+#: includes/class-falang.php:398 src/Falang/Table/Post.php:85
 msgid "All languages"
 msgstr ""
 
-#: admin/class-falang-admin.php:1868
+#: admin/class-falang-admin.php:1865
 msgid "The widget is displayed for:"
 msgstr ""
 
-#: admin/class-falang-admin.php:1924
+#: admin/class-falang-admin.php:1921
 msgid "View Falang documentation"
 msgstr ""
 
-#: admin/class-falang-admin.php:1924
+#: admin/class-falang-admin.php:1921
 msgid "Docs & FAQs"
 msgstr ""
 
@@ -142,13 +141,13 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: includes/class-falang.php:351 admin/views/language_edit_page.php:119
+#: includes/class-falang.php:353 admin/views/language_edit_page.php:119
 msgid "Locale"
 msgstr ""
 
-#: includes/class-falang.php:358 admin/views/terms-edit-form.php:17 
-#: admin/views/view-translations-media.php:9 
-#: admin/views/view-translations-post.php:9 
+#: includes/class-falang.php:360 admin/views/terms-edit-form.php:17
+#: admin/views/view-translations-media.php:9
+#: admin/views/view-translations-post.php:9
 #: src/Falang/Filter/Admin/Filters_WC_Columns.php:62
 msgid "Translations"
 msgstr ""
@@ -1197,54 +1196,54 @@ msgstr ""
 msgid "Translations Menu"
 msgstr ""
 
-#: admin/views/edit_menu_page.php:80 admin/views/edit_menu_page.php:150 
-#: admin/views/edit_post_page.php:36 admin/views/edit_post_page.php:129 
-#: admin/views/falang_option_translation_page.php:388 
-#: admin/views/falang_string_translation_page.php:174 
-#: admin/views/falang_term_translation_page.php:165 
+#: admin/views/edit_menu_page.php:80 admin/views/edit_menu_page.php:150
+#: admin/views/edit_post_page.php:36 admin/views/edit_post_page.php:129
+#: admin/views/falang_option_translation_page.php:388
+#: admin/views/falang_string_translation_page.php:174
+#: admin/views/falang_term_translation_page.php:165
 #: admin/views/language_edit_page.php:217
 msgid "Cancel"
 msgstr ""
 
-#: admin/views/edit_menu_page.php:82 admin/views/edit_menu_page.php:152 
-#: admin/views/edit_post_page.php:38 admin/views/edit_post_page.php:131 
-#: admin/views/falang_option_translation_page.php:389 
-#: admin/views/falang_string_translation_page.php:175 
+#: admin/views/edit_menu_page.php:82 admin/views/edit_menu_page.php:152
+#: admin/views/edit_post_page.php:38 admin/views/edit_post_page.php:131
+#: admin/views/falang_option_translation_page.php:389
+#: admin/views/falang_string_translation_page.php:175
 #: admin/views/falang_term_translation_page.php:166
 msgid "Save"
 msgstr ""
 
-#: admin/views/edit_menu_page.php:85 admin/views/edit_post_page.php:42 
+#: admin/views/edit_menu_page.php:85 admin/views/edit_post_page.php:42
 #: admin/views/falang_term_translation_page.php:109
 msgid "Published"
 msgstr ""
 
-#: admin/views/edit_menu_page.php:91 admin/views/edit_post_page.php:52 
-#: admin/views/falang_option_translation_page.php:344 
-#: admin/views/falang_string_translation_page.php:134 
+#: admin/views/edit_menu_page.php:91 admin/views/edit_post_page.php:52
+#: admin/views/falang_option_translation_page.php:344
+#: admin/views/falang_string_translation_page.php:134
 #: admin/views/falang_term_translation_page.php:120
 msgid "Source"
 msgstr ""
 
-#: admin/views/edit_menu_page.php:97 admin/views/edit_post_page.php:58 
-#: admin/views/falang_option_translation_page.php:350 
-#: admin/views/falang_string_translation_page.php:140 
+#: admin/views/edit_menu_page.php:97 admin/views/edit_post_page.php:58
+#: admin/views/falang_option_translation_page.php:350
+#: admin/views/falang_string_translation_page.php:140
 #: admin/views/falang_term_translation_page.php:126
 msgid "Target"
 msgstr ""
 
-#: admin/views/edit_menu_page.php:115 admin/views/edit_post_page.php:83 
-#: admin/views/edit_post_page.php:112 
-#: admin/views/falang_option_translation_page.php:369 
-#: admin/views/falang_string_translation_page.php:159 
+#: admin/views/edit_menu_page.php:115 admin/views/edit_post_page.php:83
+#: admin/views/edit_post_page.php:112
+#: admin/views/falang_option_translation_page.php:369
+#: admin/views/falang_string_translation_page.php:159
 #: admin/views/falang_term_translation_page.php:149
 msgid "Copy"
 msgstr ""
 
-#: admin/views/edit_menu_page.php:118 admin/views/edit_post_page.php:86 
-#: admin/views/edit_post_page.php:115 
-#: admin/views/falang_option_translation_page.php:372 
-#: admin/views/falang_string_translation_page.php:162 
+#: admin/views/edit_menu_page.php:118 admin/views/edit_post_page.php:86
+#: admin/views/edit_post_page.php:115
+#: admin/views/falang_option_translation_page.php:372
+#: admin/views/falang_string_translation_page.php:162
 #: admin/views/falang_term_translation_page.php:152
 msgid "Copy with Yandex"
 msgstr ""
@@ -1273,7 +1272,7 @@ msgstr ""
 msgid "Title Attribute"
 msgstr ""
 
-#: admin/views/edit_menu_page.php:139 
+#: admin/views/edit_menu_page.php:139
 #: admin/views/settings_taxonomy_option_page.php:128
 msgid "Description"
 msgstr ""
@@ -1294,7 +1293,7 @@ msgstr ""
 msgid "Hide Reference"
 msgstr ""
 
-#: admin/views/edit_post_page.php:115 
+#: admin/views/edit_post_page.php:115
 #: admin/views/settings_tab_general_settings.php:42
 msgid "Yandex"
 msgstr ""
@@ -1311,12 +1310,12 @@ msgstr ""
 msgid "Serialized data"
 msgstr ""
 
-#: admin/views/falang_option_translation_page.php:46 
+#: admin/views/falang_option_translation_page.php:46
 #: src/Falang/Table/FOptions.php:200
 msgid "Options translation"
 msgstr ""
 
-#: admin/views/falang_option_translation_page.php:325 
+#: admin/views/falang_option_translation_page.php:325
 #: admin/views/falang_string_translation_page.php:122
 msgid "Target language: "
 msgstr ""
@@ -1339,7 +1338,7 @@ msgid ""
 "not be visible in front-end"
 msgstr ""
 
-#: admin/views/html-notice-first-activation.php:14 
+#: admin/views/html-notice-first-activation.php:14
 #: admin/views/html-notice-review.php:14
 msgid "Dismiss"
 msgstr ""
@@ -1349,7 +1348,7 @@ msgid "Thanks for using Falang"
 msgstr ""
 
 #. %1$s: Plugin Name, %2$s: Rating link
-#: admin/views/html-notice-first-activation.php:23 
+#: admin/views/html-notice-first-activation.php:23
 #: admin/views/html-notice-review.php:23
 #, php-format
 msgid ""
@@ -1385,8 +1384,8 @@ msgstr ""
 msgid "Edit this language"
 msgstr ""
 
-#: admin/views/language_edit_page.php:66 
-#: admin/views/language_edit_page.php:216 admin/views/language_page.php:29
+#: admin/views/language_edit_page.php:66 admin/views/language_edit_page.php:216
+#: admin/views/language_page.php:29
 msgid "Add New Language"
 msgstr ""
 
@@ -1453,8 +1452,8 @@ msgstr ""
 msgid "Delete Language"
 msgstr ""
 
-#: admin/views/menus_page.php:19 admin/views/options_page.php:23 
-#: admin/views/strings_page.php:23 admin/views/terms_page.php:22 
+#: admin/views/menus_page.php:19 admin/views/options_page.php:23
+#: admin/views/strings_page.php:23 admin/views/terms_page.php:22
 #: admin/views/translation_page.php:21
 msgid "Search"
 msgstr ""
@@ -1504,7 +1503,7 @@ msgstr ""
 msgid "Save language data in revisions"
 msgstr ""
 
-#: admin/views/settings_post_option_page.php:150 
+#: admin/views/settings_post_option_page.php:150
 #: admin/views/settings_taxonomy_option_page.php:146
 msgid "Save options"
 msgstr ""
@@ -1513,7 +1512,7 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
-#: admin/views/settings_tab_general_settings.php:12 
+#: admin/views/settings_tab_general_settings.php:12
 #: admin/views/settings_tab_general_settings.php:16
 msgid "Show slug for main language"
 msgstr ""
@@ -1566,7 +1565,7 @@ msgstr ""
 msgid "Translate Post Types"
 msgstr ""
 
-#: admin/views/settings_tab_translate_options.php:25 
+#: admin/views/settings_tab_translate_options.php:25
 #: admin/views/settings_tab_translate_options.php:27
 msgid "Options"
 msgstr ""
@@ -1588,10 +1587,10 @@ msgstr ""
 msgid "Terms link"
 msgstr ""
 
-#: admin/views/settings_taxonomy_option_page.php:111 
-#: src/Falang/Table/FOptions.php:202 src/Falang/Table/FStrings.php:294 
-#: src/Falang/Table/Languages.php:67 src/Falang/Table/Menu.php:195 
-#: src/Falang/Table/Menu.php:197 src/Falang/Table/Post.php:267 
+#: admin/views/settings_taxonomy_option_page.php:111
+#: src/Falang/Table/FOptions.php:202 src/Falang/Table/FStrings.php:294
+#: src/Falang/Table/Languages.php:67 src/Falang/Table/Menu.php:195
+#: src/Falang/Table/Menu.php:197 src/Falang/Table/Post.php:267
 #: src/Falang/Table/Post.php:269 src/Falang/Table/Term.php:244
 msgid "Edit"
 msgstr ""
@@ -1600,8 +1599,8 @@ msgstr ""
 msgid "Translatable Taxonomy fields"
 msgstr ""
 
-#: admin/views/settings_taxonomy_option_page.php:126 
-#: src/Falang/Table/FOptions.php:50 src/Falang/Table/FStrings.php:65 
+#: admin/views/settings_taxonomy_option_page.php:126
+#: src/Falang/Table/FOptions.php:50 src/Falang/Table/FStrings.php:65
 #: src/Falang/Table/Languages.php:178 src/Falang/Table/Post.php:111
 msgid "Name"
 msgstr ""
@@ -1632,11 +1631,11 @@ msgstr ""
 msgid "String translations"
 msgstr ""
 
-#: src/Falang/Core/FString.php:58
+#: src/Falang/Core/FString.php:56
 msgid "Widget title"
 msgstr ""
 
-#: src/Falang/Core/FString.php:59
+#: src/Falang/Core/FString.php:57
 msgid "Widget text"
 msgstr ""
 
@@ -1704,15 +1703,15 @@ msgstr ""
 msgid "Multiple values"
 msgstr ""
 
-#: src/Falang/Table/FOptions.php:206 src/Falang/Table/Post.php:273 
+#: src/Falang/Table/FOptions.php:206 src/Falang/Table/Post.php:273
 #: src/Falang/Table/Term.php:248
 msgid "Delete Post data for this translation"
 msgstr ""
 
 #. $3%s
 #. esc_js( __( 'You are about to permanently delete this translation. Are you sure?', 'falang' ) ),
-#: src/Falang/Table/FOptions.php:208 src/Falang/Table/FStrings.php:301 
-#: src/Falang/Table/Menu.php:204 src/Falang/Table/Post.php:276 
+#: src/Falang/Table/FOptions.php:208 src/Falang/Table/FStrings.php:301
+#: src/Falang/Table/Menu.php:204 src/Falang/Table/Post.php:276
 #: src/Falang/Table/Term.php:251
 msgid "Delete"
 msgstr ""
@@ -1812,6 +1811,10 @@ msgstr ""
 
 #: src/Falang/Filter/Admin/Nav_Menu.php:68
 msgid "Add to Menu"
+msgstr ""
+
+#. Name of the plugin
+msgid "Falang multilanguage for WordPress"
 msgstr ""
 
 #. Description of the plugin

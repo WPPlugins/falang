@@ -1,3 +1,14 @@
+=1.3.1 (28/07/2020)
+ add language switcher in menu
+ add filter for enfold excerpt (post grid)
+ add shortcode falang (lang="en_US")
+ fix head title tag translation
+ fix attribute for woocommerce
+ fix pot falang file
+ language corrections & Capitalization (thanks Rob de Cleen)
+ fix home url for different home page by languages
+ add help page
+
 =1.3 (29/06/2020)
  add display category and tag translation in wp admin
  nav_menu_item is set translatable by default on install

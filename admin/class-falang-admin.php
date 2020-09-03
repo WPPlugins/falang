@@ -157,9 +157,8 @@ class Falang_Admin extends Falang_Rewrite {
 		// save term translations in wp term view (categories...)
 		add_action('edit_term', array($this, 'save_admin_term_translation'), 10, 3);
 
-
-
-
+		//filter for string translation
+		add_filter( 'falang_sanitize_string_translation', array( FString::class, 'sanitize_string_translation' ), 10, 2 );
 	}
 
 	/**
@@ -1110,8 +1109,8 @@ class Falang_Admin extends Falang_Rewrite {
 	 */
 	public function save_string_translation() {
 		$row             = empty( $_POST['row'] ) ? '' : sanitize_text_field($_POST['row']);
-		$translation     = empty( $_POST['translation'] ) ? '' : sanitize_textarea_field($_POST['translation']);
-		$orginal_value   = empty( $_POST['fake_original_value'] ) ? '' : sanitize_textarea_field($_POST['fake_original_value']);
+		$translation     = empty( $_POST['translation'] ) ? '' : $_POST['translation'];
+		$orginal_value   = empty( $_POST['fake_original_value'] ) ? '' : wp_unslash( trim($_POST['fake_original_value']));
 		$language_locale = empty( $_POST['target_language'] ) ? '' : sanitize_html_class($_POST['target_language']);
 		$context         = empty( $_POST['context'] ) ? '' : sanitize_text_field($_POST['context']);
 
@@ -1125,16 +1124,14 @@ class Falang_Admin extends Falang_Rewrite {
 		 * Filter the string translation before it is saved in DB
 		 * Allows to sanitize strings registered with falang_register_string
 		 *
-		 * @since 1.6
+		 * @since 1.3.2
 		 *
 		 * @param string $translation the string translation
 		 * @param string $name        the name as defined in falang_register_string
 		 * @param string $context     the context as defined in falang_register_string
 		 */
 
-		//$translation = apply_filters( 'falang_sanitize_string_translation', $translation, $this->strings[ $key ]['name'], $context );
-		//$translation = FString::sanitize_string_translation($translation,$context);
-
+		$translation = apply_filters( 'falang_sanitize_string_translation', $translation, $orginal_value );
 		$falang_mo->add_entry( $falang_mo->make_entry( $orginal_value, $translation ) );
 
 		// Clean database ( removes all strings which were registered some day but are no more )

@@ -18,13 +18,13 @@ $falang_options = $falang_model->options;
 <script type="text/javascript">
     // Options page tabs
     jQuery( document ).ready( function( $ ) {
-
         // Tabs
         var $navs = $( '.nav-tab' ),
             $tabs = $( '.tabs' ),
             toogle = function( hash ) {
                 location.hash = hash || '';
-                var hash = hash || $( 'a', $navs ).context[0].hash;
+                var hash = hash || $('.nav-tab')[0].hash;
+                //var hash = hash || $( 'a', $navs ).context[0].hash;
                 $navs.removeClass( 'nav-tab-active' );
                 var $a = hash ? $( 'a[href="' + hash + '"]' ) : $( 'a:first-child', $navs );
                 $a.addClass( 'nav-tab-active' );

@@ -19,8 +19,6 @@ class FString {
 	 * @since 1.0
 	 */
 	public static function init() {
-		// default strings translations sanitization
-		add_filter( 'falang_sanitize_string_translation', array( __CLASS__, 'sanitize_string_translation' ), 10, 2 );
 	}
 
 

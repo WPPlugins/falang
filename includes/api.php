@@ -63,6 +63,23 @@ function falang_current_language( $field = 'slug' ) {
 }
 
 /**
+ * Registers a string for translation in the "strings translation" panel
+ *
+ * @since 1.3.2
+ *
+ * @param string $name      a unique name for the string
+ * @param string $string    the string to register
+ * @param string $context   optional the group in which the string is registered, defaults to 'falang'
+ * @param bool   $multiline optional whether the string table should display a multiline textarea or a single line input, defaults to single line
+ */
+function falang_register_string( $name, $string, $context = 'falang', $multiline = false ) {
+	if ( Falang() instanceof Falang_Admin ) {
+		//PLL_Admin_Strings::register_string( $name, $string, $context, $multiline );//polylang method
+		FALANG_WPML_Compat::instance()->register_string( $context, $name, $string );
+	}
+}
+
+/**
  * Allows to access the Falang instance
  * It is always preferable to use API functions
  * Internal methods may be changed without prior notice

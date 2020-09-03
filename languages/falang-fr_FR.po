@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Falang\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2020-07-27 15:15+0000\n"
-"PO-Revision-Date: 2020-07-27 20:12+0200\n"
+"PO-Revision-Date: 2020-08-24 09:28+0200\n"
 "Last-Translator: Rob de Cleen\n"
 "Language-Team: \n"
 "Language: fr\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Poedit 2.4\n"
+"X-Generator: Poedit 2.4.1\n"
 "X-Loco-Version: 2.4.0; wp-5.4.2\n"
 
 #: admin/class-falang-admin.php:241
@@ -24,7 +24,7 @@ msgstr "Traduire Termes/Taxo"
 
 #: admin/class-falang-admin.php:243
 msgid "Translate Menus"
-msgstr "Traduir Menus"
+msgstr "Traduire Menus"
 
 #: admin/class-falang-admin.php:244
 msgid "Translate Strings"
@@ -32,7 +32,7 @@ msgstr "Traduire Chaînes"
 
 #: admin/class-falang-admin.php:245 admin/views/settings_page.php:63
 msgid "Translate Options"
-msgstr "Options de traduction"
+msgstr "Traduire Options"
 
 #: admin/class-falang-admin.php:249 includes/class-falang.php:270
 #: src/Falang/Filter/Admin/Classic_Editor.php:31
@@ -103,7 +103,7 @@ msgstr "Ce widget est affiché pour:"
 
 #: admin/class-falang-admin.php:1924
 msgid "View Falang documentation"
-msgstr "Afficher la documentation de Falang"
+msgstr "Afficher la documentation Falang"
 
 #: admin/class-falang-admin.php:1924
 msgid "Docs & FAQs"
@@ -142,7 +142,7 @@ msgstr ""
 
 #: includes/class-falang-activator.php:147
 msgid "Impossible to init default en_US language"
-msgstr "Impossible d’initialiser la langue par défaut en_US "
+msgstr "Impossible d’init par défaut en_US langue"
 
 #: includes/class-falang.php:271
 msgid "Language"
@@ -1345,7 +1345,7 @@ msgid ""
 "not be visible in front-end"
 msgstr ""
 "Le terme n’est pas activé pour la traduction dans les paramètres Falang, la "
-"traduction ne sera pas visible sur le site"
+"traduction ne sera pas visible en première ligne"
 
 #: admin/views/html-notice-first-activation.php:14
 #: admin/views/html-notice-review.php:14
@@ -1583,7 +1583,7 @@ msgstr "Supprimer toutes les traductions lorsque Falang est désinstallé"
 
 #: admin/views/settings_tab_translate_options.php:8
 msgid "Translate Post Types"
-msgstr "Traduire les types de publication"
+msgstr "Traduire les Types de Publication"
 
 #: admin/views/settings_tab_translate_options.php:25
 #: admin/views/settings_tab_translate_options.php:27
@@ -1592,7 +1592,7 @@ msgstr "Options"
 
 #: admin/views/settings_tab_translate_options.php:37
 msgid "Translate Taxonomies"
-msgstr "Traduire les taxonomies"
+msgstr "Traduire les Taxonomies"
 
 #: admin/views/settings_taxonomy_option_page.php:8
 msgid "Taxonomy options page"
@@ -1649,7 +1649,7 @@ msgstr "Traduire: %s"
 
 #: src/Falang/Core/Falang_Mo.php:22
 msgid "String translations"
-msgstr "Traductions des chaînes"
+msgstr "Traductions de chaînes"
 
 #: src/Falang/Core/FString.php:58
 msgid "Widget title"
@@ -1671,7 +1671,7 @@ msgstr "S’affiche sous forme de liste déroulante"
 
 #: src/Falang/Core/Language_Switcher.php:41
 msgid "Displays language names"
-msgstr "Affiche le nom des langues"
+msgstr "Affiche les noms de langue"
 
 #: src/Falang/Core/Language_Switcher.php:42
 msgid "Displays flags"
@@ -1699,7 +1699,7 @@ msgstr "Langue mise à jour"
 
 #: src/Falang/Model/Falang_Model.php:361
 msgid "Enter a valid WordPress locale"
-msgstr "Entrez une Locale WordPress valide"
+msgstr "Entrez un local WordPress valide"
 
 #: src/Falang/Model/Falang_Model.php:366
 msgid "The language code contains invalid characters"
@@ -1825,7 +1825,7 @@ msgstr "Nom d’Atribute"
 
 #: src/Falang/Filter/Admin/Filters_WC_Columns.php:89
 msgid "Atribute Slug"
-msgstr "Slug Attribut"
+msgstr "Slug d’Atribute"
 
 #: src/Falang/Filter/Admin/Nav_Menu.php:38
 msgid "Language switcher"

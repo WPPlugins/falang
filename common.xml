@@ -40,19 +40,36 @@
 	<target name="_clean">
         <echo message="Clean ${builddir}"/>
 		<delete dir="${builddir}/" verbose="${verbose}"/>
+		<delete dir="${release}/" verbose="${verbose}"/>
 	</target>
 	
 	<target name="_buildplugin" depends="_clean">
         <!-- Create the build directory -->
         <mkdir dir="${builddir}" />
+		<mkdir dir="${release}" />
 
-        <zip destfile="${builddir}/${NAME}.zip">
+		<copy todir="${builddir}/${NAME}/" verbose="${verbose}" haltonerror="false">
+			<fileset dir="${source}">
+				<include name="**/**" />
+				<exclude name="**/*.xml" />
+				<exclude name="**/*.yml" />
+				<exclude name=".gitignore" />
+			</fileset>
+		</copy>
+
+		<zip destfile="${release}/${NAME}-${VERSION}.zip">
+			<fileset dir="${builddir}">
+			</fileset>
+		</zip>
+<!--
+		<zip destfile="${builddir}/${NAME}-${VERSION}.zip">
 			<fileset dir="${source}">
 				<include name="**/**" />
 				<exclude name="**/*.xml" />
 				<exclude name=".gitignore" />
 			</fileset>
 		</zip>
+-->
 	</target>
 	
 

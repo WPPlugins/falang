@@ -29,7 +29,7 @@ class FALANG_WPML_API {
 	/**
 	 * Translates a string
 	 *
-	 * @since 2.0
+	 * @since 1.3
 	 *
 	 * @param string      $string  The string's original value
 	 * @param string      $context The string's registered context
@@ -41,4 +41,5 @@ class FALANG_WPML_API {
 		$has_translation = null; // Passed by reference
 		return icl_translate( $context, $name, $string, false, $has_translation, $lang );
 	}
+
 }

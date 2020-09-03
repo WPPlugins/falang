@@ -303,13 +303,15 @@ class Falang {
 	 *
 	 *
 	 * @since 1.1
+	 * @since 1.3.2 add wpml-config parsing
 	 */
 	public function init(){
 
 		if ( ! defined( 'FALANG_WPML_COMPAT' ) || FALANG_WPML_COMPAT ) {
 			require_once FALANG_EXT . '/wpml/wpml-compat.php';
-			FALANG_WPML_COMPAT::instance(); // WPML API
-			//FALANG_WPML_COMPAT::instance(); //TODO wpml-config.xml parisng not yet in use
+			require_once FALANG_EXT . '/wpml/wpml-config.php';
+			FALANG_WPML_Compat::instance(); // WPML API
+			FALANG_WPML_Config::instance(); // WPML wpml-config.xml parisng
 		}
 
 	}

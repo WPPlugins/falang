@@ -7,6 +7,8 @@
  * @since 1.1
  */
 
+use Falang\Core\Falang_Mo;
+
 class FALANG_WPML_Compat {
 	protected static $instance; // For singleton
 	protected static $strings; // Used for cache
@@ -65,7 +67,20 @@ class FALANG_WPML_Compat {
 			foreach ( $languages as $language ) {
 				$mo = new FALANG_MO();
 				$mo->import_from_db( $language );
-				$mo->add_entry( $mo->make_entry( $string, $mo->translate( $exist_string ) ) );
+				/**
+				 * Filter the string translation before it is saved in DB
+				 * Allows to sanitize strings registered with pll_register_string
+				 *
+				 * @since 1.3.2
+				 *
+				 * @param string $translation The string translation.
+				 * @param string $name        The name as defined in pll_register_string.
+				 * @param string $context     The context as defined in pll_register_string.
+				 */
+				//$translation = apply_filters( 'falang_sanitize_string_translation', $mo->translate( $exist_string ), $string, $context );
+				$translation = apply_filters( 'falang_sanitize_string_translation', $mo->translate( $exist_string ), $string );
+
+				$mo->add_entry( $mo->make_entry( $string, $translation ) );
 				$mo->export_to_db( $language );
 			}
 			$this->unregister_string( $context, $name );

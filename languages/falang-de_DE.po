@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Falang\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2020-07-27 15:15+0000\n"
-"PO-Revision-Date: 2020-07-27 17:59+0200\n"
+"PO-Revision-Date: 2020-08-24 09:25+0200\n"
 "Last-Translator: Rob de Cleen\n"
 "Language-Team: \n"
 "Language: de_DE\n"
@@ -11,28 +11,28 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 2.4\n"
+"X-Generator: Poedit 2.4.1\n"
 "X-Loco-Version: 2.4.0; wp-5.4.2\n"
 
 #: admin/class-falang-admin.php:241
 msgid "Translate Posts"
-msgstr "Beiträge übersetzen"
+msgstr "Übersetze Beiträge"
 
 #: admin/class-falang-admin.php:242
 msgid "Translate Terms/Taxo"
-msgstr "Terme übersetzen"
+msgstr "Übersetze Terme/Taxo"
 
 #: admin/class-falang-admin.php:243
 msgid "Translate Menus"
-msgstr "Menüs übersetzen"
+msgstr "Übersetze Menüs"
 
 #: admin/class-falang-admin.php:244
 msgid "Translate Strings"
-msgstr "Strings übersetzen"
+msgstr "Übersetze Strings"
 
 #: admin/class-falang-admin.php:245 admin/views/settings_page.php:63
 msgid "Translate Options"
-msgstr "Übersetzungseinstellungen"
+msgstr "Übersetze Optionen"
 
 #: admin/class-falang-admin.php:249 includes/class-falang.php:270
 #: src/Falang/Filter/Admin/Classic_Editor.php:31

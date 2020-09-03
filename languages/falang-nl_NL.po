@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Falang\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2020-07-27 15:15+0000\n"
-"PO-Revision-Date: 2020-07-27 18:02+0200\n"
+"PO-Revision-Date: 2020-08-24 09:31+0200\n"
 "Last-Translator: Rob de Cleen\n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 2.4\n"
+"X-Generator: Poedit 2.4.1\n"
 "X-Loco-Version: 2.4.0; wp-5.4.2\n"
 
 #: admin/class-falang-admin.php:241
@@ -32,7 +32,7 @@ msgstr "Vertaal Strings"
 
 #: admin/class-falang-admin.php:245 admin/views/settings_page.php:63
 msgid "Translate Options"
-msgstr "Vertaalopties"
+msgstr "Vertaal Opties"
 
 #: admin/class-falang-admin.php:249 includes/class-falang.php:270
 #: src/Falang/Filter/Admin/Classic_Editor.php:31
@@ -1495,7 +1495,7 @@ msgstr "Berichtopties pagina"
 #: admin/views/settings_post_option_page.php:69
 #, php-format
 msgid "%s Translate Options"
-msgstr "%s Vertaalopties"
+msgstr "%s Vertaal Opties"
 
 #: admin/views/settings_post_option_page.php:78
 msgid "Post Type Permalink Base"
@@ -1578,7 +1578,7 @@ msgstr "Alle vertalingen verwijderen wanneer Falang wordt gedeïnstalleerd"
 
 #: admin/views/settings_tab_translate_options.php:8
 msgid "Translate Post Types"
-msgstr "Berichttypen vertalen"
+msgstr "Vertaal Berichttypen"
 
 #: admin/views/settings_tab_translate_options.php:25
 #: admin/views/settings_tab_translate_options.php:27
@@ -1587,7 +1587,7 @@ msgstr "Opties"
 
 #: admin/views/settings_tab_translate_options.php:37
 msgid "Translate Taxonomies"
-msgstr "Taxonomieën vertalen"
+msgstr "Vertaal Taxonomieën"
 
 #: admin/views/settings_taxonomy_option_page.php:8
 msgid "Taxonomy options page"

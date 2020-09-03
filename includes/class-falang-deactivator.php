@@ -27,7 +27,8 @@ class Falang_Deactivator {
 	 * @since    1.0
 	 */
 	public static function deactivate() {
-
+		//need to rewrite the rule to remove the default slug
+		flush_rewrite_rules();
 	}
 
 }
