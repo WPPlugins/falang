@@ -80,6 +80,23 @@ function falang_register_string( $name, $string, $context = 'falang', $multiline
 }
 
 /**
+ * Our own version of wc_clean to prevent errors in case WC gets deactivated
+ * @param  array|string $var
+ * @return array|string
+ */
+function falang_clean( $var ) {
+	if ( is_callable( 'wc_clean' ) ) {
+		return wc_clean( $var );
+	} else {
+		if ( is_array( $var ) ) {
+			return array_map( 'wpla_clean', $var );
+		} else {
+			return is_scalar( $var ) ? sanitize_text_field( $var ) : $var;
+		}
+	}
+}
+
+/**
  * Allows to access the Falang instance
  * It is always preferable to use API functions
  * Internal methods may be changed without prior notice

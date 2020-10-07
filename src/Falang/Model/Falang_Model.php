@@ -197,7 +197,9 @@ class Falang_Model {
 	 */
 	public function add_language($args){
 
-		if ( ! $this->validate_lang( $args ) ) {
+		$errors = $this->validate_lang( $args );
+		if ( $errors->get_error_code() ) { // Using has_errors() would be more meaningful but is available only since WP 5.0
+			add_settings_error('general',$errors->get_error_code(),$errors->get_error_message(),'error');
 			return false;
 		}
 
@@ -267,13 +269,17 @@ class Falang_Model {
 	 * flag       -> country code, see flags.php
 	 *
 	 * @since 1.0
+	 * @since 1.3.3 fix error display
 	 *
 	 * @param array $args
 	 * @return bool true if success / false if failed
 	 */
 	public function update_language( $args ) {
 		$lang = $this->get_language( (int) $args['language_id'] );
-		if ( ! $this->validate_lang( $args, $lang ) ) {
+
+		$errors = $this->validate_lang( $args, $lang );
+		if ( $errors->get_error_code() ) { // Using has_errors() would be more meaningful but is available only since WP 5.0
+			add_settings_error('general',$errors->get_error_code(),$errors->get_error_message(),'error');
 			return false;
 		}
 
@@ -356,35 +362,36 @@ class Falang_Model {
 	 * @return bool true if success / false if failed
 	 */
 	protected function validate_lang( $args, $lang = null ) {
+		$errors = new \WP_Error();
+
 		// Validate locale with the same pattern as WP 4.3. See #28303
 		if ( ! preg_match( '#^[a-z]{2,3}(?:_[A-Z]{2})?(?:_[a-z0-9]+)?$#', $args['locale'], $matches ) ) {
-			add_settings_error( 'general', 'falang_invalid_locale', __( 'Enter a valid WordPress locale', 'falang' ) );
+			$errors->add('falang_invalid_locale', __( 'Enter a valid WordPress locale', 'falang' ) );
 		}
 
 		// Validate slug characters
 		if ( ! preg_match( '#^[a-z_-]+$#', $args['slug'] ) ) {
-			add_settings_error( 'general', 'falang_invalid_slug', __( 'The language code contains invalid characters', 'falang' ) );
+			$errors->add( 'falang_invalid_slug', __( 'The SEF language code contains invalid characters', 'falang' ) );
 		}
 
 		// Validate slug is unique
 		foreach ( $this->get_languages_list() as $language ) {
 			if ( $language->slug === $args['slug'] && ( null === $lang || ( isset( $lang ) && $lang->term_id != $language->term_id ) ) ) {
-				add_settings_error( 'general', 'falang_non_unique_slug', __( 'The language code must be unique', 'falang' ) );
+				$errors->add( 'falang_non_unique_slug', __( 'The language code must be unique', 'falang' ) );
 			}
 		}
 
 		// Validate name
 		// No need to sanitize it as wp_insert_term will do it for us
 		if ( empty( $args['name'] ) ) {
-			add_settings_error( 'general', 'falang_invalid_name', __( 'The language must have a name', 'falang' ) );
+			$errors->add( 'falang_invalid_name', __( 'The language must have a name', 'falang' ) );
 		}
 
 		// Validate flag
 		if ( ! empty( $args['flag'] ) && ! file_exists( FALANG_DIR . '/flags/' . $args['flag'] . '.png' ) ) {
-			add_settings_error( 'general', 'falang_invalid_flag', __( 'The flag does not exist', 'falang' ) );
+			$errors->add('falang_invalid_flag', __( 'The flag does not exist', 'falang' ) );
 		}
-
-		return get_settings_errors() ? false : true;
+		return $errors;
 	}
 
 

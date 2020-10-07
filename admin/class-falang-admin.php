@@ -145,6 +145,11 @@ class Falang_Admin extends Falang_Rewrite {
 		add_action('load-post.php', array($this, 'admin_post_page'));
 		add_action('load-post-new.php', array($this, 'admin_post_page'));
 
+		//on post meta-box-display add js
+		add_action('admin_print_styles-post.php',  array($this, 'metabox_post_enqueue_script'));
+		add_action('admin_print_styles-post-new.php',  array($this, 'metabox_post_enqueue_script'));
+
+		//get permaling translation on post page
 		add_filter('preview_post_link', array($this, 'translate_preview_post_link'), 10 , 2);
 		add_filter('get_sample_permalink', array($this, 'translate_sample_permalink'), 10, 5);
 		add_filter('post_type_link', array($this, 'translate_custom_post_link'), 10, 3);
@@ -159,6 +164,7 @@ class Falang_Admin extends Falang_Rewrite {
 
 		//filter for string translation
 		add_filter( 'falang_sanitize_string_translation', array( FString::class, 'sanitize_string_translation' ), 10, 2 );
+
 	}
 
 	/**
@@ -209,14 +215,12 @@ class Falang_Admin extends Falang_Rewrite {
 		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/falang-admin.js', array( 'jquery' ), $this->version, false );
 
 		// enqueue tipTip.js
-		wp_register_script( 'jquery-tiptip', plugin_dir_url( __FILE__ ) . '/js/jquery-tiptip/jquery.tipTip.min.js', array( 'jquery' ), $this->version, true );
+		wp_register_script( 'jquery-tiptip', plugin_dir_url( __FILE__ ) . 'js/jquery-tiptip/jquery.tipTip.min.js', array( 'jquery' ), $this->version, true );
 		wp_enqueue_script( 'jquery-tiptip' );
 
 		// enqueue select2.js
 		wp_register_script( 'jquery-select2', plugin_dir_url( __FILE__ ) . 'js/select2.min.js', array( 'jquery' ), '4.0.11', true );
 		wp_enqueue_script( 'jquery-select2' );
-
-		// register JS for option translation page
 
 	}
 
@@ -293,10 +297,12 @@ class Falang_Admin extends Falang_Rewrite {
 			case 'translation':
 				$post_list_table = new \Falang\Table\Post( $this->model );
 				//TODO probably put a configuration in settings to have specifc menu and remove it here
+				//TODO filter by post type and other filter in the same get_posts
 				//if post_type filter is used exclude all post_type without the filter TODO put this in other place
-				if ( isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter'] ) {
+
+				if ( (isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter']) ) {
 					$translable_post_list = get_posts( array(
-						'post_type'   => $_REQUEST['pt-filter'],
+						'post_type'   => $_REQUEST['pt-filter'] ,
 						'post_status' => 'any',
 						'orderby'     => 'post_title',
 						'order'       => 'ASC',
@@ -315,10 +321,18 @@ class Falang_Admin extends Falang_Rewrite {
 
 				$post_list_table->prepare_items( $translable_post_list );
 				if ( 'edit' === $action ) {
-					return $this->display_edit_post_page();
+					$post_id                = intval($_GET['post_id']);
+					$target_language_locale = sanitize_html_class($_GET['language']);//local in the url
+					return $this->display_edit_post_page($post_id,$target_language_locale);
 				} else {
 					//default action for edit_language_page
 					$this->handle_translation_actions( $action );
+					//1.3.3 update (Save button ) redirect to edit page else close it
+					if (isset($_POST['update'])){
+						$post_id                = intval($_POST['post_id']);
+						$target_language_locale = sanitize_html_class($_POST['target_language']);//local in the url
+						return $this->display_edit_post_page($post_id,$target_language_locale);
+					}
 				}
 				break;
 
@@ -473,7 +487,7 @@ class Falang_Admin extends Falang_Rewrite {
 
 	/**
 	 * Manages the user input for the translations pages
-	 *
+	 * @since 1.0
 	 * @param string $action
 	 */
 	public function handle_translation_actions( $action ) {
@@ -481,7 +495,7 @@ class Falang_Admin extends Falang_Rewrite {
 
 		$request_action = $this->request_action();
 
-		// save accounts
+		// save/update translation
 		if ( $request_action == 'falang_save_post' ) {
 			//check_admin_referer( 'falang_save_pody' );
 			$this->save_translation_post();
@@ -611,6 +625,12 @@ class Falang_Admin extends Falang_Rewrite {
 
 	}
 
+	/**
+	 * Save translation post field and meta
+	 *
+	 * @since 1.0
+	 * @update 1.3.3 only non empty are stored / or remove meta key
+	 */
 	public function save_translation_post() {
 		$language    = $this->get_value_from_post( 'target_language', '' );
 		$post_id     = $this->get_value_from_post( 'post_id', '' );
@@ -629,14 +649,22 @@ class Falang_Admin extends Falang_Rewrite {
 				$field_value = $this->get_value_from_post( $field, '' );
 			}
 			$meta_key = Falang_Core::get_prefix( $language ) . $field;
-			update_post_meta( $post_id, $meta_key, $field_value );
+			if (strlen($field_value) > 0){
+				update_post_meta( $post_id, $meta_key, $field_value );
+			} else {
+				delete_post_meta($post_id,$meta_key);
+			}
 		}
 
 		//save meta
 		foreach ( $post_meta_key as $post_meta ) {
 			$field_value = $this->get_value_from_post( $post_meta, '' );
 			$meta_key    = Falang_Core::get_prefix( $language ) . $post_meta;
-			update_post_meta( $post_id, $meta_key, $field_value );
+			if (strlen($field_value) > 0){
+				update_post_meta( $post_id, $meta_key, $field_value );
+			} else {
+				delete_post_meta($post_id,$meta_key);
+			}
 		}
 
 
@@ -1485,16 +1513,25 @@ class Falang_Admin extends Falang_Rewrite {
 		$this->display( 'language_edit_page', $aData );
 	}
 
-	public function display_edit_post_page() {
-		$post_id                = intval($_GET['post_id']);
+	/*
+	 * since 1.3.3 add $post_id and $local parameter
+	 * */
+	public function display_edit_post_page($post_id,$locale) {
+//		$post_id                = intval($_GET['post_id']);
 		$post                   = get_post( $post_id );
-		$target_language_locale = sanitize_html_class($_GET['language']);//local in the url
+//		$target_language_locale = sanitize_html_class($_GET['language']);//local in the url
 		$falang_post            = new \Falang\Core\Post( $post_id );
 		$translated_metakeys    = $falang_post->get_post_type_metakeys($post->post_type);
+
+		$page = 'falang-translation';
+		if ( isset( $_REQUEST['paged'] ))           $page .= '&paged='.falang_clean($_REQUEST['paged']);
+		if ( isset( $_REQUEST['s'] ))               $page .= '&s=' . urlencode( falang_clean($_REQUEST['s']) );
+		if ( isset( $_REQUEST['pt-filter'] ))           $page .= '&pt-filter='.falang_clean($_REQUEST['pt-filter']);
+
 		$aData = array(
-			'form_action'            => 'admin.php?page=falang-translation',
-			'cancel_action'          => 'admin.php?page=falang-translation',
-			'target_language_locale' => $target_language_locale,
+			'form_action'            => 'admin.php?page='.$page,
+			'cancel_action'          => 'admin.php?page='.$page,
+			'target_language_locale' => $locale,
 			'original_post_id'       => $post_id,
 			'post'                   => $falang_post,
 			'translated_metakeys'   => $translated_metakeys
@@ -2153,25 +2190,33 @@ class Falang_Admin extends Falang_Rewrite {
 
 	/**
 	 * Translate post slug
+	 * ex: translate %product-slug% in the permalink for woocommerce
 	 *
 	 * @filter 'get_sample_permalink'
 	 * @from 1.2.3
+	 * @fix 1.3.3 post_type translation for post set to a specific languge
 	 */
 	public function translate_sample_permalink($permalink, $post_id, $title, $name, $post) {
-		$falang_post = new \Falang\Core\Post();
+		$falang_post = new \Falang\Core\Post($post_id);
 		if ($falang_post->is_post_type_translatable($post->post_type)) {
 
-			$translation = $falang_post->translate_cpt($post->post_type, null, $post->post_type);
+			//post set to a specific language not "all language"
+			$post_locale = $falang_post->get_post_locale();
+			//todo have a method for == all to know a post is an oll language configuration
+			$post_language = $post_locale == 'all' ?$this->model->get_default_language():$this->model->get_language_by_locale($post_locale);
+
+			$translation = $falang_post->translate_cpt($post->post_type, $post_language, $post->post_type);
 			$permalink[0] = str_replace("%{$post->post_type}-slug%", $translation, $permalink[0]);
 
-			if (!$this->is_default()) {
+			if ($post_locale != 'all' && $post_locale != $this->model->get_default_locale() ) {
+//			if (!$this->is_default()) {
 
 				// translate ancestors slugs
 				$current = $post;
 				while ($current->post_parent) {
 					$current = get_post($current->post_parent);
 					$original_name = $current->post_name;
-					$translated_name = $falang_post->translate_post_field($current, 'post_name');
+					$translated_name = $falang_post->translate_post_field($current, 'post_name',$post_language);
 					if ($original_name !== $translated_name) {
 						$permalink[0] = str_replace("/$original_name/", "/$translated_name/", $permalink[0]);
 					}
@@ -2182,21 +2227,44 @@ class Falang_Admin extends Falang_Rewrite {
 			}
 
 		}
+
 		return $permalink;
 	}
 
 	/**
-	 *	Rectify preview post link
+	 *	Rectify preview post link to add language slug
 	 *	Filter for 'preview_post_link'
 	 *
 	 * @from 1.2.3
+	 * @since 1.3.3 add language_query_var to url defined in post
 	 */
 	public function translate_preview_post_link($url, $post) {
 
-		// Now using uncanonical link
+		//post preview has the language default slug (depends of show_slug)
+		$default_slug = $this->model->get_default_language()->slug;
+		if ( get_option( 'permalink_structure' ) ) {
+			$url = str_replace('/'.$default_slug.'/','/',$url);
+		} else {
+			$url = str_replace('&'.$this->language_query_var.'='.$default_slug,'',$url);
+		}
 
+
+		$falang_post = new \Falang\Core\Post($post->ID);
+		$post_locale = $falang_post->get_post_locale();
+		$this->model->get_option('show_slug',0);
+		if ('all' != $post_locale ){
+			    //add language for all specific post language
+				$post_language = $this->model->get_language_by_locale($post_locale);
+				$query_args[$this->language_query_var] = $post_language->slug;
+				$url = add_query_arg( $query_args, $url );
+		} else {
+			if ($this->model->get_option('show_slug',0)){
+				$post_language = $this->model->get_default_language();
+				$query_args[$this->language_query_var] = $post_language->slug;
+				$url = add_query_arg( $query_args, $url );
+			}
+		}
 		return $url;
-
 	}
 
 
@@ -2277,6 +2345,67 @@ class Falang_Admin extends Falang_Rewrite {
 
 	}
 
+	/**
+	 *	Append language slug to home url
+	 *	Filter for 'home_url'
+	 *  exist for front too
+	 *
+	 * @from 1.0
+	 */
+	public function translate_home_url($url, $path, $orig_scheme, $blog_id) {
+		$language = $this->get_current_language();
 
+		//manage specific language on post/page
+		if (isset($_REQUEST['post'])){$post_id = $_REQUEST['post'];}
+		if (isset($_REQUEST['action'])){$action = $_REQUEST['action'];}
+
+		if (isset($post_id) && (isset($action)) && ('edit' == $action || 'editpost' == $action)){
+			$falang_post = new \Falang\Core\Post($post_id);
+			if ($falang_post->locale != 'all'){
+				$language = $this->model->get_language_by_locale($falang_post->locale);
+			}
+		}
+		//end only for backend
+
+		if (!$this->disable_translate_home_url
+		    && $language
+		    &&  ($this->model->get_option('show_slug') || !$this->is_default())) {
+			if ( get_option( 'permalink_structure' ) ) {
+
+				$url = rtrim( substr( $url, 0, strlen( $url ) - strlen( $path ) ), '/' ) . '/' . $language->slug . '/' . ltrim( $path, '/' );
+
+			} else {
+
+				$url = add_query_arg( array( 'lang' => $language->slug ), $url );
+
+			}
+		}
+		return $url;
+	}
+
+	/**
+	 * add script to metabox in post edition
+	 * use when change post language is changed
+	 *
+	 * @from 1.3.3
+	 */
+	public function metabox_post_enqueue_script() {
+
+		// register JS for option translation page
+		wp_register_script('falang-classic-meta',FALANG_ADMIN_URL .'/js/classic-meta.js',	array( 'wp-blocks', 'wp-element' ),Falang()->version,true);
+		$language_list = Falang()->get_model()->get_languages_list();
+		$language_switcher = new \Falang\Core\Language_Switcher();
+		$languages = array();
+		foreach ($language_list  as $language){
+			$languages[$language->locale] = array('slug' => $language->slug,'name' => $language->name,'home_url'=> $language_switcher->get_home_url($language));
+		}
+
+		$default_language = isset(Falang()->get_model()->options['default_language'])?Falang()->get_model()->options['default_language']:'en_US';
+		$data = ' var defaultLanguage = "'.$default_language.'";';
+		$data .= 'var falang =  '. json_encode($languages).';';
+		wp_add_inline_script( 'falang-classic-meta', $data, 'before' );
+
+		wp_enqueue_script( 'falang-classic-meta' );
+	}
 
 }

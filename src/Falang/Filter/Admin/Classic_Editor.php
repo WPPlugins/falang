@@ -8,13 +8,12 @@ use Falang\Model\Falang_Model;
 
 class Classic_Editor extends Filters {
 
-	public function __construct(&$falang) {
+	public function __construct( &$falang ) {
 
-		parent::__construct($falang);
+		parent::__construct( $falang );
 
 		// Adds the Languages box in the 'Edit Post' and 'Edit Page' panels
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_boxes' ), 10, 2 );
-
 	}
 
 	/**
@@ -28,7 +27,10 @@ class Classic_Editor extends Filters {
 	public function add_meta_boxes( $post_type, $post ) {
 
 		if ( $this->falang->get_model()->is_translated_post_type( $post_type ) ) {
-			add_meta_box( 'ml_box', __( 'Languages', 'falang' ), array( $this, 'post_language' ), $post_type, 'side', 'high' );
+			add_meta_box( 'ml_box', __( 'Languages', 'falang' ), array(
+				$this,
+				'post_language'
+			), $post_type, 'side', 'high' );
 		}
 	}
 
@@ -38,11 +40,11 @@ class Classic_Editor extends Filters {
 	 *
 	 * @since 0.1
 	 */
-	public function post_language($post) {
+	public function post_language( $post ) {
 		global $post_ID;
-		$post_id = $post_ID;
+		$post_id   = $post_ID;
 		$post_type = get_post_type( $post_id );
-		$model = new Falang_Model();
+		$model     = new Falang_Model();
 
 		$initial = ( 'auto-draft' == $post->post_status );
 
@@ -60,30 +62,28 @@ class Classic_Editor extends Filters {
 		wp_nonce_field( 'falang_language', '_falang_nonce' );
 
 
-
-
 		$available_locales_list = null;
 
-		$all_language = new \stdClass();
-		$all_language->name = 'All';
-		$all_language->locale = 'all';//TODO the walker use slug due to the langauge list (check)
+		$all_language             = new \stdClass();
+		$all_language->name       = 'All';
+		$all_language->locale     = 'all';//TODO the walker use slug due to the langauge list (check)
 		$available_locales_list[] = $all_language;
 
 
-		foreach ($model->get_languages_list() as $lg){
-			$language = new \stdClass();
-			$language->name = $lg->name;
-			$language->locale = $lg->locale;
+		foreach ( $model->get_languages_list() as $lg ) {
+			$language                 = new \stdClass();
+			$language->name           = $lg->name;
+			$language->locale         = $lg->locale;
 			$available_locales_list[] = $language;
 		}
 
 
 		$dropdown_locale = new \Falang\Core\Walker_Dropdown();
 		//get post language in other case default
-		$locale = get_post_meta( $post_id, '_locale', true );
+		$locale        = get_post_meta( $post_id, '_locale', true );
 		$post_language = null;
-		if (isset($locale)){
-			$post_language = $model->get_language_by_locale($locale);
+		if ( isset( $locale ) ) {
+			$post_language = $model->get_language_by_locale( $locale );
 		}
 
 		// NOTE: the class "tags-input" allows to include the field in the autosave $_POST ( see autosave.js )
@@ -96,12 +96,12 @@ class Classic_Editor extends Filters {
 			'attachment' === $post_type ? 'media' : 'post',
 			$dropdown_locale->walk(
 				$available_locales_list,
-				-1,
+				- 1,
 				array(
-					'name'=> $id,
-					'class' => 'post_locale_choice tags-input',
+					'name'     => $id,
+					'class'    => 'post_locale_choice tags-input',
 					'selected' => isset( $post_language ) ? $post_language->locale : 'all',
-					'flag'=> true
+					'flag'     => true
 				)
 			)
 		);
@@ -113,30 +113,34 @@ class Classic_Editor extends Filters {
 		 * @since 1.0
 		 */
 		do_action( 'falang_before_post_translations', $post_type );
-		if (empty($locale)){
-			echo '<div id="post-translations" class="translations">';
-				include FALANG_ADMIN . '/views/view-translations-' . ( 'attachment' == $post_type ? 'media' : 'post' ) . '.php';
+			//todo put this in 1 line
+			//display language link translation if a local not exist
+		    if (empty($locale)) {
+			    echo '<div id="meta-post-translations" class="translations" >';
+		    } else {
+			    echo '<div id="meta-post-translations" class="translations" style="display:none" >';
+		    }
+			include FALANG_ADMIN . '/views/view-translations-' . ( 'attachment' == $post_type ? 'media' : 'post' ) . '.php';
 			echo '</div>' . "\n";
-		}
 
 		/**
 		 * Display debug link
 		 *
 		 * @since 1.2.3
 		 */
-		$debug_admin = $this->falang->get_model()->get_option('debug_admin',false);
+		$debug_admin = $this->falang->get_model()->get_option( 'debug_admin', false );
 
-		if ($debug_admin){
+		if ( $debug_admin ) {
 			$args = array(
-				'action' => 'falang_debug_display',
+				'action'  => 'falang_debug_display',
 				'post_id' => $post_ID,
-				'width' => 800,
-				'height' => 400
+				'width'   => 800,
+				'height'  => 400
 			);
 
 			$debug_link = wp_nonce_url( add_query_arg( $args, admin_url( 'admin-ajax.php' ) ), 'show' );
 
-			echo '<a href='.$debug_link.' class="falang_debug thickbox">'.esc_html( __( 'Debug', 'falang' )).'</a>';
+			echo '<a href=' . $debug_link . ' class="falang_debug thickbox">' . esc_html( __( 'Debug', 'falang' ) ) . '</a>';
 		}
 	}
 
@@ -174,5 +178,7 @@ class Classic_Editor extends Filters {
 //		//change language
 //
 //	}
+
+
 
 }

@@ -284,23 +284,24 @@ class Post {
 	 * @param object WP_Post $post Post to translate field.
 	 * @param string $meta_key Meta key.
 	 * @param bool $single Single meta value.
-	 * @param object WP_Post $language Language.
+	 * @param object $language Language.
 	 * @return string|array|false
 	 */
-	public function get_post_meta_translation($post, $meta_key, $single, $language) {
+	public function get_post_meta_translation( $post, $meta_key, $single, $language ) {
 
 		global $falang_core;
 
-		if ($falang_core->is_default($language)) {
-			return $this->get_untranslated_post_meta($post->ID, $meta_key, $single);
+		//need to load publish as unstranslate_post_meta or infinite loop
+		$published = $this->get_untranslated_post_meta( $post->ID, Falang_Core::get_prefix( $language->locale ) . 'published', true );
 
-		} else if (in_array($meta_key, $this->get_post_type_metakeys($post->post_type))) {
-			return get_post_meta($post->ID, Falang_Core::get_prefix($language->locale) . $meta_key, $single);
-
+		if ( $falang_core->is_default( $language ) || !$published ) {
+			return $this->get_untranslated_post_meta( $post->ID, $meta_key, $single );
+		} else if ( in_array( $meta_key, $this->get_post_type_metakeys( $post->post_type ) ) ) {
+			$defaut_value = $this->get_untranslated_post_meta( $post->ID, $meta_key, $single );
+			$translated_value =  $this->get_untranslated_post_meta( $post->ID, Falang_Core::get_prefix( $language->locale ) . $meta_key, $single );
+			return empty($translated_value)?$defaut_value:$translated_value;
 		} else {
-
 			return false;
-
 		}
 
 	}
@@ -312,11 +313,11 @@ class Post {
 	 */
 	public function get_untranslated_post_meta($post_id, $meta_key, $single) {
 
-		$this->translate_meta = false;
+		Falang()->translate_meta = false;
 
 		$value = get_post_meta($post_id, $meta_key, $single);
 
-		$this->translate_meta = true;
+		Falang()->translate_meta = true;
 
 		return $value;
 	}

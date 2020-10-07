@@ -15,10 +15,10 @@ $falang_model = new Falang_Model();
 $target_language = $falang_model->get_language_by_locale($falang_target_language_locale);
 
 $editor_settings_dest = array(
-	'wpautop' => false,
+	'wpautop' => true,
 );
 $editor_settings_source = array(
-	'wpautop' => false,
+	'wpautop' => true,
 	'readonly' => true
 );
 
@@ -35,7 +35,8 @@ if ($falang_model->get_option('enable_service')){
             <div class="cancel-edit">
                 <a class="button button-primary" href="<?php echo $falang_cancel_action; ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
             </div>
-            <?php submit_button( __( 'Save', 'falang' ) ); ?>
+	        <?php submit_button( __( 'Save & Close', 'falang') ,'primary','save' ); ?>
+	        <?php submit_button( __( 'Save', 'falang' ),'primary','update' ); ?>
         </div>
 
         <div class="info">
@@ -128,7 +129,8 @@ if ($falang_model->get_option('enable_service')){
                         <div class="cancel-edit">
                             <a class="button button-primary" href="<?php echo $falang_cancel_action; ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
                         </div>
-                        <?php submit_button( __( 'Save', 'falang' ) ); ?>
+	                    <?php submit_button( __( 'Save & Close', 'falang') ,'primary','save' ); ?>
+	                    <?php submit_button( __( 'Save', 'falang' ),'primary','update' ); ?>
                     </div>
                 </div>
         </div><!-- col-container -->

@@ -69,7 +69,7 @@
 <!-- Display info message on edition -->
 <?php if (!empty($falang_language)){?>
     <div class="update-nag notice">
-        <p><?php _e( 'Don\'t change slug and language code, it\'s not yet supported!', 'falang' );?></p>
+        <p><?php _e( 'Don\'t change language Locale, it\'s not yet supported!', 'falang' );?></p>
     </div>
 <?php } ?>
 
@@ -120,7 +120,7 @@
             <td>
 	            <?php
 	            printf(
-		            '<input name="locale" id="language_locale" type="text" value="%s" size="40" aria-required="true" />',
+		            '<input name="locale" id="language_locale" readonly type="text" value="%s" size="40" aria-required="true" />',
 		            ! empty( $falang_language ) ? esc_attr( $falang_language->locale ) : ''
 	            );
 	            ?>

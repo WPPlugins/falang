@@ -158,7 +158,8 @@ class Post extends \WP_List_Table {
 	 **************************************************************************/
 	public function prepare_items( $data = array()) {
 		// Filter for search post
-		$s = empty( $_POST['s'] ) ? '' : wp_unslash( $_POST['s'] );
+		$s = empty( $_REQUEST['s'] ) ? '' : wp_unslash( $_REQUEST['s'] );
+
 		foreach ( $data as $key => $row ) {
 //			if ( ( -1 !== $this->selected_group && $row['context'] !== $this->selected_group ) || ( ! empty( $s ) && stripos( $row['name'], $s ) === false && stripos( $row['string'], $s ) === false ) ) {
 			if ( (!empty( $s ) && $row->ID != (int)$s)  && ( ! empty( $s ) && stripos( $row->post_title, $s ) === false) ) {
@@ -167,7 +168,7 @@ class Post extends \WP_List_Table {
 		}
 
 
-		$per_page = $this->get_items_per_page('falang_post_per_page');
+		$per_page = $this->get_items_per_page('falang_post_per_page',20);
 		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns() );
 
 		$total_items = count( $data );
@@ -235,6 +236,10 @@ class Post extends \WP_List_Table {
 		//TODO make a method on Translation Post
 		$post_locale = get_post_meta($item->ID,'_locale' , true);
 
+		$page = falang_clean($_REQUEST['page']);
+		if ( isset( $_REQUEST['paged'] ))           $page .= '&paged='.falang_clean($_REQUEST['paged']);
+		if ( isset( $_REQUEST['s'] ))               $page .= '&s=' . urlencode( falang_clean($_REQUEST['s']) );
+		if ( isset( $_REQUEST['pt-filter'] ))           $page .= '&pt-filter='.falang_clean($_REQUEST['pt-filter']);
 
 		if (!empty($post_locale)){return '&nbsp;<div class="row-actions"><span class="edit">&nbsp;</span> </div>';}
 
@@ -265,7 +270,7 @@ class Post extends \WP_List_Table {
 			'edit'   => sprintf(
 				'<a title="%s" href="%s">%s</a>',
 				esc_attr__( 'Edit', 'falang' ),
-				esc_url( admin_url( 'admin.php?page=falang-translation&amp;action=edit&amp;post_id=' . $item->ID . '&amp;language=' . $locale ) ),
+				esc_url( admin_url( 'admin.php?page='.$page.'&amp;action=edit&amp;post_id=' . $item->ID . '&amp;language=' . $locale ) ),
 				esc_html__( 'Edit', 'falang' )
 			),
 			'delete' => sprintf(

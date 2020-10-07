@@ -16,7 +16,9 @@
         <div class="col-wrap">
 	        <?php $post_list_table->views(); ?>
             <!-- Forms are NOT created automatically, so you need to wrap the table in one to use features like bulk actions -->
-            <form id="listings-filter" method="post">
+            <form id="listings-filter" method="get">
+                <!-- we also need to ensure that the form posts back to our current page -->
+                <input type="hidden" name="page" value="<?php echo esc_attr( $_REQUEST['page'] ) ?>" />
 
                 <?php $post_list_table->search_box( __('Search','falang'), 's' );?>
 
@@ -25,3 +27,6 @@
             </form>
         </div><!-- col-wrap -->
 </div><!-- col-container -->
+<script type="text/javascript">
+    jQuery("input[name='_wp_http_referer'], input[name='_wpnonce']").remove();
+</script>

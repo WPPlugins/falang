@@ -400,8 +400,18 @@ class Falang {
 		}
 
 		if ('translation' == $column_name) {
+			$display_link = true;
+			//don't display language link for elementor post/page
+			//Elementor Framework
+			//TODO find a best way to make tis sort of code (Filters ?)
+			if (in_array('elementor/elementor.php',apply_filters( 'active_plugins', get_option( 'active_plugins' )))) {
+				if (\Elementor\Plugin::$instance->db->is_built_with_elementor( $post_id )) {
+					$display_link = false;
+				}
+			}
+
 			//display translation link for all or empty locale
-			if ( empty( $locale ) || 'all' == $locale ) {
+			if ( (empty( $locale ) || 'all' == $locale) && $display_link ) {
 				$default_local = $falang_model->get_default_language()->locale;
 				$languages     = $falang_model->get_languages_list(array( 'hide_default' => true));
 				foreach ( $languages as $language ) {
@@ -429,6 +439,7 @@ class Falang {
 				}
 			}
 
+
 		}
 
 
@@ -455,6 +466,9 @@ class Falang {
 		    } else {
 			    update_post_meta( $post_id, '_locale', strip_tags($locale) );
 		    }
+		    //when locale change need to flush rewrite_rules
+		    Falang()->get_model()->update_option( 'need_flush', 1 );
+
 		    return true;
 
 	    }

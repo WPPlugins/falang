@@ -419,7 +419,6 @@ class Falang_Public extends Falang_Core{
 	 * Find original post based on query vars info.
 	 *
 	 * @from 1.0
-	 * @from 2.5 adds arguments
 	 *
 	 * @param string $post_name
 	 * @param array $args {
@@ -448,6 +447,8 @@ class Falang_Public extends Falang_Core{
 				$this->get_prefix($this->current_language->locale).'post_name',
 				$post_name
 			)));
+
+			//TODO check if it's necessary to exclude non published post_name
 
 			if (isset($args['exclude_ids']) && $post_ids) {
 
@@ -530,23 +531,24 @@ class Falang_Public extends Falang_Core{
 		);
 
 		if ($posts) {
-			$falang_post = new \Falang\Core\Post();
 
 			foreach ($posts as $post) {
+				$falang_post = new \Falang\Core\Post( $post->ID );
 
-				if (isset($args['ancestor_names']) && $args['ancestor_names']) { // -> verify ancestors recursively
+				if ( isset( $args['ancestor_names'] ) && $args['ancestor_names'] ) { // -> verify ancestors recursively
 
-					$query_args = $args;
+					$query_args                  = $args;
 					$query_args['exclude_ids'][] = $post->ID; // -> exclude this post to prevent a loop hole (multiple pages can share the same slug if parented differently)
-					$parent_name = array_pop($query_args['ancestor_names']);
+					$parent_name                 = array_pop( $query_args['ancestor_names'] );
 
-					$parent = $this->query_post($parent_name, $query_args);
+					$parent = $this->query_post( $parent_name, $query_args );
 
 					// check if parent match and there is no specific translation...
-					if ($parent && $post->post_parent == $parent->ID) {
+					if ( $parent && $post->post_parent == $parent->ID ) {
 
 						// Post found
-						if ($falang_post->is_post_type_translatable($post->post_type) && get_post_meta($post->ID, $this->get_prefix($this->current_language->locale) . 'post_name', true)) {
+//						if ($falang_post->is_post_type_translatable($post->post_type) && get_post_meta($post->ID, $this->get_prefix($this->current_language->locale) . 'post_name', true)) {
+						if ( $falang_post->is_post_type_translatable( $post->post_type ) && $falang_post->is_published( $this->current_language->locale ) && get_post_meta( $post->ID, $this->get_prefix( $this->current_language->locale ) . 'post_name', true ) ) {
 
 							// But there is a specific translation for this post
 							$this->canonical = false;
@@ -557,10 +559,11 @@ class Falang_Public extends Falang_Core{
 
 					}
 
-				} else if (!$post->post_parent) {
+				} else if ( ! $post->post_parent ) {
 
 					// Post found
-					if ($falang_post->is_post_type_translatable($post->post_type) && get_post_meta($post->ID, $this->get_prefix($this->current_language->locale) . 'post_name', true)) {
+//					if ($falang_post->is_post_type_translatable($post->post_type) && get_post_meta($post->ID, $this->get_prefix($this->current_language->locale) . 'post_name', true)) {
+					if ( $falang_post->is_post_type_translatable( $post->post_type ) && $falang_post->is_published( $this->current_language->locale ) && get_post_meta( $post->ID, $this->get_prefix( $this->current_language->locale ) . 'post_name', true ) ) {
 
 						// But there is a specific translation for this post
 						$this->canonical = false;
@@ -918,10 +921,8 @@ class Falang_Public extends Falang_Core{
 	public function translate_post_content($content) {
 		global $post;
 		$falang_post = new \Falang\Core\Post($post->ID);
-
 		//Divi edition page don't translate content
 		if (isset($_GET['et_fb'])){return $content;}
-
 
 		if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
 //		if ($post && $post->post_content === $content && $this->is_sub() && $this->is_post_type_translatable($post->post_type) && empty($post->sublanguage)) {
@@ -2533,6 +2534,34 @@ class Falang_Public extends Falang_Core{
 		}
 
 	}
+
+	/**
+	 *	Append language slug to home url
+	 *	Filter for 'home_url'
+	 *  exist for back too
+	 *
+	 * @from 1.0
+	 * @update 1.3.3 put a version for front and back
+	 */
+	public function translate_home_url($url, $path, $orig_scheme, $blog_id) {
+		$language = $this->get_current_language();
+
+		if (!$this->disable_translate_home_url
+		    && $language
+		    &&  ($this->model->get_option('show_slug') || !$this->is_default())) {
+			if ( get_option( 'permalink_structure' ) ) {
+
+				$url = rtrim( substr( $url, 0, strlen( $url ) - strlen( $path ) ), '/' ) . '/' . $language->slug . '/' . ltrim( $path, '/' );
+
+			} else {
+
+				$url = add_query_arg( array( 'lang' => $language->slug ), $url );
+
+			}
+		}
+		return $url;
+	}
+
 
 	/**
 	 * Filters the widgets according to the current language

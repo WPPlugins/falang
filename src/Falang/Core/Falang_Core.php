@@ -304,32 +304,6 @@ class Falang_Core {
 
 
 	/**
-	 *	Append language slug to home url
-	 *	Filter for 'home_url'
-	 *  exist for front too 1 can be done
-	 *
-	 * @from 1.0
-	 */
-	public function translate_home_url($url, $path, $orig_scheme, $blog_id) {
-		$language = $this->get_current_language();
-
-		if (!$this->disable_translate_home_url
-		    && $language
-		    &&  ($this->model->get_option('show_slug') || !$this->is_default())) {
-			if ( get_option( 'permalink_structure' ) ) {
-
-				$url = rtrim( substr( $url, 0, strlen( $url ) - strlen( $path ) ), '/' ) . '/' . $language->slug . '/' . ltrim( $path, '/' );
-
-			} else {
-
-				$url = add_query_arg( array( 'lang' => $language->slug ), $url );
-
-			}
-		}
-		return $url;
-	}
-
-	/**
 	 * Translates a string ( previously registered with falang_register_string )
 	 *
 	 * @since 1.0
@@ -479,8 +453,8 @@ class Falang_Core {
 			}
 
 		}
-
 		return $link;
 	}
 
-}
+
+	}

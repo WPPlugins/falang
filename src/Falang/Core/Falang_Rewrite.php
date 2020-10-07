@@ -51,11 +51,13 @@ class Falang_Rewrite extends  Falang_Core {
 	 *
 	 * @filter 'register_post_type_args'
 	 * @from 2.0
+	 * @since 1.3.3 fix has_archive notice undefined.
 	 */
 	public function register_post_type_args($args, $post_type) {
 		$falang_post= new Post();
 
-		if ($falang_post->is_post_type_translatable($post_type) && isset($args['rewrite']) && $args['rewrite'] !== false && get_option('permalink_structure') != '') {
+		//1.3.3 change the get_option and add is_admin see -> WP_Post_Type::set_props()
+		if ($falang_post->is_post_type_translatable($post_type) && isset($args['rewrite']) && $args['rewrite'] !== false && (is_admin() || get_option('permalink_structure'))) {
 
 			// -> WP_Post_Type::set_props()
 			if ( ! is_array( $args['rewrite'] ) ) {
@@ -71,6 +73,8 @@ class Falang_Rewrite extends  Falang_Core {
 				$args['rewrite']['pages'] = true;
 			}
 			if ( ! isset( $args['rewrite']['feeds'] ) || ! $args['has_archive'] ) {
+				//1.3.3 fix the has_archive not defined // set default to false
+				if (!isset($args['has_archive'])){$args['has_archive'] = false;}
 				$args['rewrite']['feeds'] = (bool) $args['has_archive'];
 			}
 			if ( ! isset( $args['rewrite']['ep_mask'] ) ) {
@@ -303,10 +307,16 @@ class Falang_Rewrite extends  Falang_Core {
 			foreach ($page_query->posts as $page) {
 
 				$slugs = array();
+				//need to load the right post to know if published
+				$falang_post = new Post($page->ID);
 
 				foreach ($this->model->get_languages_list() as $language) {
 
-					$translated_slug = $falang_post->translate_post_field($page, 'post_name', $language);
+					if ($falang_post->is_published($language->locale)){
+						$translated_slug = $falang_post->translate_post_field($page, 'post_name', $language);
+					} else {
+						$translated_slug = $page->post_name;
+					}
 
 					if (!in_array($translated_slug, $slugs)) {
 
