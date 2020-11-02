@@ -2637,7 +2637,7 @@ class Falang_Public extends Falang_Core{
 	 * @since 1.2.1
 	 */
 	public function add_filters() {
-		$classes = array('Nav_Menu');
+		$classes = array('Nav_Menu','User_Profile');
 
 		foreach ( $classes as $class ) {
 			$obj = strtolower( $class );

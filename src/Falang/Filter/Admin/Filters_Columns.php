@@ -17,7 +17,9 @@ class Filters_Columns extends Filters {
 	/**
 	 * Constructor.
 	 */
-	public function __construct() {
+	public function __construct(&$falang) {
+
+		parent::__construct($falang);
 
 		// Adds the language column in the 'Categories' and 'Post Tags' tables.
 		$falang_taxonomy = new \Falang\Core\Taxonomy( null, Falang()->get_model() );

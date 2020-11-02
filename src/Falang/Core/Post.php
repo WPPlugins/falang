@@ -394,9 +394,10 @@ class Post {
 
 			if ( isset( $language ) && $this->is_post_type_translatable( $post->post_type ) && in_array( $field, $this->get_post_type_fields( $post->post_type ) ) ) {
 				//get translation publish //$this->>is_published() ne marche pas car Post n'est pas initilisé en front
-				$published = get_post_meta( $post->ID, Falang_Core::get_prefix( $language->locale ) . 'published', true );
+				$published = $this->get_untranslated_post_meta( $post->ID, Falang_Core::get_prefix( $language->locale ) . 'published', true );
 				if ( $published ) {
-					return get_post_meta( $post->ID, Falang_Core::get_prefix( $language->locale ) . $field, true );
+					return $this->get_untranslated_post_meta($post->ID, Falang_Core::get_prefix( $language->locale ) . $field, true);;
+
 				} else {
 					return $post->$field;
 				}

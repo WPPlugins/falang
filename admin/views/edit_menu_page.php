@@ -83,7 +83,10 @@ $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
     </div>
     <div class="info">
         <?php echo __('Published', 'falang'); ?>
-        <input type="checkbox" name="published"  id="published" value="1" <?php echo $falang_post->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
+        <label class="falang-switch">
+            <input type="checkbox" name="published"  id="published" value="1" <?php echo $falang_post->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
+            <span class="slider"></span>
+        </label>
     </div>
 <div id="col-container">
     <div class="col-title">

@@ -108,7 +108,10 @@ if ($this->model->get_option('enable_service')){
     <div class="info">
 		<?php echo __('Published', 'falang'); ?>
         <!-- value not submited when unchecked-->
-        <input type="checkbox" name="published"  id="published" value="1" <?php echo $core_taxonomy->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
+        <label class="falang-switch">
+            <input type="checkbox" name="published"  id="published" value="1" <?php echo $core_taxonomy->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
+            <span class="slider"></span>
+        </label>
     </div>
 
     <div id="col-container">

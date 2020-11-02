@@ -2144,7 +2144,7 @@ class Falang_Admin extends Falang_Rewrite {
 	 * @since 1.2.1
 	 */
 	public function add_filters() {
-		$classes = array( 'Classic_Editor','Filters_Columns','Filters_WC_Columns','Nav_Menu');
+		$classes = array( 'Classic_Editor','Filters_Columns','Filters_WC_Columns','Nav_Menu','User_Profile');
 
 		foreach ( $classes as $class ) {
 			$obj = strtolower( $class );

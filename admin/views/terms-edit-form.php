@@ -30,9 +30,11 @@ $falang_taxonomy = new \Falang\Core\Taxonomy( null, $this->model );
 	<tr>
 		<th>
 			<label><?php echo $language->name.' '.$language->get_flag(); ?></label>
-			<input type="checkbox" name="falang_term[<?php echo $taxonomy; ?>][<?php echo $language->locale; ?>][published]"  value="1" <?php echo $published ? ' checked' : ''; ?>/>
-
-		</th>
+            <label class="falang-switch">
+                <input type="checkbox" name="falang_term[<?php echo $taxonomy; ?>][<?php echo $language->locale; ?>][published]"  value="1" <?php echo $published ? ' checked' : ''; ?>/>
+                <span class="slider"></span>
+            </label>
+        </th>
 		<td>
 			<div style="display:flex;display: -webkit-flex;flex-wrap:wrap;-webkit-flex-wrap:wrap">
 				<div style="margin-bottom:1em">

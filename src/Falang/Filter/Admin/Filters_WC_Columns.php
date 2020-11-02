@@ -19,7 +19,9 @@ class Filters_WC_Columns extends Filters {
 	/**
 	 * Constructor.
 	 */
-	public function __construct() {
+	public function __construct(&$falang) {
+
+		parent::__construct($falang);
 
 	    //load options
 		$this->falang_wc_attributes_options = get_option($this->option_wc_attr_name);
@@ -68,27 +70,28 @@ class Filters_WC_Columns extends Filters {
                     <label><?php echo $language->name.' '.$language->get_flag(); ?></label>
                 </th>
 			<!-- label is name displayed-->
-			<td>
-                <div style="display:flex;display: -webkit-flex;flex-wrap:wrap;-webkit-flex-wrap:wrap">
-                    <div style="margin-bottom:1em; width:100%">
-                        <?php
-                        $key = $attribute_to_edit->attribute_name."_label_".$language->locale;
-                        $label = isset($this->falang_wc_attributes_options[$key])?$this->falang_wc_attributes_options[$key]:'';
-                        ?>
-                        <input name="<?php echo "attribute_label_".$language->locale;?>" id="<?php echo "attribute_label_".$language->locale;?>"
-                               type="text" value="<?php echo $label; ?>"  placeholder="<?php echo $att_label; ?>" style="box-sizing:border-box"/>
-                        <p class="description"><?php echo __('Atribute Name', 'falang'); ?></p>
+			    <td>
+                    <div style="display:flex;display: -webkit-flex;flex-wrap:wrap;-webkit-flex-wrap:wrap">
+                        <div style="margin-bottom:1em; width:100%">
+                            <?php
+                            $key = $attribute_to_edit->attribute_name."_label_".$language->locale;
+                            $label = isset($this->falang_wc_attributes_options[$key])?$this->falang_wc_attributes_options[$key]:'';
+                            ?>
+                            <input name="<?php echo "attribute_label_".$language->locale;?>" id="<?php echo "attribute_label_".$language->locale;?>"
+                                   type="text" value="<?php echo $label; ?>"  placeholder="<?php echo $att_label; ?>" style="box-sizing:border-box"/>
+                            <p class="description"><?php echo __('Atribute Name', 'falang'); ?></p>
+                        </div>
+                        <div style="margin-bottom:1em;  width:100%">
+                            <?php
+                            $key = $attribute_to_edit->attribute_name."_name_".$language->locale;
+                            $name = isset($this->falang_wc_attributes_options[$key])?$this->falang_wc_attributes_options[$key]:'';
+                            ?>
+                            <input name="<?php echo "attribute_name_".$language->locale;?>" id="<?php echo "attribute_name_".$language->locale;?>"
+                                   type="text" value="<?php echo $name; ?>" maxlength="28" placeholder="<?php echo $att_name; ?>" style="box-sizing:border-box"/>
+                            <p class="description"><?php echo __('Atribute Slug', 'falang'); ?></p>
+                        </div>
                     </div>
-                    <div style="margin-bottom:1em;  width:100%">
-	                    <?php
-	                    $key = $attribute_to_edit->attribute_name."_name_".$language->locale;
-	                    $name = isset($this->falang_wc_attributes_options[$key])?$this->falang_wc_attributes_options[$key]:'';
-	                    ?>
-                        <input name="<?php echo "attribute_name_".$language->locale;?>" id="<?php echo "attribute_name_".$language->locale;?>"
-                               type="text" value="<?php echo $name; ?>" maxlength="28" placeholder="<?php echo $att_name; ?>" style="box-sizing:border-box"/>
-                        <p class="description"><?php echo __('Atribute Slug', 'falang'); ?></p>
-                    </div>
-                </div>
+                </td>
             </tr>
 		   <?php
 		}

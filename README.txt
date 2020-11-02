@@ -5,7 +5,7 @@ Tags: multilingual, translation, polylang, wpml, qTranslateX
 Requires at least: 4.7
 Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,17 +17,42 @@ Falang is a multilanguage plugin for WordPress. It allows you to translate an ex
 
 = Concept =
 
+* Easy setup
 * Supports all languages supported by WordPress (RTL and LTR)
-* Translate Posts, Pages, Menus, Categories to other languages from the plugin
-* Translate extra component WooCommerce, Yoast SEO...
+* When you add a language in Falang, WP language packages are automatically downloaded and updated
+* Easy to use: Translate Posts, Pages, Menus, Categories from the plugin or linked from the WP interface
+* Translate Posts and Terms permalinks
+* Translate additional plugins like WooCommerce, Yoast SEO, etc.
 * You can use Yandex to help you with the translation (more translation services may be included in later versions)
 * Displays the default language if the content is not yet translated
 * The Language Switcher widget is configurable to display flags and/or language names
+* Language Switcher can be put in Menu, Header, Footer, Sidebars
+* Image captions, alt text and other media text translation without duplicating the media files
 * Language Code directly in the URL
-* Translate Posts and Terms permalinks
-* No extra tables created
-* Falang is not meant for WordPress multisite installations!
+* No extra database tables created, no content duplication
+* Very good website speed performance (low impact)
 * Contains translations for IT, FR, DE, ES, NL
+* Falang is not meant for WordPress multisite installations!
+
+= Falang's goal is to let you translate everything on your page =
+
+* Taxonomies
+* Menu items
+* Theme and plugin strings
+* Custom fields
+* Page builder content
+* Widgets
+* Shortcode outputs
+* URL slugs
+* WooCommerce products
+* Page title and description
+* Image alt text and captions
+
+= Also available =
+
+* Falang Q-Importer [qTranslateX to Falang](https://wordpress.org/plugins/falang-q-importer/)
+* Falang for Divi [Falang for Divi](https://www.faboba.com/en/wordpress/falang-divi/presentation.html)
+* Falang for Elementor [Falang for Elementor](https://wordpress.org/plugins/falang-for-elementor-lite/)
 
 == Installation ==
 
@@ -54,26 +79,18 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.3 (07/10/2020) =
-* fixed language restricted visibility in blog overview
-* fix wpautop to not add p and br tags in editor text view
-* fix post translation page filter values during navigation and editing
-* language page set locale to readonly
-* fix woocommerce variation displayed even when not published
-* empty translation fields or meta are not saved anymore (key removed when empty strlen > 0)
-* fix get_meta when post/term unpublished
-* fix display error message on language add/update
-* add [save & close] to post translation page, [save] doesn't close the page
-* elemetor preview fix when default slug is in url.
-* fix has_archive notice
-* fix redirect with page not published
+= 1.3.4 (02/11/2020) =
+* change published/unpublished toggle
+* add user profile Biographical Info translation (for authorboxes)
+* fix HTML attributes in title and meta input display
+* fix HTML closing tag in WooCommerce attributes translation
+* fix parent construct in Admin filter
 
 == Known issues ==
-* Elementor preview need to disabled Falang settings "Show slug for main language"
+* Elementor preview needs to have “Show slug for main language” disabled in Falang Settings
 * When a post/page is restricted to one language, the Blog posts
 overview hides the post in the other languages. But in the single post
-view on the frontend you can still choose the other language(s) through
-the language switcher, resulting in a 404. This will be fixed in the
+view on the frontend you can still choose the other language(s) through the language switcher, resulting in a 404. This will be fixed in the
 next version.
 
 == Upgrade Notice ==

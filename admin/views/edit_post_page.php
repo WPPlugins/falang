@@ -42,7 +42,10 @@ if ($falang_model->get_option('enable_service')){
         <div class="info">
 	        <?php echo __('Published', 'falang'); ?>
             <!-- value not submited when unchecked-->
-            <input type="checkbox" name="published"  id="published" value="1" <?php echo $falang_post->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
+            <label class="falang-switch">
+                <input type="checkbox" name="published"  id="published" value="1" <?php echo $falang_post->is_published($falang_target_language_locale) ? ' checked' : ''; ?>/>
+                <span class="slider"></span>
+            </label>
             <br/>
             <br/>
             <button id="toogle-source-panel" class="button button-primary" data-show-reference="<?php echo __( 'Show Reference', 'falang' );?>" data-hide-reference="<?php echo __( 'Hide Reference', 'falang' );?>"><?php echo __( 'Hide Reference', 'falang' );?></button>
@@ -94,7 +97,7 @@ if ($falang_model->get_option('enable_service')){
 		                    <?php } elseif ($key == 'post_excerpt')  { ?>
                                 <textarea name="<?php echo $key; ?>" id="<?php echo $key; ?>" class="falang"><?php echo isset($previous_value[0])?$previous_value[0]:''; ?></textarea>
 		                    <?php } else {?>
-                                <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo isset($previous_value[0])?$previous_value[0]:''; ?>" class="falang">
+                                <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo isset($previous_value[0])?esc_attr($previous_value[0]):''; ?>" class="falang">
 		                    <?php } ?>
                         </div><!-- col-target -->
                     </div><!-- row -->
@@ -117,7 +120,7 @@ if ($falang_model->get_option('enable_service')){
 				        <?php } ?>
                     </div><!-- col-action -->
                     <div class="col-target">
-                        <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>" class="falang">
+                        <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo isset($previous_value[0])?esc_attr($previous_value[0]):''; ?>" class="falang">
                     </div><!-- col-target -->
                 </div><!-- row -->
 	        <?php }//foreach metakeay ?>
