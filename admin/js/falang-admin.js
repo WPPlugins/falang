@@ -44,7 +44,8 @@ function copyToTranslation(value,action) {
         }
     }
     catch(e){
-        console.log('error in copyToTranslation')
+        console.log('error in copyToTranslation');
+        console.log(e);
     }
 }
 

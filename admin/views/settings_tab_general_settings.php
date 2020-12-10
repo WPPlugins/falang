@@ -40,7 +40,8 @@
         <td>
             <select id="service_name" name="service_name" title="Service" class=" required-entry select">
                 <option value="yandex" <?php if ( $falang_model->get_option('service_name') == 'yandex' ): ?>selected="selected"<?php endif; ?>><?php _e('Yandex','falang'); ?></option>
-<!--                <option value="azure" --><?php //if ( $falang_model->get_option('service_name') == 'azure' ): ?><!--selected="selected"--><?php //endif; ?><!-->--><?php //echo __('Bing / Azure','falang'); ?><!--</option>-->
+                <option value="azure" <?php if ( $falang_model->get_option('service_name') == 'azure' ): ?>selected="selected"<?php endif; ?>><?php echo __('Bing / Azure','falang'); ?></option>
+                <option value="lingvanex" <?php if ( $falang_model->get_option('service_name') == 'lingvanex' ): ?>selected="selected"<?php endif; ?>><?php echo __('Lingvanex','falang'); ?></option>
             </select>
 	        <?php  \Falang\Core\Falang_Core::falang_tooltip(__('Select Translation Service', 'falang')); ?>
         </td>
@@ -49,22 +50,29 @@
         <th><?php _e('Yandex API Key', 'falang'); ?></th>
         <td>
             <label>
-                <input type="text" size="40" name="yandex_key" value=<?php echo $falang_model->get_option('yandex_key'); ?> />
-				<?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Yandex for a free access key to the Translator API service at <a href=\'https://tech.yandex.com/translate/\'>https://tech.yandex.com/translate/</a>'); ?>
+                <input type="text" size="40" name="yandex_key" value="<?php echo $falang_model->get_option('yandex_key',''); ?>" />
+				<?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Yandex for a free access key to the Translator API service at <a href=\'https://tech.yandex.com/translate/\' target="_blank">https://tech.yandex.com/translate/</a>'); ?>
             </label>
         </td>
     </tr>
-<!--
     <tr>
-        <th><?php /*echo __('Azure Key', 'falang'); */?></th>
+        <th><?php _e('Microsoft Azure API Key', 'falang'); ?></th>
         <td>
             <label>
-                <input type="text" size="40" name="azure_key" value="<?php /*echo $falang_model->get_option('azure_key'); */?>" />
-				<?php /*\Falang\Core\Falang_Core::falang_tooltip('Sign-up at Microsoft Bing Azure for a free access key to the Translator API service at <a href=\'https://www.microsoft.com/en-us/translator/getstarted.aspx\'>https://www.microsoft.com/en-us/translator/getstarted.aspx</a>'); */?>
+                <input type="text" size="40" name="azure_key" value="<?php echo $falang_model->get_option('azure_key',''); ?>" />
+                <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Microsoft Bing Azure for a free access key to the Translator API service at <a href=\'https://www.microsoft.com/en-us/translator/getstarted.aspx\' target="_blank">https://www.microsoft.com/en-us/translator/getstarted.aspx</a>'); ?>
             </label>
         </td>
     </tr>
--->
+    <tr>
+        <th><?php _e('Lingvanex API Key', 'falang'); ?></th>
+        <td>
+            <label>
+                <input type="text" size="40" name="lingvanex_key" value="<?php echo $falang_model->get_option('lingvanex_key',''); ?>" />
+                <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Lingvanex for a free access key to the Translator API service at <a href=\'https://lingvanex.com/\' target="_blank">https://lingvanex.com/</a>'); ?>
+            </label>
+        </td>
+    </tr>
     <tr>
         <th><?php _e('Debug admin', 'falang'); ?></th>
         <td>

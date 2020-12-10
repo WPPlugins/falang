@@ -116,10 +116,18 @@ $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
                     </div><!-- col-source -->
 					<div class="col-action">
                         <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
-                        <!-- add yandex button -->
-						<?php if ($falang_model->get_option('enable_service') == '1') { ?>
-                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
-						<?php } ?>
+                        <!-- add yandex/azure button -->
+                        <?php if ($falang_model->get_option('enable_service') == '1') { ?>
+                            <?php if ($falang_model->get_option('service_name') == 'yandex') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+                            <?php } ?>
+                            <?php if ($falang_model->get_option('service_name') == 'azure') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Azure', 'falang' ) ?>"><i class="fab fa-windows"></i></button>
+                            <?php } ?>
+                            <?php if ($falang_model->get_option('service_name') == 'lingvanex') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Lingvanex', 'falang' ) ?>"><i class="fas fa-globe"></i></button>
+                            <?php } ?>
+                        <?php } ?>
 					</div><!-- col-action -->
                     <div class="col-target">
                         <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo $previous_value[0]; ?>" class="falang">

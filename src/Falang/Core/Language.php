@@ -99,7 +99,7 @@ class Language {
 			'<img src="%1$s" alt="%2$s"/>',
 			$flag_url,
 			/* translators: accessibility text */
-			esc_html( sprintf( __( 'Flags %s', 'falang' ), $this->name ) )
+			esc_html( sprintf( __( '%s', 'falang' ), $this->name ) )
 		);
 	}
 }

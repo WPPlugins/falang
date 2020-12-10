@@ -321,8 +321,12 @@ class Falang_Admin extends Falang_Rewrite {
 
 				$post_list_table->prepare_items( $translable_post_list );
 				if ( 'edit' === $action ) {
-					$post_id                = intval($_GET['post_id']);
+                    $post_id                = intval($_GET['post_id']);
 					$target_language_locale = sanitize_html_class($_GET['language']);//local in the url
+
+                    //keep <p> tags in Falang & Classic editor
+                    add_filter('tiny_mce_before_init', array($this,'tags_tinymce_fix'));
+
 					return $this->display_edit_post_page($post_id,$target_language_locale);
 				} else {
 					//default action for edit_language_page
@@ -331,6 +335,10 @@ class Falang_Admin extends Falang_Rewrite {
 					if (isset($_POST['update'])){
 						$post_id                = intval($_POST['post_id']);
 						$target_language_locale = sanitize_html_class($_POST['target_language']);//local in the url
+
+                        //keep <p> tags in Falang & Classic editor
+                        add_filter('tiny_mce_before_init', array($this,'tags_tinymce_fix'));
+
 						return $this->display_edit_post_page($post_id,$target_language_locale);
 					}
 				}
@@ -935,6 +943,8 @@ class Falang_Admin extends Falang_Rewrite {
 				$options['enable_service'] = ( isset( $_POST['enable_service'] ) && $_POST['enable_service'] ) ? true : false;
 				$options['service_name']   = ( isset( $_POST['service_name'] ) && $_POST['service_name'] ) ? $_POST['service_name'] : '';
 				$options['yandex_key']     = ( isset( $_POST['yandex_key'] ) && $_POST['yandex_key'] ) ? $_POST['yandex_key'] : '';
+                $options['azure_key']     = ( isset( $_POST['azure_key'] ) && $_POST['azure_key'] ) ? $_POST['azure_key'] : '';
+                $options['lingvanex_key']     = ( isset( $_POST['lingvanex_key'] ) && $_POST['lingvanex_key'] ) ? $_POST['lingvanex_key'] : '';
 
 				$options['debug_admin']     = ( isset( $_POST['debug_admin'] ) && $_POST['debug_admin'] ) ? $_POST['debug_admin'] : '';
 				$options['delete_trans_on_uninstall']     = ( isset( $_POST['delete_trans_on_uninstall'] ) && $_POST['delete_trans_on_uninstall'] ) ? $_POST['delete_trans_on_uninstall'] : '';
@@ -2408,4 +2418,19 @@ class Falang_Admin extends Falang_Rewrite {
 		wp_enqueue_script( 'falang-classic-meta' );
 	}
 
+    /**
+     * keep <p> tags in Falang & Classic editor
+     *
+     * @from 1.3.5
+     */
+    function tags_tinymce_fix( $init )
+    {
+        // don't remove redundant BR
+        $init['remove_redundant_brs'] = false;
+        $init['wpautop'] = false;
+        $init['indent'] = true;
+        $init['tadv_noautop'] = true;
+
+        return $init;
+    }
 }

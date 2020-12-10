@@ -296,7 +296,7 @@ class Falang_Rewrite extends  Falang_Core {
 				'post_parent' => 0,
 				'posts_per_page' => -1,
 				'post__not_in' => array_filter(array_map('intval', array(
-					get_option('page_for_posts'),
+//					get_option('page_for_posts'), //1.3.5 need to be rewrite or 404
 					get_option('page_on_front')
 				))),
 				$this->language_query_var => false

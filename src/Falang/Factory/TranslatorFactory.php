@@ -1,9 +1,9 @@
 <?php
 /**
- * The file that defines the languages
+ * The translator external functionality of the plugin.
  *
  * @link       www.faboba.com
- * @since      1.0.0
+ * @since      1.3
  *
  * @package    Falang
  */
@@ -11,9 +11,6 @@
 namespace Falang\Factory;
 
 use Falang\Model\Falang_Model;
-use Falang\Translator\TranslatorYandex;
-
-
 
 class TranslatorFactory
 {
@@ -27,22 +24,16 @@ class TranslatorFactory
 		}
 
 		$falang_model = new Falang_Model();
+		$translator_name = $falang_model->get_option('service_name');
 
-		//TODO support only 1 transaltor service
-
-		//$falang_model->get_option('translator');
-		$translator_name = 'Yandex';
-
-		$service    = 'Translator' . $translator_name;
-		//$translator = new $service();
-		$translator = new TranslatorYandex();
+        $service_class_name    = 'Falang\Translator\Translator' . ucfirst($translator_name);
+        $translator_ref = new \ReflectionClass($service_class_name);
+        $translator = $translator_ref->newInstance();
 
 		$from = $translator->languageCodeToISO($falang_model->get_default_language()->locale);
 		$to   = $translator->languageCodeToISO($target_language_locale);
 
 		$translator->installScripts($from,$to);
-
-
 
 		TranslatorFactory::$translator = $translator;
 

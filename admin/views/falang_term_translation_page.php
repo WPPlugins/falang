@@ -150,10 +150,19 @@ if ($this->model->get_option('enable_service')){
                     </div>
                     <div class="col-action">
                         <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field; ?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
-                        <!-- add yandex button -->
+                        <!-- add yandex/azure button -->
                         <?php if ($this->model->get_option('enable_service') == '1') { ?>
-                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field; ?>','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+                            <?php if ($this->model->get_option('service_name') == 'yandex') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field;?>','translate');return false;" title="<?php  echo __( 'Translate with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+                            <?php } ?>
+                            <?php if ($this->model->get_option('service_name') == 'azure') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field;?>','translate');return false;" title="<?php  echo __( 'Translate with Azure', 'falang' ) ?>"><i class="fab fa-windows"></i></button>
+                            <?php } ?>
+                            <?php if ($this->model->get_option('service_name') == 'lingvanex') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $field;?>','translate');return false;" title="<?php  echo __( 'Translate with Lingvanex', 'falang' ) ?>"><i class="fas fa-globe"></i></button>
+                            <?php } ?>
                         <?php } ?>
+
                     </div>
                     <div class="col-target">
 		                <?php if ($field == 'description') { ?>

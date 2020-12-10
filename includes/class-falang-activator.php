@@ -113,6 +113,8 @@ class Falang_Activator {
 			'enable_service' => false,
 			'service_name' => '',
 			'yandex_key' => '',
+            'azure_key' => '',
+            'lingvanex_key' => '',
 			'debug_admin' => false,
 			'delete_trans_on_uninstall' => false,
 		);

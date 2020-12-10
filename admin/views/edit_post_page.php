@@ -18,7 +18,7 @@ $editor_settings_dest = array(
 	'wpautop' => true,
 );
 $editor_settings_source = array(
-	'wpautop' => true,
+	'wpautop' => false,//display <p> in the classic editor
 	'readonly' => true
 );
 
@@ -85,9 +85,17 @@ if ($falang_model->get_option('enable_service')){
 
                         <div class="col-action">
                             <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
-                            <!-- add yandex button -->
+                            <!-- add yandex/azure button -->
 		                    <?php if ($falang_model->get_option('enable_service') == '1') { ?>
-                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+                                <?php if ($falang_model->get_option('service_name') == 'yandex') { ?>
+                                    <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+                                <?php } ?>
+                                <?php if ($falang_model->get_option('service_name') == 'azure') { ?>
+                                    <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Azure', 'falang' ) ?>"><i class="fab fa-windows"></i></button>
+                                <?php } ?>
+                                <?php if ($falang_model->get_option('service_name') == 'lingvanex') { ?>
+                                    <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Lingvanex', 'falang' ) ?>"><i class="fas fa-globe"></i></button>
+                                <?php } ?>
 		                    <?php } ?>
                         </div><!-- col-action -->
 
@@ -114,10 +122,18 @@ if ($falang_model->get_option('enable_service')){
                     </div><!-- col-source -->
                     <div class="col-action">
                         <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="far fa-copy"></i></button>
-                        <!-- add yandex button -->
-				        <?php if ($falang_model->get_option('enable_service') == '1') { ?>
-                            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Copy with Yandex', 'falang' ) ?>"><?php echo  __( 'Yandex', 'falang' ) ?></button>
-				        <?php } ?>
+                        <!-- add yandex/azure button -->
+                        <?php if ($falang_model->get_option('enable_service') == '1') { ?>
+                            <?php if ($falang_model->get_option('service_name') == 'yandex') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+                            <?php } ?>
+                            <?php if ($falang_model->get_option('service_name') == 'azure') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Azure', 'falang' ) ?>"><i class="fab fa-windows"></i></button>
+                            <?php } ?>
+                            <?php if ($falang_model->get_option('service_name') == 'lingvanex') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Lingvanex', 'falang' ) ?>"><i class="fas fa-globe"></i></button>
+                            <?php } ?>
+                        <?php } ?>
                     </div><!-- col-action -->
                     <div class="col-target">
                         <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo isset($previous_value[0])?esc_attr($previous_value[0]):''; ?>" class="falang">

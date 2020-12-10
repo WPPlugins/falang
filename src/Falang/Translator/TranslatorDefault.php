@@ -1,9 +1,9 @@
 <?php
 /**
- * The file that defines the languages
+ * The translator external functionality of the plugin.
  *
  * @link       www.faboba.com
- * @since      1.0.0
+ * @since      1.3
  *
  * @package    Falang
  */
@@ -13,24 +13,16 @@ namespace Falang\Translator;
 class TranslatorDefault {
 	protected $script = NULL;
 	protected $defaultLanguage;
+    protected $token;
+
 
 	public function __construct() {
-
 	}
 
 	public function installScripts ($from, $to) {
-
-
-		// enqueue translatorYandex
-		//TODO check version of script
-
-		wp_register_script( 'translatorYandex', FALANG_ADMIN_URL  . '/js/'.$this->script, array( 'jquery' ), 1.0, true );
-		wp_enqueue_script( 'translatorYandex' );
-
-		$script = "var translator = {'from' : '".strtolower($from). "','to' : '".strtolower($to). "'};\n";
-		wp_add_inline_script('translatorYandex',$script,'before');
-
-	}
+        wp_register_script( 'translatorService', FALANG_ADMIN_URL  . '/js/'.$this->script, array( 'jquery' ), 1.0, true );
+        wp_enqueue_script( 'translatorService' );
+    }
 
 	public function languageCodeToISO ($language){
 		$l = strtolower($language);

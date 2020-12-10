@@ -3,9 +3,9 @@ Contributors: sbouey
 Donate link: www.faboba.com/falangw/
 Tags: multilingual, translation, polylang, wpml, qTranslateX
 Requires at least: 4.7
-Tested up to: 5.5
+Tested up to: 5.6
 Requires PHP: 5.6
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ Falang is a multilanguage plugin for WordPress. It allows you to translate an ex
 * Easy to use: Translate Posts, Pages, Menus, Categories from the plugin or linked from the WP interface
 * Translate Posts and Terms permalinks
 * Translate additional plugins like WooCommerce, Yoast SEO, etc.
-* You can use Yandex to help you with the translation (more translation services may be included in later versions)
+* You can use Azure,Yandex,Lingvanex to help you with the translation (Google and DeepPL services may be included in later versions)
 * Displays the default language if the content is not yet translated
 * The Language Switcher widget is configurable to display flags and/or language names
 * Language Switcher can be put in Menu, Header, Footer, Sidebars
@@ -79,12 +79,12 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.4 (02/11/2020) =
-* change published/unpublished toggle
-* add user profile Biographical Info translation (for authorboxes)
-* fix HTML attributes in title and meta input display
-* fix HTML closing tag in WooCommerce attributes translation
-* fix parent construct in Admin filter
+= 1.3.5 (02/12/2020) =
+* add bing translation sysem
+* add lingvanex translation system
+* fix p tag in classic editor on falang page
+* fix rewrite rules for Post page (page_for_posts)
+* change alt on image flags display only name
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings
