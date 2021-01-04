@@ -3,9 +3,9 @@ Contributors: sbouey
 Donate link: www.faboba.com/falangw/
 Tags: multilingual, translation, polylang, wpml, qTranslateX
 Requires at least: 4.7
-Tested up to: 5.6
+Tested up to: 5.5
 Requires PHP: 5.6
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,12 +79,17 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.5 (02/12/2020) =
-* add bing translation sysem
-* add lingvanex translation system
-* fix p tag in classic editor on falang page
-* fix rewrite rules for Post page (page_for_posts)
-* change alt on image flags display only name
+= 1.3.6 (04/01/2021) =
+* add image caption translation
+* support WordPress 5.6
+* add widget page filtering for page set with a specific language
+* add Mexican language for all translation service
+* add French Canadian for Azure service
+* change yandex to the new cloud service (curl method/ajax don't work)
+* change deprecated js function.
+* fix language code for bing translate service
+* add support for Multi-column Tag Map (fix the_title filter)
+* fix bug when en_US removed with en_GB added (no more possible to activate)
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

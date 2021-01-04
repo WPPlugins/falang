@@ -165,6 +165,9 @@ class Falang_Admin extends Falang_Rewrite {
 		//filter for string translation
 		add_filter( 'falang_sanitize_string_translation', array( FString::class, 'sanitize_string_translation' ), 10, 2 );
 
+        //manage ajax query for yandex translation cloud v2 don't support direct jquery call
+        add_action( 'wp_ajax_yandex_translate', array( Falang\Translator\TranslatorYandex::class, 'ajax_yandex_translate' ) );
+
 	}
 
 	/**

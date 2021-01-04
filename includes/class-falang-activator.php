@@ -85,7 +85,9 @@ class Falang_Activator {
 		}
 
 		//create default language (after option to update default language)
-		self::add_default_language();
+        if (empty($falang_model->get_languages_list())) {
+            self::add_default_language();
+        }
 
 	}
 
@@ -122,56 +124,50 @@ class Falang_Activator {
 
 	/*
 	 * Add en_US language taxonomy on installation.
+	 * since 1.3.6 don't install language en_US when others languages exist
 	 * */
 	public static function add_default_language(){
+        $falang_model = new \Falang\Model\Falang_Model();
 
-		$falang_model = new \Falang\Model\Falang_Model();
-		$default_language = $falang_model->get_language_by_locale('en_US');
+        $args = array(
+            'code' => 'en',
+            'slug' => 'en',//slug is added from the languages file
+            'locale' => 'en_US',
+            'name' => 'English',
+            'dir' => 'ltr',
+            'flag' => 'us',
+            'facebook' => 'en_US',
+        );
+                //$falang_model->add_language($languages['en_US']);//don't work here
+                // First add the language taxonomy
+        $description = serialize(array('locale' => $args['locale'], 'rtl' => (int)$args['rtl'], 'flag_code' => empty($args['flag']) ? '' : $args['flag']));
+        $r = wp_insert_term($args['name'], 'language', array('slug' => $args['slug'], 'description' => $description));
+        if (is_wp_error($r)) {
+            die(
+            sprintf(
+                '<p style = "font-family: sans-serif; font-size: 12px; color: #333; margin: -5px">%s</p>',
+                esc_html__('Impossible to init default en_US language', 'falang')
+            )
+            );
+        }
+        wp_update_term((int)$r['term_id'], 'language', array('position' => (int)$args['position'])); // can't set the term group directly in wp_insert_term
 
-		if (empty($default_language)){
-			$args = array(
-				'code'     => 'en',
-				'slug'     => 'en',//slug is added from the languages file
-				'locale'   => 'en_US',
-				'name'     => 'English',
-				'dir'      => 'ltr',
-				'flag'     => 'us',
-				'facebook' => 'en_US',
-			);
-			//$falang_model->add_language($languages['en_US']);//don't work here
-			// First add the language taxonomy
-			$description = serialize( array( 'locale' => $args['locale'], 'rtl' => (int) $args['rtl'], 'flag_code' => empty( $args['flag'] ) ? '' : $args['flag'] ) );
-			$r = wp_insert_term( $args['name'], 'language', array( 'slug' => $args['slug'], 'description' => $description ) );
-			if ( is_wp_error( $r ) ) {
-				die(
-				sprintf(
-					'<p style = "font-family: sans-serif; font-size: 12px; color: #333; margin: -5px">%s</p>',
-						esc_html__( 'Impossible to init default en_US language', 'falang' )
-				)
-				);
-			}
-			wp_update_term( (int) $r['term_id'], 'language', array( 'position' => (int) $args['position'] ) ); // can't set the term group directly in wp_insert_term
+        // The term_language taxonomy
+        // Don't want shared terms so use a different slug
+        wp_insert_term($args['name'], 'term_language', array('slug' => 'falang_' . $args['slug']));
 
-			// The term_language taxonomy
-			// Don't want shared terms so use a different slug
-			wp_insert_term( $args['name'], 'term_language', array( 'slug' => 'falang_' . $args['slug'] ) );
+        // Init a mo_id for this language
+        $post = array(
+            'post_title' => 'falang_mo_' . $r['term_id'],
+            'post_status' => 'private', // To avoid a conflict with WP Super Cache. See https://wordpress.org/support/topic/polylang_mo-and-404s-take-2
+            'post_type' => 'falang_mo',
+        );
+        $mo_id = wp_insert_post($post);
+        update_post_meta($mo_id, '_falang_strings_translations', '');
 
-			// Init a mo_id for this language
-			$post = array(
-				'post_title'  => 'falang_mo_' . $r['term_id'],
-				'post_status' => 'private', // To avoid a conflict with WP Super Cache. See https://wordpress.org/support/topic/polylang_mo-and-404s-take-2
-				'post_type'   => 'falang_mo',
-			);
-			$mo_id = wp_insert_post( $post );
-			update_post_meta( $mo_id, '_falang_strings_translations', '' );
+        //set default to en_US
+		$falang_model->update_default_lang('en_US');
 
-		}
-
-		if (!isset($falang_model->options['default_language'])){
-			$falang_model->update_default_lang('en_US');
-		}
-
-		//TODO perhaps add the language pack installed automatically
 	}
 
 	public static function is_polylang_installed (){

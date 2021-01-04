@@ -3,7 +3,7 @@
     // languages form
     // fills the fields based on the language dropdown list choice
     jQuery( document ).ready(function( $ ) {
-        $( '#language_list' ).change(function() {
+        $( '#language_list' ).on ('change',function() {
             var value = $( this ).val().split( ':' );
             var selected = $( "option:selected", this ).text().split( ' - ' );
             $( '#language_slug' ).val( value[0] );

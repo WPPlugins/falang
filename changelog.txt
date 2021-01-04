@@ -1,3 +1,10 @@
+= 1.3.5 (02/12/2020) =
+* add bing translation sysem
+* add lingvanex translation system
+* fix p tag in classic editor on falang page
+* fix rewrite rules for Post page (page_for_posts)
+* change alt on image flags display only name
+
 = 1.3.4 (02/11/2020) =
 * change published/unpublished toggle
 * add user profile Biographical Info translation (for authorboxes)

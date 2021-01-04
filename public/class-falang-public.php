@@ -115,6 +115,9 @@ class Falang_Public extends Falang_Core{
 
 			$this->add_options_filters();
 
+			//translate image caption
+            add_filter('wp_get_attachment_caption', array($this,'translate_attachment_caption'), 10, 2);
+
 		}
 
 	}
@@ -885,6 +888,8 @@ class Falang_Public extends Falang_Core{
 	 *	Filter for 'the_title'
 	 *
 	 * @from 1.0
+     * @since 1.3.6 check id as int
+     *
 	 */
 	public function translate_post_title($title, $id) {
 
@@ -897,6 +902,13 @@ class Falang_Public extends Falang_Core{
 		if (!empty($falang_menu_item)){
 			return $title;
 		}
+
+        //$id not an integer when call not from get_the_title
+        //https://developer.wordpress.org/reference/functions/the_title/
+        //fix for Multi-column Tag Map
+        if (!is_int($id)){
+            return $title;
+        }
 
 		//normal post title translation
 		$post = get_post($id);
@@ -988,6 +1000,8 @@ class Falang_Public extends Falang_Core{
 	 *	Filter for "get_{$meta_type}_metadata"
 	 *
 	 * @from 1.0
+     * @since 1.3.6 fix get_post_meta without key
+     *              improve get_post_meta performance
 	 */
 	public function translate_meta_data($null, $object_id, $meta_key, $single) {
 		static $disable = false;
@@ -1006,8 +1020,9 @@ class Falang_Public extends Falang_Core{
 			if (!$meta_key) { // meta_key is not defined -> more work
 
 				$disable = true;
-
+                remove_filter( 'get_post_metadata', array($this, 'translate_meta_data'), 10 );
 				$meta_vals = get_post_meta($object_id);
+                add_filter('get_post_metadata', array($this, 'translate_meta_data'), 10, 4);
 
 				foreach ($meta_vals as $key => $val) {
 
@@ -1026,17 +1041,17 @@ class Falang_Public extends Falang_Core{
 						 */
 						if (apply_filters('falang_postmeta_override', $meta_val, $key, $object_id)) {
 
-							$meta_vals[$key] = $meta_val;
+							$meta_vals[$key] = is_array($val) ? array($meta_val) : $meta_val;
 
 						}
-
-					}
-
+					} else {
+                        $meta_vals[$key] = $val;
+                    }
 				}
 
 				$disable = false;
 
-				return $meta_vals;
+				return ($single && is_array($meta_vals)) ? array($meta_vals) : $meta_vals;
 
 			} else if (in_array($meta_key, $falang_post->get_post_type_metakeys($object->post_type))) { // -> just one key
 
@@ -2637,7 +2652,7 @@ class Falang_Public extends Falang_Core{
 	 * @since 1.2.1
 	 */
 	public function add_filters() {
-		$classes = array('Nav_Menu','User_Profile');
+		$classes = array('Nav_Menu','User_Profile','Widget_Pages');
 
 		foreach ( $classes as $class ) {
 			$obj = strtolower( $class );
@@ -2684,4 +2699,23 @@ class Falang_Public extends Falang_Core{
 		return $output;
 	}
 
+    /**
+     *	Translate attachment caption wp_get_attachment_caption
+     *	Filter for 'wp_get_attachment_caption'
+     *  Caption is stored in post_excerpt
+     *
+     * @from 1.3.6
+     */
+    public function translate_attachment_caption($caption, $post_id) {
+        $falang_post = new \Falang\Core\Post($post_id);
+        $post = get_post($post_id);
+
+        if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)) {
+
+            $caption = $falang_post->translate_post_field($post, 'post_excerpt', $this->current_language, $caption);
+
+        }
+
+        return $caption;
+    }
 }

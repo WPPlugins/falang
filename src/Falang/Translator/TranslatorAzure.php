@@ -18,6 +18,10 @@ class TranslatorAzure extends TranslatorDefault {
         $falang_model = new Falang_Model();
         $this->token= $falang_model->get_option('azure_key');
 
+        //supported language https://docs.microsoft.com/en-us/azure/cognitive-services/translator/language-support
+        //add extra language for bing
+        $this->addServiceLanguage('fr_ca','fr-ca');//canadian
+
         $this->script = 'translatorAzure.js';
     }
 
@@ -29,5 +33,7 @@ class TranslatorAzure extends TranslatorDefault {
         $inline_script .= "var azureKey = '".$this->token."';\n";
         wp_add_inline_script('translatorService',$inline_script,'before');
     }
+
+
 
 }
