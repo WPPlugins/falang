@@ -213,6 +213,10 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
                         success: function(data) {
                             $loadBar.text("saved").prepend('<span class="dashicons dashicons-yes"></span>');
                             setTimeout(function(){ $loadBar.remove() }, 1500);
+                        },
+                        error: function(xhr, textStatus, errorThrown){
+                            console.log(xhr);
+                            console.log(textStatus);
                         }
                     });
                 },
@@ -229,7 +233,8 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
                             var $label = $("<label></label>").attr("for", id).text(language.name);
                             var $input = $("<input/>").attr("type", "text").addClass("regular-text").attr("name", nodeName).attr("placeholder", placeholder).attr("id", id);
 
-                            var $saveBtn = $("<button></button>").html("Save").addClass("button button-small").attr("disabled", true).on("click", function(){
+                            var $saveBtn = $("<button></button>").html("Save").addClass("button button-small").attr("disabled", true).on("click", function(e){
+                                e.preventDefault();
                                 var newValue = $input.val();
                                 if (val != newValue) {
                                     explorer.send($input[0]);

@@ -833,6 +833,7 @@ class Falang_Admin extends Falang_Rewrite {
 	 * Set option translation for ajax
 	 *
 	 * @from 1.5
+     * @since 1.3.7 add update message on option translation
 	 */
 	public function ajax_set_option_translation() {
 
@@ -841,6 +842,11 @@ class Falang_Admin extends Falang_Rewrite {
 			$option_tree = $this->map_deep($_POST['falang_option_translation'], array($this, 'format_option'));
 
 			$this->update_option_translations($option_tree);
+
+            $response          = new stdClass();
+            $response->success = 'option updated';
+            $response->option  = $option_tree;
+            $this->return_json( $response );
 
 		}
 
@@ -2343,6 +2349,8 @@ class Falang_Admin extends Falang_Rewrite {
 		    && wp_verify_nonce($_POST['falang_term_nonce'], 'falang')) {
 
 			foreach ($_POST['falang_term'][$taxonomy] as $locale => $data) {
+
+			    if (!isset($data['published'])){$data['published'] = "0";}
 
 				$language = $this->model->get_language_by_locale($locale);
 

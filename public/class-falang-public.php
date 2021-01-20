@@ -149,7 +149,7 @@ class Falang_Public extends Falang_Core{
 		add_filter('registration_redirect', array($this, 'registration_redirect'));
 
 		// print hreflang in template head
-//		add_action('wp_head', array($this, 'print_hreflang'));
+		add_action('wp_head', array($this, 'print_hreflang'));
 
 		//API
 		add_action('falang_print_language_switch', array($this, 'print_language_switch'));
@@ -392,10 +392,10 @@ class Falang_Public extends Falang_Core{
 				if ($term) {
 
 					$query_vars[$tax_qv] = $term->slug; // -> restore original language name in query_var
+                    //1.3.7 not necessary to pass the $taxonomy for fallback
+					$tax_translation = $falang_taxo->translate_taxonomy($taxonomy, $this->get_current_language());
 
-					$tax_translation = $falang_taxo->translate_taxonomy($taxonomy, $this->get_current_language(), $taxonomy);
-
-					if ($falang_taxo->translate_taxonomy($taxonomy, $this->get_current_language(), $taxonomy) !== $query_vars['falang_slug']) { // taxonomy should be translated
+					if ($tax_translation !== $query_vars['falang_slug']) { // taxonomy should be translated
 
 						$this->canonical = false;
 
@@ -1321,6 +1321,11 @@ class Falang_Public extends Falang_Core{
 		return $content;
 	}
 
+    /**
+     * Get language link
+     *
+     * @from 1.0
+     */
 	public function get_translated_url( $language ) {
 		$args = array(
 			'using_permalinks' => (bool) get_option( 'permalink_structure' ),
@@ -1749,6 +1754,48 @@ class Falang_Public extends Falang_Core{
 
 	}
 
+    /**
+     * Print hreflang
+     *
+     * Filter for 'wp_head'
+     *
+     * @from 1.3.7
+     */
+    public function print_hreflang() {
+
+        $hreflangs = array();
+        $languages = $this->model->get_languages_list();
+
+        foreach ($languages as $language) {
+            //hreflang code ISO 639-1 en-GB , fr-FR and not like wordpress locale en_GB,fr_FR
+            $lang =  str_replace('_','-',$language->locale);
+            $hreflangs[ $lang ] = $this->get_translated_url($language);
+        }
+
+        // Adds the site root url when the default language code is not hidden
+        // see polylang thread
+        // See https://wordpress.org/support/topic/implementation-of-hreflangx-default
+        if ( is_home() && $this->model->get_option('show_slug' ) ){
+            //need to remove the language locale /en_us and leave a / at the end
+            $home_url = str_replace('/'.$this->current_language->slug,'',home_url ('/'));
+
+            $hreflangs['x-default'] = $home_url;
+        }
+
+
+        /**
+         * Filters the list of rel hreflang attributes
+         *
+         * @since 1.3.7
+         *
+         * @param array $hreflangs Array of urls with language codes as keys
+         */
+        apply_filters('falang_hreflang', $hreflangs);
+
+        foreach ( $hreflangs as $lang => $url ) {
+            printf( '<link rel="alternate" href="%s" hreflang="%s" />' . "\n", esc_url( $url ), esc_attr( $lang ) );
+        }
+    }
 
 
 	/**
@@ -1927,6 +1974,10 @@ class Falang_Public extends Falang_Core{
 	 *
 	 * @filter 'term_link'
 	 *
+     * @param string  $termlink Term link URL.
+     * @param WP_Term $term     Term object.
+     * @param string  $taxonomy Taxonomy slug.
+     *
 	 * @from 1.0
 	 */
 	public function translate_term_link($termlink, $term, $taxonomy) {
@@ -1941,7 +1992,7 @@ class Falang_Public extends Falang_Core{
 
 			// -> todo: handle hierarchical taxonomy...
 
-			$translated_slug = $falang_taxo->translate_term_field($term, $taxonomy, 'slug');
+			$translated_slug = $falang_taxo->translate_term_field($term, $taxonomy, 'slug',$this->get_current_language());
 			$termlink = home_url(user_trailingslashit($termlink . '/' . $translated_slug, 'category'));
 
 		}
