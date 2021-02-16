@@ -191,6 +191,9 @@ class Falang {
 		$this->loader->add_action( 'admin_enqueue_scripts', $falang_core, 'enqueue_scripts' );
 		$this->loader->add_action( 'admin_menu', $falang_core, 'add_admin_menu' );
 
+        // enqueue ajax script
+        $this->loader->add_action( 'admin_enqueue_scripts', $falang_core, 'ajax_enqueue_scripts' );
+
 	}
 
 	/**

@@ -10,7 +10,7 @@
  * @subpackage Falang/public
  */
 
-use Falang\Core\Falang_Core;
+use Falang\Core\Falang_Rewrite;
 use Falang\Core\Language;
 use Falang\Core\Falang_Mo;
 use Falang\Core\Cache;
@@ -25,7 +25,7 @@ use Falang\Core\Cache;
  * @subpackage Falang/public
  * @author     Stéphane Bouey <stephane.bouey@faboba.com>
  */
-class Falang_Public extends Falang_Core{
+class Falang_Public extends Falang_Rewrite{
 
 	/**
 	 * @var boolean
@@ -80,7 +80,7 @@ class Falang_Public extends Falang_Core{
 			add_filter('get_terms', array($this, 'translate_get_terms'), 10, 3); // hard translate terms
 			add_filter('get_the_terms', array($this, 'translate_post_terms'), 10, 3);
 			add_filter('list_cats', array($this, 'translate_term_name'), 10, 2);
-//see below
+
 			add_filter('the_posts', array($this, 'translate_the_posts'), 10, 2);
 			add_filter('get_pages', array($this, 'translate_the_pages'), 10, 2);
 			add_filter('falang_query_add_language', array($this, 'query_add_language'));
@@ -92,7 +92,7 @@ class Falang_Public extends Falang_Core{
 			add_filter( 'posts_where', array($this,'posts_where'), 10, 2 );
 
 
-			add_filter('the_content', array($this, 'translate_post_content'), 9);
+			add_filter('the_content', array($this, 'translate_post_content'), 8);//change 9 to 8 for display post type plugin working
 			add_filter('the_title', array($this, 'translate_post_title'), 10, 2);
 			add_filter('get_the_excerpt', array($this, 'translate_post_excerpt'), 9,2);
 			add_filter('single_post_title', array($this, 'translate_single_post_title'), 10, 2);
@@ -1432,22 +1432,9 @@ class Falang_Public extends Falang_Core{
 
 
 	/**
-	 * Restore original language after changing with set_language()
-	 *
-	 * @from 2.0
-	 */
-	public function restore_language() {
-
-		$this->set_language();
-
-	}
-
-
-
-	/**
 	 * Requestion current language
 	 *
-	 * @from 2.0
+	 * @from 1.0
 	 *
 	 * @return object WP_post|false
 	 */
@@ -2039,7 +2026,7 @@ class Falang_Public extends Falang_Core{
 
 		if ($this->is_query_translatable($wp_query->query_vars)) {
 
-			$language = isset($wp_query->query_vars['falang']) ? $this->model->get_language_by_slug($wp_query->query_vars['falang']) : null;
+			$language = isset($wp_query->query_vars['falang']) ? $this->model->get_language_by_slug($wp_query->query_vars['falang']) : $this->get_current_language();
 
 			if (isset($wp_query->query_vars['s']) && $wp_query->query_vars['s']) { // query_vars['s'] is empty string by default
 
@@ -2083,7 +2070,7 @@ class Falang_Public extends Falang_Core{
 			/**
 			 * Hook called on parsing a query that needs translation
 			 *
-			 * @from 2.0
+			 * @from 1.0
 			 *
 			 * @param WP_Query object $query
 			 * @param Falang_current object $this
@@ -2220,7 +2207,7 @@ class Falang_Public extends Falang_Core{
 	 *
 	 * @param array $query_vars.
 	 *
-	 * @from 2.0
+	 * @from 1.0
 	 */
 	public function is_query_translatable($query_vars) {
 		$falang_post = new \Falang\Core\Post();
@@ -2728,6 +2715,16 @@ class Falang_Public extends Falang_Core{
 		if ( defined( 'AV_FRAMEWORK_VERSION' ) ) {
 			$this->enfold =	new \Falang\Filter\Site\Enfold();
 		}
+
+        //Rank Math Seo plugin
+        if (in_array('seo-by-rank-math/rank-math.php',apply_filters( 'active_plugins', get_option( 'active_plugins' )))) {
+            $this->rankmath = new \Falang\Filter\Site\RankMath();
+        }
+
+        // Dont load if Yoast SEO is not active.
+        if (in_array('wordpress-seo/wp-seo.php',apply_filters( 'active_plugins', get_option( 'active_plugins' )))) {
+            $this->yoast = new \Falang\Filter\Site\Yoast();
+        }
 
 	}
 

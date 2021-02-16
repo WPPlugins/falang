@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.6
 Requires PHP: 5.6
-Stable tag: 1.3.7
+Stable tag: 1.3.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,11 +79,13 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.7 (20/01/2021) =
-* add hreflang support
-* fix term link translation (fix category language switcher)
-* fix bug on firefox on save option
-* fix published on categorie/tag translation pages
+= 1.3.8 (15/02/2021) =
+* Add attachment translation directly in media popup
+* Add search on translated language
+* Add Rank math suport
+* Add Yoast Seo Filter (for new Yoast vesrion 1.5)
+* fix woocommerce save settings making 404
+* change the_content priority from 9 to 8 for display work type plugin working
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

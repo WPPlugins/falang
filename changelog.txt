@@ -1,3 +1,9 @@
+= 1.3.7 (20/01/2021) =
+* add hreflang support
+* fix term link translation (fix category language switcher)
+* fix bug on firefox on save option
+* fix published on categorie/tag translation pages
+
 = 1.3.6 (04/01/2021) =
 * add image caption translation
 * support WordPress 5.6

@@ -196,7 +196,7 @@ class Falang_Core {
 			$language = $this->get_current_language();
 
 		}
-
+        //TODO pb here need to return only a bool => check impact
 		return $language && $language->locale == $this->model->get_default_language()->locale;
 
 	}
@@ -275,6 +275,18 @@ class Falang_Core {
 
 	}
 
+
+    /**
+     * Restore original language after changing with set_language()
+     *
+     * @from 1.0
+     * @since 1.3.8 move from public to core
+     */
+    public function restore_language() {
+
+        $this->set_language();
+
+    }
 
 	/**
 	 * Get default language
