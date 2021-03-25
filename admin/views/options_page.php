@@ -19,10 +19,14 @@ add_thickbox();
 	<div class="col-wrap">
 		<?php $options_list_table->views(); ?>
 		<!-- Forms are NOT created automatically, so you need to wrap the table in one to use features like bulk actions -->
-		<form id="options-translation" method="post" >
+		<form id="options-translation" method="get" >
+            <input type="hidden" name="page" value="<?php echo esc_attr( $_REQUEST['page'] ) ?>" />
 			<?php $options_list_table->search_box( __('Search','falang'), 's' );?>
-			<?php  wp_nonce_field( 'options-translation', '_wpnonce_options-translation' ); ?>
+			<?php  //wp_nonce_field( 'options-translation', '_wpnonce_options-translation' ); ?>
 			<!-- Displays the post list in a table -->
 			<?php $options_list_table->display();?>
 		</form>
 	</div><!-- col-wrap -->
+    <script type="text/javascript">
+        jQuery("input[name='_wp_http_referer'], input[name='_wpnonce']").remove();
+    </script>

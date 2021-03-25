@@ -946,9 +946,14 @@ $languages = array(
 		'flag'     => 'se',
 		'facebook' => 'sv_SE',
 	),
-	'sw' => array(
-		'facebook' => 'sw_KE',
-	),
+    'sw' => array(
+        'code'     => 'sw',
+        'locale'   => 'sw',
+        'name'     => 'Swahili',
+        'dir'      => 'ltr',
+        'flag'     => 'sw',
+        'facebook' => 'sw_KE',
+    ),
 	'syr' => array(
 		'facebook' => 'sy_SY',
 	),

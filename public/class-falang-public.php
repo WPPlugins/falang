@@ -2419,7 +2419,7 @@ class Falang_Public extends Falang_Rewrite{
 		$falang_taxo = new \Falang\Core\Taxonomy(null,$this->model);
 
 		if (!$this->is_default() && $falang_taxo->is_taxonomy_translatable($taxonomy)) {
-
+            //TODO use $this->get_current_language()
 			$this->translate_term($term,$this->request_current_language());
 
 		}
@@ -2730,7 +2730,7 @@ class Falang_Public extends Falang_Rewrite{
 
 	/**
 	 * Display the shortcode only for selected language
-	 * Shortcode [falang lang="en_EN"] [/falang]
+	 * Shortcode [falang lang="en_GB"] [/falang]
 	 *
 	 * @since 1.3.1
 	 */

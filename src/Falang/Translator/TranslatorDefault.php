@@ -109,7 +109,7 @@ class TranslatorDefault {
         'ta-in' => 'TA', 	// Tamil
         'th-th' => 'TH',	// Thai
         'tr-tr' => 'TR',	// Turkish
-        'uk-ua' => 'uk', 	// Ukrainian
+        'uk' => 'uk', 	// Ukrainian fix 1.3.9
         'ur-pk' => 'UR', 	// Urdu
         'ug-cn'	=> 'UG',	// Uyghur
         'vi-vn' => 'vi', 	// Vietnamese

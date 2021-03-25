@@ -134,9 +134,9 @@ class FOptions extends \WP_List_Table {
 	 * @since 1.0
 	 */
 	public function prepare_items( $data = array()) {
-
+        //TOOD normaly it's done before admin/class-falang-admin.php line 483
 		// Filter for search string
-		$s = empty( $_POST['s'] ) ? '' : wp_unslash( $_POST['s'] );
+		$s = empty( $_REQUEST['s'] ) ? '' : wp_unslash( $_REQUEST['s'] );
 		foreach ( $data as $key => $row ) {
 //			if ( ( -1 !== $this->selected_group && $row['context'] !== $this->selected_group ) || ( ! empty( $s ) && stripos( $row['name'], $s ) === false && stripos( $row['string'], $s ) === false ) ) {
 			if (  ! empty( $s ) && stripos( $row->name, $s ) === false  ) {

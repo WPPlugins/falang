@@ -174,6 +174,8 @@ class Falang_Admin extends Falang_Rewrite
         //add_filter('add_post_metadata', array($this, 'add_translated_postmeta'), 10, 5);
         //add_filter('delete_post_metadata', array($this, 'delete_translated_meta_data'), 10, 5);
 
+        add_action('wp_ajax_falang_language_ordering',  array(&$this, 'ajax_falang_language_ordering'));
+
 
     }
 
@@ -233,6 +235,13 @@ class Falang_Admin extends Falang_Rewrite
         // enqueue select2.js
         wp_register_script('jquery-select2', plugin_dir_url(__FILE__) . 'js/select2.min.js', array('jquery'), '4.0.11', true);
         wp_enqueue_script('jquery-select2');
+
+        switch ($this->active_tab) {
+            case 'language':
+                         wp_enqueue_script('jquery-ui-sortable');
+                        break;
+
+        }
 
     }
 
@@ -346,6 +355,7 @@ class Falang_Admin extends Falang_Rewrite
                     //default action for edit_language_page
                     $this->handle_language_actions($action);
                 }
+
                 // Prepare the list table of languages
                 $this->model->reset_languages_list();//TODO remove this ugly code but it's necessary due to falang_rewrite and the registered_taxonomy action.
                 $language_list_table = new \Falang\Table\Languages();
@@ -479,8 +489,9 @@ class Falang_Admin extends Falang_Rewrite
                     return $this->display_options_page();
                     break;
                 }
-                if (isset($_POST['s']) && $_POST['s']) {
-                    $translable_options_list = $this->get_options_to_translate($_POST['s']);
+                //prefilter option by the search
+                if (isset($_REQUEST['s']) && $_REQUEST['s']) {
+                    $translable_options_list = $this->get_options_to_translate($_REQUEST['s']);
                 } else {
                     $translable_options_list = $this->get_options_to_translate();
                 }
@@ -2604,5 +2615,29 @@ class Falang_Admin extends Falang_Rewrite
 
         return $null;
 
+    }
+
+    /**
+     * update langauge order (position)
+     * get an array of locale
+     * @from 1.3.9
+     */
+    public function ajax_falang_language_ordering(){
+
+        $locales = empty($_POST['order']) ? '' : $_POST['order'];
+
+        $success = false;
+
+        foreach ($locales as $index => $locale){
+            $language = $this->model->get_language_by_locale($locale);
+            //success are set to false only if the last update has an error.
+            $success = $this->model->update_language_order($language,$index+1);
+        }
+
+        // build response
+        $response = new stdClass();
+        $response->success = $success;
+        $this->return_json($response);
+        exit();
     }
 }

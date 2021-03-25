@@ -4,6 +4,7 @@ namespace Falang\Model;
 
 use Falang\Core\Falang_Core;
 use Falang\Core\Falang_Mo;
+use Falang\Core\Language;
 
 class Falang_Model {
 
@@ -71,7 +72,6 @@ class Falang_Model {
 
 		$languages = empty( $languages ) || is_wp_error( $languages ) ? array() : $languages;
 
-
 		if (!isset($this->term_languages)){
 			$this->term_languages = get_terms( 'term_language', array( 'hide_empty' => false ) );
 		}
@@ -93,6 +93,9 @@ class Falang_Model {
 			$languages = array(); // In case something went wrong
 		}
 
+        //order $languages by order
+        usort($languages, array($this, "cmp"));
+
 		$this->languages = $languages;
 
 		if (isset($this->languages)){
@@ -109,6 +112,11 @@ class Falang_Model {
 
 		return $this->languages;
 	}
+
+	//order array use for languages
+    private function cmp($a, $b) {
+        return strcmp($a->order, $b->order);
+    }
 
 	/**
 	 * Get the list of predefined languages
@@ -275,7 +283,7 @@ class Falang_Model {
 	 * @return bool true if success / false if failed
 	 */
 	public function update_language( $args ) {
-		$lang = $this->get_language( (int) $args['language_id'] );
+    	$lang = $this->get_language( (int) $args['language_id'] );
 
 		$errors = $this->validate_lang( $args, $lang );
 		if ( $errors->get_error_code() ) { // Using has_errors() would be more meaningful but is available only since WP 5.0
@@ -333,7 +341,7 @@ class Falang_Model {
 		update_option( 'falang', $this->options );
 
 		// And finally update the language itself
-		$description = serialize( array( 'locale' => $args['locale'], 'rtl' => (int) $args['rtl'], 'flag_code' => empty( $args['flag'] ) ? '' : $args['flag'] ) );
+		$description = serialize( array( 'locale' => $args['locale'], 'rtl' => (int) $args['rtl'], 'flag_code' => empty( $args['flag'] ) ? '' : $args['flag'] , 'order' => $args['order']));
 		wp_update_term( (int) $lang->term_id, 'language', array( 'slug' => $slug, 'name' => $args['name'], 'description' => $description, 'term_group' => (int) $args['term_group'] ) );
 		wp_update_term( (int) $lang->tl_term_id, 'term_language', array( 'slug' => 'falang_' . $slug, 'name' => $args['name'] ) );
 
@@ -351,6 +359,29 @@ class Falang_Model {
 		add_settings_error( 'general', 'falang_languages_updated', __( 'Language updated', 'falang' ), 'updated' );
 		return true;
 	}
+
+
+    /**
+     * Update language order
+     *
+     * @since 1.3.9
+     *
+     * @param Language $language optional the language currently updated, the language is created if not set
+     * @param int order order of langauge
+     * @return bool true if success / false if failed
+     */
+    public function update_language_order( Language $language , $order )
+    {
+        $description = unserialize($language->description);
+        $description['order'] = $order;
+        $new_description = serialize($description);
+        $update = wp_update_term( (int) $language->term_id, 'language', array( 'slug' => $language->slug, 'name' => $language->name, 'description' => $new_description, 'term_group' => (int) $language->term_group ) );
+        if ( ! is_wp_error( $update ) ) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 
 	/**
 	 * Validates data entered when creating or updating a language

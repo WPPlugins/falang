@@ -196,17 +196,17 @@
         </tr>
         </tbody>
     </table>
-    <!-- position set to 0 -->
-    <input type="hidden" name="position" value="0">
     <?php
     if ( ! empty( $falang_language ) ) {
             ?>
             <input type="hidden" name="action" value="update" />
             <input type="hidden" name="language_id" value="<?php echo esc_attr( $falang_language->term_id ); ?>" />
+            <input type="hidden" name="order" value="<?php echo esc_attr( $falang_language->order); ?>">
             <?php
         } else {
             ?>
             <input type="hidden" name="action" value="add" />
+            <input type="hidden" name="order" value="0">
             <?php
         }
     ?>

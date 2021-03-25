@@ -221,6 +221,7 @@ $flags = array(
 	'ss'        => __( 'South Sudan', 'falang' ),
 	'st'        => __( 'São Tomé and Príncipe', 'falang' ),
 	'sv'        => __( 'El Salvador', 'falang' ),
+    'sw'        => __( 'Swahili', 'falang' ),
 	'sy'        => __( 'Syria', 'falang' ),
 	'sz'        => __( 'Swaziland', 'falang' ),
 	'tc'        => __( 'Turks and Caicos Islands', 'falang' ),

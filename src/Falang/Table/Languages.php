@@ -41,7 +41,6 @@ class Languages extends \WP_List_Table {
 			case 'slug':
 				return esc_html( $item->$column_name );
 
-			case 'term_group':
 			case 'count':
 				return (int) $item->$column_name;
 
@@ -82,6 +81,29 @@ class Languages extends \WP_List_Table {
 
 	}
 
+    /**
+     * Displays the sortable handle
+     *
+     * @since 1.3.9
+     *
+     * @param object $item
+     * @return string
+     */
+    public function column_ordering( $item ) {
+        return '<span class="falang-sortable-handle ui-sortable-handle"></span><input class="text-area-order type="text" name="order[]" style="display:none" value="'.$item->locale.'">';
+    }
+    /**
+     * Displays the sortable handle
+     *
+     * @since 1.3.9
+     *
+     * @param object $item
+     * @return string
+     */
+    public function column_order( $item ) {
+        return esc_html( $item->order );
+	}
+
 	/**
 	 * Displays the item information in the column 'name'
 	 *
@@ -92,12 +114,6 @@ class Languages extends \WP_List_Table {
 	 */
 	public function column_name( $item ) {
 		return esc_html( $item->name );
-//		return sprintf(
-//			'<a title="%s" href="%s">%s</a>',
-//			esc_attr__( 'Edit this language', 'falang' ),
-//			esc_url( admin_url( 'admin.php?page=falang-language&amp;action=edit&amp;language=' . $item->term_id ) ),
-//			esc_html( $item->name )
-//		);
 	}
 
 	/**
@@ -174,31 +190,15 @@ class Languages extends \WP_List_Table {
 	 */
 	public function get_columns() {
 		return array(
+            'ordering'   => '',
+            'order'        => _x( 'Order', 'falang' ),
 			'flag'         => __( 'Flag', 'falang' ),
 			'name'         => __( 'Name', 'falang' ),
 			'locale'       => _x( 'Locale', 'falang' ),
 			'slug'         => _x( 'Code', 'falang' ),
 			'default_language' => __( 'Default', 'falang'),
-			'term_group'   => _x( 'Order', 'falang' ),
 			'count'        => _x( 'Posts', 'falang' ),
-			'action'       => __( 'Action', 'falang' ),
-		);
-	}
-
-	/**
-	 * Gets the list of sortable columns
-	 *
-	 * @since 0.1
-	 *
-	 * @return array
-	 */
-	public function get_sortable_columns() {
-		return array(
-			'name'       => array( 'name', true ), // sorted by name by default
-			'locale'     => array( 'locale', false ),
-			'slug'       => array( 'slug', false ),
-			'term_group' => array( 'term_group', false ),
-			'count'      => array( 'count', false ),
+			'action'       => __( 'Action', 'falang' )
 		);
 	}
 
