@@ -115,7 +115,11 @@ class Falang_Model {
 
 	//order array use for languages
     private function cmp($a, $b) {
-        return strcmp($a->order, $b->order);
+	    if (isset($a->order) && isset($b->order)){
+            return strcmp($a->order, $b->order);
+        } else {
+	        return 0;
+        }
     }
 
 	/**
@@ -212,14 +216,14 @@ class Falang_Model {
 		}
 
 		// First add the language taxonomy
-		$description = serialize( array( 'locale' => $args['locale'], 'rtl' => (int) $args['rtl'], 'flag_code' => empty( $args['flag'] ) ? '' : $args['flag'] ) );
+		$description = serialize( array( 'locale' => $args['locale'], 'rtl' => (int) $args['rtl'], 'flag_code' => empty( $args['flag'] ) ? '' : $args['flag'], 'order' => empty( $args['order'] ) ? '' : $args['order'] ) );
 		$r = wp_insert_term( $args['name'], 'language', array( 'slug' => $args['slug'], 'description' => $description ) );
 		if ( is_wp_error( $r ) ) {
 			// Avoid an ugly fatal error if something went wrong ( reported once in the forum )
 			add_settings_error( 'general', 'falang_add_language', __( 'Impossible to add the language', 'falang' ) );
 			return false;
 		}
-		wp_update_term( (int) $r['term_id'], 'language', array( 'position' => (int) $args['position'] ) ); // can't set the term group directly in wp_insert_term
+		//wp_update_term( (int) $r['term_id'], 'language', array( 'term_group' => (int) $args['term_group'] ) ); // can't set the term group directly in wp_insert_term
 
 		// The term_language taxonomy
 		// Don't want shared terms so use a different slug
@@ -492,6 +496,7 @@ class Falang_Model {
 	}
 
 	//TODO ugly function remove it
+    //look at the polylang clean_languages_cache
 	public function reset_languages_list(){
 		$this->languages = null;
 		$this->languages_list = null;

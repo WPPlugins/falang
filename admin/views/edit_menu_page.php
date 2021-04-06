@@ -58,9 +58,7 @@ if ($_menu_item_type === 'post_type') {
 
 
 } else if ($_menu_item_type === 'custom') {
-
-	$url = get_post_meta($falang_original_post_id, '_menu_item_url', true);
-
+    $url = $falang_post->translate_post_field($post, '_menu_item_url',$target_language);
 }
 
 $classes = get_post_meta($falang_original_post_id, '_menu_item_classes', true);

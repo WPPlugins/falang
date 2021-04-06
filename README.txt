@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.3.9
+Stable tag: 1.3.10
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,15 +79,17 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.9 (23/03/2021) =
-* improve options translation page
-* add ordering system on Languages
-* fix Ukrainian language code
-* add Swahili language
+= 1.3.10 (01/04/2021) =
+* improve menu page list
+* fix comment redirection
+* store locale of the comment in comment meta table (for future use)
+* language switcher redirect to home When a post/page is restricted to one language
+* fix ajax delete item (menu/term/post/options)
+* fix edit menu (custom menu saving)
+* improve string translation cache performance (thanks jurij_c)
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings
-* When a post/page is restricted to one language, the Blog posts overview hides the post in the other languages. But in the single post view on the frontend you can still choose the other language(s) through the language switcher, resulting in a 404. This will be fixed in the next version.
 
 == Upgrade Notice ==
 * No notice yet

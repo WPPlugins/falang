@@ -96,12 +96,17 @@ class Languages extends \WP_List_Table {
      * Displays the sortable handle
      *
      * @since 1.3.9
+     * @update 1.3.10 return empty for undefine order
      *
      * @param object $item
      * @return string
      */
     public function column_order( $item ) {
-        return esc_html( $item->order );
+        if (isset($item->order)){
+            return esc_html( $item->order );
+        } else {
+            return '';
+        }
 	}
 
 	/**

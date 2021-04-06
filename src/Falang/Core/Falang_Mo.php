@@ -29,12 +29,15 @@ class Falang_Mo extends \MO {
 	 * Returns the post id of the post storing the strings translations
 	 *
 	 * @since 1.0
+     * @since 1.3.10 get language string from cache if exist
 	 *
 	 * @param object $lang
 	 * @return int
 	 */
 	public static function get_id( $lang ) {
 		global $wpdb;
+
+        $ids = wp_cache_get( 'falang_mo_ids' );
 
 		if ( empty( $ids ) ) {
 			$ids = $wpdb->get_results( "SELECT post_title, ID FROM $wpdb->posts WHERE post_type='falang_mo'", OBJECT_K );

@@ -1618,7 +1618,6 @@ class Falang_Admin extends Falang_Rewrite
         $aData = array(
             'form_action' => 'admin.php?page=falang-language',
             'cancel_action' => 'admin.php?page=falang-language&action=cancel',
-
             'predefined_language_list' => $falangModel->get_predefined_languages(),
             'flag_list' => $falangModel->get_flags_list()
         );
@@ -1629,6 +1628,10 @@ class Falang_Admin extends Falang_Rewrite
             //add language to the data on edit
             $aData['language'] = $language;
             $aData['delete_action'] = 'admin.php?page=falang-language&action=delete&language=' . $edit_lang_id;
+        }
+        if (empty($edit_lang_id)){
+            $max_order = sizeof($this->model->get_languages_list());
+            $aData['next_order'] = $max_order+1;
         }
 
         $this->display('language_edit_page', $aData);
@@ -1670,9 +1673,13 @@ class Falang_Admin extends Falang_Rewrite
         $falang_post = new \Falang\Core\Post($post_id);
         $translated_metakeys = $falang_post->get_post_type_option($post->post_type, 'fields', $falang_post->fields);//TODO remove the $this->fields must be in option
 
+        $page = 'falang-menus';
+        if (isset($_REQUEST['paged'])) $page .= '&paged=' . falang_clean($_REQUEST['paged']);
+        if (isset($_REQUEST['s'])) $page .= '&s=' . urlencode(falang_clean($_REQUEST['s']));
+
         $aData = array(
-            'form_action' => 'admin.php?page=falang-menus',
-            'cancel_action' => 'admin.php?page=falang-menus',
+            'form_action' => 'admin.php?page=' . $page,
+            'cancel_action' => 'admin.php?page=' . $page,
             'target_language_locale' => $target_language_locale,
             'original_post_id' => $post_id,
             'post' => $falang_post

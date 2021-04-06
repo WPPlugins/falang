@@ -118,6 +118,14 @@ class Falang_Public extends Falang_Rewrite{
 			//translate image caption
             add_filter('wp_get_attachment_caption', array($this,'translate_attachment_caption'), 10, 2);
 
+            //add the languge input to the comment form => use for redirect correctly
+            add_action( 'comment_form_logged_in_after', array($this,'comment_form_additional_fields') );
+            add_action( 'comment_form_after_fields', array($this,'comment_form_additional_fields' ));
+            //fix comment post redirect
+            add_filter( 'comment_post_redirect', array($this,'translate_comment_post_redirect'),10,2) ;
+            //add language in comment meta after the comment is inserted
+            add_action( 'comment_post', array($this,'comment_post'),10,3) ;
+
 		}
 
 	}
@@ -2765,5 +2773,65 @@ class Falang_Public extends Falang_Rewrite{
         }
 
         return $caption;
+    }
+
+
+    /**
+     * Add language to comment form
+     * @since 1.3.10
+     */
+    public function comment_form_additional_fields () {
+        echo '<input id="lang" name="lang" type="hidden" value="'.$this->current_language->slug.'" />';
+    }
+
+    /**
+     * Fix comment redirect
+     * use part of admin/class-falang-admin.php
+     * method translate_sample_permalink
+     * TODO must be done probably before during permalink creation
+     *
+     * @since 1.3.10
+     */
+    public function translate_comment_post_redirect($location, $comment){
+        $post = get_post($comment->comment_post_ID);
+        $falang_post = new \Falang\Core\Post($post->ID);
+        if ($falang_post->is_post_type_translatable($post->post_type)) {
+            $current = $this->current_language;
+            if ( get_option( 'permalink_structure' ) ) {
+                $translation = $falang_post->translate_cpt($post->post_type, $this->get_current_language(), $post->post_type);
+
+                if ($this->model->get_option('show_slug') || !$this->is_default()) {
+                    $location = str_replace("%{$post->post_type}-slug%", $this->get_current_language()->slug . '/' .$translation, $location);
+                } else {
+                    $location = str_replace("%{$post->post_type}-slug%", $translation, $location);
+                }
+
+            } else {
+
+                $location = add_query_arg( array( 'lang' => $this->get_current_language()->slug ), $location );
+
+            }
+
+
+        }
+        return $location;
+    }
+
+    /*
+     * $approved 1 if the comment is approved, 0 if not, 'spam' if spam.
+	 * @param int        $comment_ID       The comment ID.
+	 * @param int|string $comment_approved 1 if the comment is approved, 0 if not, 'spam' if spam.
+     * @param array      $commentdata      Comment data. added in 4.5.0
+     * */
+    public function comment_post ($comment_ID,$comment_approved,$commentdata){
+        if (isset($_POST['lang'])){
+            $slug = sanitize_text_field($_POST['lang']);
+            $language = $this->model->get_language_by_slug($slug);
+            if (isset($language)){
+                return add_comment_meta($comment_ID,'language', $language->locale);
+            }
+        }
+
+        return false;
     }
 }

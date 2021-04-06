@@ -201,12 +201,12 @@
             ?>
             <input type="hidden" name="action" value="update" />
             <input type="hidden" name="language_id" value="<?php echo esc_attr( $falang_language->term_id ); ?>" />
-            <input type="hidden" name="order" value="<?php echo esc_attr( $falang_language->order); ?>">
+            <input type="hidden" name="order" value="<?php echo isset($falang_language->order)?esc_attr( $falang_language->order):'0' ?>">
             <?php
         } else {
             ?>
             <input type="hidden" name="action" value="add" />
-            <input type="hidden" name="order" value="0">
+            <input type="hidden" name="order" value="<?php echo esc_attr( $falang_next_order); ?>">
             <?php
         }
     ?>

@@ -51,20 +51,26 @@ function copyToTranslation(value,action) {
 
 //add delete ajax action for post,menu,term
 jQuery( document ).ready(function($) {
-    jQuery( ".ajax-delete-action" ).on( "click", function() {
+    jQuery(".ajax-delete-action").on("click", function (e) {
 
         var result = confirm('You are about to permanently delete this translation. Are you sure?');
-        if (result != true){return false;}
+        if (result != true) {
+            return false;
+        }
 
         var ajaxurl = $(this).attr('href');
 
-        params = null;
+        $('html, body').css("cursor", "wait");
 
-        var jqxhr = jQuery.post(ajaxurl, params,'json' )
-            .success(function (response) {
-
+        jQuery.ajax({
+            type: 'post',
+            url: ajaxurl,
+            data: {},
+            success: function (response) {
+                $('html, body').css("cursor", "auto");
                 if (response.success) {
                     //display toast message
+
                     alert(response.message);
                 } else {
                     //display toast error
@@ -77,15 +83,16 @@ jQuery( document ).ready(function($) {
 
                 }
 
-            })
-            .error(function (e, xhr, error) {
+            },
+            error: function (e, xhr, error) {
+                $('html, body').css("cursor", "auto");
                 console.log("error", xhr, error);
                 console.log(e.responseText);
                 console.log("ajaxurl", ajaxurl);
                 //console.log("params", params);
-            });
+            }
+        })
         return false;
-
     });
 });
 

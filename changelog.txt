@@ -1,3 +1,9 @@
+= 1.3.9 (23/03/2021) =
+* improve options translation page
+* add ordering system on Languages
+* fix Ukrainian language code
+* add Swahili language
+
 = 1.3.8 (15/02/2021) =
 * Add attachment translation directly in media popup
 * Add search on translated language

@@ -65,8 +65,12 @@ class Language_Switcher {
 			$title = $link['title'];
 
 			if ( get_locale() == $link['locale'] ) {
-				$class[] = ' current';
+				$class[] = 'current';
 			}
+
+			if (isset($link['class'])){
+			    $class[] = $link['class'];
+            }
 
 			$file = FALANG_DIR.'/flags/' . $link['flag'] . '.png';
 			if ( ! empty( $link['flag'] ) && file_exists( $file) ) {
@@ -111,22 +115,13 @@ class Language_Switcher {
 	}
 
 	public function get_links($hide_current = false) {
-		global $wp_query;
+		global $post;
 		$fmodel = new Falang_Model();
 		$links = array();
+        $falang_post = new Post($post->ID);
+        $falang_post_locale = $falang_post->get_post_locale();
 
-//		$args   = wp_parse_args( $this->args, array() );
-		$locale = get_locale();
-
-		$is_singular  = false;
-		$translations = array();
-
-
-		if ( is_singular() || ! empty( $wp_query->is_posts_page ) ) {
-			$is_singular = true;
-		}
-
-		//TODO get only publised $langauge
+		//TODO Add filtering by publised langauge
 		$languages = $fmodel->get_languages_list();
 		$current_language = Falang()->get_current_language();
 
@@ -145,17 +140,17 @@ class Language_Switcher {
 				'href'        => '',
 			);
 
-			//TODO check it's stupid here
-			if ( $is_singular ) {
-				if ( $locale != $language->locale ) {
-					$link['href'] = Falang()->get_translated_url( $language );
-				}
-			} else {
-				$link['href'] = Falang()->get_translated_url( $language );
-//				if ( $locale != $language->locale ) {
-//					$link['href'] = $this->get_translated_url( $language );
-//				}
-			}
+			if ($falang_post_locale == 'all'){
+                $link['href'] = Falang()->get_translated_url( $language );
+            } else {
+			    if ($current_language->locale == $language->locale){
+                    $link['href'] = Falang()->get_translated_url( $language );
+                } else {
+			        //redirect to home page for page with specific locale
+                    $link['href'] = $this->get_home_url($language);
+                    $link['class']= 'hide-translation-on-page';//set this class on post set to specific language
+                }
+            }
 
 			if (is_front_page()){
 				$link['href'] = $this->get_home_url($language);

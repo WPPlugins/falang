@@ -135,7 +135,7 @@ class Menu extends \WP_List_Table {
 	public function prepare_items( $data = array()) {
 
 		// Filter for search post
-		$s = empty( $_POST['s'] ) ? '' : wp_unslash( $_POST['s'] );
+		$s = empty( $_REQUEST['s'] ) ? '' : wp_unslash( $_REQUEST['s'] );
 		foreach ( $data as $key => $row ) {
 			if ( !empty($s)){
 				$title = $this->display_nav_menu_item_title($row->name,$row->ID);
@@ -164,6 +164,11 @@ class Menu extends \WP_List_Table {
 		//only display action if post locale is set to all (or missing)
 		//TODO make a method on Translation Post
 		$post_locale = get_post_meta($item->ID,'_locale' , true);
+        $page = falang_clean($_REQUEST['page']);
+        if ( isset( $_REQUEST['paged'] ))           $page .= '&paged='.falang_clean($_REQUEST['paged']);
+        if ( isset( $_REQUEST['s'] ))               $page .= '&s=' . urlencode( falang_clean($_REQUEST['s']) );
+
+
 		$language_list_locale = $this->model->get_available_locales(array('exclude' => 'all'));
 
 		if (in_array($post_locale ,$language_list_locale)){
@@ -193,7 +198,7 @@ class Menu extends \WP_List_Table {
 			'edit'   => sprintf(
 				'<a title="%s" href="%s">%s</a>',
 				esc_attr__( 'Edit', 'falang' ),
-				esc_url( admin_url( 'admin.php?page=falang-menus&amp;action=edit&amp;post_id=' . $item->ID . '&amp;language=' . $locale ) ),
+				esc_url( admin_url( 'admin.php?page='.$page.'&amp;action=edit&amp;post_id=' . $item->ID . '&amp;language=' . $locale ) ),
 				esc_html__( 'Edit', 'falang' )
 			),
 			'delete' => sprintf(
