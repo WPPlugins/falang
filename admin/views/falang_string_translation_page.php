@@ -93,8 +93,23 @@ if ($falang_model->get_option('enable_service')){
             }
         }();
 
-        //add action-cancel action
         jQuery( document ).ready(function() {
+            jQuery( "#TB_window" ).resizable({
+                minHeight: 300,
+                maxHeight: 600,
+                minWidth: 600,
+                maxWidth: 1200,
+                handles: 'se , e, s',
+                alsoResize: '#fake_original_value, #translation',
+                resize: function( event, ui ) {
+                    var newWidth = ui.size.width / 2;
+                    jQuery('#TB_window').css('margin-left','-'+newWidth+'px');
+                }
+            });
+
+            //jQuery('#translation').resizable({alsoResize: '#fake_original_value'})
+
+            //add action-cancel action
             jQuery( ".action-cancel" ).on( "click", function() {
                 tb_remove();
             });
@@ -107,6 +122,7 @@ if ($falang_model->get_option('enable_service')){
 
     </script>
 
+
 </head>
 <body>
 <form id="edit-string-translation" action="#" method="POST">
@@ -117,7 +133,7 @@ if ($falang_model->get_option('enable_service')){
     <input type="hidden" name="context" value="<?php echo $tdata['context']; ?>"/>
 	<input type="hidden" name="row" value="<?php echo $falang_row?>">
 
-	<h2><?php echo __('Translatable String', 'falang'); ?></h2>
+	<h2><?php echo __('Translatable String', 'falang'); ?><span class="label">(<?php echo  _($tdata['name']);?>)</span></h2>
 	<div class="info">
 		<b><?php echo __( 'Target language: ', 'falang' ).$falang_target_language_locale;?></b>
 		<?php //echo __('Published', 'falang'); ?>
@@ -126,9 +142,6 @@ if ($falang_model->get_option('enable_service')){
 	</div>
 
 	<div id="col-container">
-		<div class="col-label">
-			&nbsp;
-		</div>
 		<div class="col-title">
             <div class="col-source">
                 <h3><?php echo esc_html__( 'Source', 'falang' ); ?></h3>
@@ -142,15 +155,12 @@ if ($falang_model->get_option('enable_service')){
 		</div>
 	</div>
 		<div class="row">
-			<div class="col-label">
-				<label><?php echo  _($tdata['name']);?></label>
-			</div>
             <div class="col-source">
                 <div id="original_value_translation" name="original_value_translation" style="display: none">
 					<?php echo  $tdata['string']; ?>
                 </div>
 				<?php if ($tdata['multiline']) { ?>
-                    <textarea name="fake_original_value" id="fake_original_value"  cols="22" rows="4" readonly><?php echo $tdata['string']?></textarea>
+                    <textarea name="fake_original_value" id="fake_original_value" readonly><?php echo $tdata['string']?></textarea>
 				<?php } else { ?>
                     <input type="text" name="fake_original_value" id="fake_original_value" value="<?php echo $tdata['string']; ?>" readonly class="falang">
 				<?php } ?>
@@ -172,12 +182,13 @@ if ($falang_model->get_option('enable_service')){
 			</div>
             <div class="col-target">
 				<?php if ($tdata['multiline']) { ?>
-                    <textarea name="translation" id="translation"  cols="22" rows="4"><?php echo $translation;?></textarea>
+                    <textarea name="translation" id="translation"><?php echo $translation;?></textarea>
 				<?php } else { ?>
                     <input type="text" name="translation" id="translation" value="<?php echo $translation; ?>" class="falang">
 				<?php } ?>
             </div>
 		</div>
+    <div style="clear: both;"></div>
 	<div class="row action">
 		<a href="#" class="button button-primary action-cancel"><?php echo __( 'Cancel', 'falang' );?> </a>
 		<a href="#" onclick="FALANG.SetStringOptions.sendOptions(this);return false;" class="button button-primary action-save"><?php echo __('Save', 'falang'); ?></a>

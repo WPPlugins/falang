@@ -204,6 +204,9 @@ class Falang_Admin extends Falang_Rewrite
         //font awesome
         wp_enqueue_style('fontawesome513', plugin_dir_url(__FILE__) . 'css/all.min.css', array(), '5.13.0', 'all');
 
+        //add resizable css for string translation
+        wp_enqueue_style('wp-jquery-ui-dialog');
+
     }
 
     /**
@@ -226,7 +229,7 @@ class Falang_Admin extends Falang_Rewrite
          * class.
          */
 
-        wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/falang-admin.js', array('jquery'), $this->version, false);
+        wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/falang-admin.js', array('jquery','jquery-ui-resizable'), $this->version, false);
 
         // enqueue tipTip.js
         wp_register_script('jquery-tiptip', plugin_dir_url(__FILE__) . 'js/jquery-tiptip/jquery.tipTip.min.js', array('jquery'), $this->version, true);
@@ -238,8 +241,8 @@ class Falang_Admin extends Falang_Rewrite
 
         switch ($this->active_tab) {
             case 'language':
-                         wp_enqueue_script('jquery-ui-sortable');
-                        break;
+                wp_enqueue_script('jquery-ui-sortable');
+                break;
 
         }
 
@@ -2553,6 +2556,7 @@ class Falang_Admin extends Falang_Rewrite
 
             }
         }
+
         return $url;
     }
 

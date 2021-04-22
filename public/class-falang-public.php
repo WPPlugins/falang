@@ -897,9 +897,10 @@ class Falang_Public extends Falang_Rewrite{
 	 *
 	 * @from 1.0
      * @since 1.3.6 check id as int
+     * @since 1.3.11
      *
 	 */
-	public function translate_post_title($title, $id) {
+	public function translate_post_title($title, $id = null) {
 
 		//id is like ID-slug when language switcher in menu
 		//don't translate it in this case
@@ -1099,7 +1100,7 @@ class Falang_Public extends Falang_Rewrite{
 
 				if (empty($menu_item->post_title)) {
 
-					$menu_item->title = $falang_post->translate_post_field($original_post, 'post_title', null, $menu_item->title);
+					$menu_item->title = $falang_post->translate_post_field($original_post, 'post_title', $this->get_current_language(), $menu_item->title);
 
 				} else {
 

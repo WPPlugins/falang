@@ -198,7 +198,7 @@ class FOptions extends \WP_List_Table {
 			'edit'   => sprintf(
 				'<a class="thickbox" title="%s" href="%s">%s</a>',
 				__( 'Options translation', 'falang' ),
-				esc_url( admin_url('admin-ajax.php?action=falang_option_translation&width=800&height=400&amp;name=' . $item->name . '&amp;language=' . $locale ) ),
+				esc_url( admin_url('admin-ajax.php?action=falang_option_translation&width=800&height=295&amp;name=' . $item->name . '&amp;language=' . $locale ) ),
 				__( 'Edit', 'falang' )
 			),
 			'delete' => sprintf(

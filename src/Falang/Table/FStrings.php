@@ -290,7 +290,7 @@ class FStrings extends \WP_List_Table {
 			'edit'   => sprintf(
 				'<a class="thickbox" href="%s">%s</a>',
 				//esc_attr__( 'Edit', 'falang' ),
-				esc_url( wp_nonce_url(add_query_arg(array('action' => 'falang_string_translation','width' => 800, 'height' => 400), $url_params ) )),
+				esc_url( wp_nonce_url(add_query_arg(array('action' => 'falang_string_translation','width' => 578), $url_params ) )),//format 16/9 use for aspectRatio (578+30)608x332
 				esc_html__( 'Edit', 'falang' )
 			),
 			'delete' => sprintf(

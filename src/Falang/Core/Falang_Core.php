@@ -319,13 +319,14 @@ class Falang_Core {
 	 * Translates a string ( previously registered with falang_register_string )
 	 *
 	 * @since 1.0
+     * @since 1.3.11 fix problem with empty string (widget => return 1) see msow site.
 	 *
 	 * @param string $string the string to translate
 	 * @return string the string translation in the current language
 	 */
 
 	public function falang__( $string ) {
-		return is_scalar( $string ) ? __( $string, 'falang_string' ) : $string; // PHPCS:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+		return is_scalar( $string ) && !empty($string) ? __( $string, 'falang_string' ) : $string; // PHPCS:ignore WordPress.WP.I18n.NonSingularStringLiteralText
 	}
 
 	/**

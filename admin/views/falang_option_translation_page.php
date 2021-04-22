@@ -341,9 +341,6 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
         </ul>
     <?php } else { ?>
 	<div id="col-container">
-		<div class="col-label">
-			&nbsp;
-		</div>
 		<div class="col-title">
             <div class="col-source">
                 <h3><?php echo esc_html__( 'Source', 'falang' ); ?></h3>
@@ -357,9 +354,6 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 		</div>
 	</div>
 		<div class="row">
-			<div class="col-label">
-				<label>&nbsp;</label>
-			</div>
             <div class="col-source">
                 <div id="original_value_translation" name="original_value_translation" style="display: none">
 					<?php echo  $option_value; ?>

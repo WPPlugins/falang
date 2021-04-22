@@ -279,41 +279,80 @@ label.falang-switch{
     clear: both;
     padding-bottom: 20px;
     padding-top:10px;
+    /*display: flex;*/
 }
 #edit-string-translation .col-title{text-align: center}
 #edit-string-translation .col-source{
     text-align: left;
     float: left;
-    width : calc(55% - 75px - 150px);
+    width : calc(55% - 120px);
 }
 #edit-string-translation .col-action{
     float: left;
-    width: 150px;
+    width: 120px;
     text-align: center;
 }
 #edit-string-translation .col-target{
     float: left;
-    width : calc(55% - 75px - 150px);
+    width : calc(55% - 120px);
 }
+#edit-string-translation .col-target textarea,
+#edit-string-translation .col-source textarea
+{
+    width : 100%;
+    max-width: 100%;
+    resize: both;
+}
+#edit-string-translation .col-target input,
+#edit-string-translation .col-source input{
+    width : 100%;
+    max-width: 100%;
+}
+
+#TB_ajaxContent {
+    width: calc(100% - 30px)!important;
+    height: 100%!important;
+    min-height: 285px;
+    overflow: auto;
+}
+
+.ui-icon, .ui-widget-content .ui-icon {
+    background-image: url(../img/ui-icons.png);
+    width: 16px;
+    height: 16px;
+}
+
+.ui-icon-gripsmall-diagonal-se {
+    background-position: -64px -224px;
+}
+
 #edit-string-translation .col-target input{
     width: 90%;
+    clear: both;
 }
-#edit-string-translation .col-label{
-    width: 75px;
-    float: left;
+#edit-string-translation span.label{
+    margin-left: 10px;
+    font-size: 0.75em;
 }
 #edit-string-translation .row.action{
-    margin-top: 25px;
-    margin-bottom: 10px;
+    position: absolute; /* was: absolute; */
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    margin-bottom: 15px;
 }
 #edit-string-translation .row .action-cancel{
     background-color: orangered;
     border-color: orangered;
     float: left;
     max-width: 100%;
+    margin-left: 15px;
+    padding-bottom: 0;
+    padding-top: 0;
 }
 #edit-string-translation .row .action-save{
     float: right;
+    margin-right: 15px;
 }
 /* fin page string translation*/
 
@@ -332,17 +371,17 @@ label.falang-switch{
 #edit-option-translation .col-source{
     text-align: left;
     float: left;
-    width : calc(55% - 75px - 150px);
+    width : calc(55% - 120px);
 }
 #edit-option-translation .col-action{
     float: left;
-    width: 150px;
+    width: 120px;
     text-align: center;
 }
 #edit-option-translation .col-target{
     text-align: left;
     float: left;
-    width : calc(55% - 75px - 150px);
+    width : calc(55% - 120px);
 }
 #edit-option-translation .col-target input.falang,#edit-option-translation .col-source input.falang{
     width: 100%;

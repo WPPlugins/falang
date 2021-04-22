@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.3.10
+Stable tag: 1.3.11
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,14 +79,11 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.10 (01/04/2021) =
-* improve menu page list
-* fix comment redirection
-* store locale of the comment in comment meta table (for future use)
-* language switcher redirect to home When a post/page is restricted to one language
-* fix ajax delete item (menu/term/post/options)
-* fix edit menu (custom menu saving)
-* improve string translation cache performance (thanks jurij_c)
+= 1.3.11 (22/04/2021) =
+* fix menu translation
+* change translate the_title signature for filter not passing the id
+* string translation popup can be resized.
+* fix bug for widget with empty title string
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings
