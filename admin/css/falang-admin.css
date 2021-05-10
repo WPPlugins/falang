@@ -311,7 +311,7 @@ label.falang-switch{
 
 #TB_ajaxContent {
     width: calc(100% - 30px)!important;
-    height: 100%!important;
+    /*height: 100%!important;*/
     min-height: 285px;
     overflow: auto;
 }
@@ -403,7 +403,15 @@ label.falang-switch{
 #edit-option-translation .row .action-save{
     float: right;
 }
-/* fin page string translation*/
+
+/* fin page option translation*/
+
+/* page settings translation*/
+
+form#falang-post-options {margin-bottom: 10px;}
+
+/* fin page settings translation*/
+
 
 /* Tooltips */
 .tips {

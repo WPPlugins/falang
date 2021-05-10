@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.3.11
+Stable tag: 1.3.12
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ Falang is a multilanguage plugin for WordPress. It allows you to translate an ex
 * Easy to use: Translate Posts, Pages, Menus, Categories from the plugin or linked from the WP interface
 * Translate Posts and Terms permalinks
 * Translate additional plugins like WooCommerce, Yoast SEO, etc.
-* You can use Azure,Yandex,Lingvanex to help you with the translation (Google and DeepPL services may be included in later versions)
+* You can use Azure,Yandex,Lingvanex to help you with the translation (Google and DeepL services may be included in later versions)
 * Displays the default language if the content is not yet translated
 * The Language Switcher widget is configurable to display flags and/or language names
 * Language Switcher can be put in Menu, Header, Footer, Sidebars
@@ -51,8 +51,9 @@ Falang is a multilanguage plugin for WordPress. It allows you to translate an ex
 = Also available =
 
 * Falang Q-Importer [qTranslateX to Falang](https://wordpress.org/plugins/falang-q-importer/)
-* Falang for Divi [Falang for Divi](https://www.faboba.com/en/wordpress/falang-divi/presentation.html)
+* Falang for Divi [Falang for Divi](https://wordpress.org/plugins/falang-for-divi-lite/)
 * Falang for Elementor [Falang for Elementor](https://wordpress.org/plugins/falang-for-elementor-lite/)
+* Falang for WPBakery [Falang for WPBakery](https://wordpress.org/plugins/falang-for-wpbakery-lite/)
 
 == Installation ==
 
@@ -79,14 +80,17 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.11 (22/04/2021) =
-* fix menu translation
-* change translate the_title signature for filter not passing the id
-* string translation popup can be resized.
-* fix bug for widget with empty title string
+= 1.3.12 (08/05/2021) =
+* support wc shop base with category
+* improve string translation search and navigation
+* allow special characters in cpt url
+* fix height for options/string thickbox
+* change French translation
+* change post_type_link priority
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings
+* The WooCommerce attribute slug doesn't have to be translated
 
 == Upgrade Notice ==
 * No notice yet

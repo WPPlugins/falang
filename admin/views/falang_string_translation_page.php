@@ -94,6 +94,7 @@ if ($falang_model->get_option('enable_service')){
         }();
 
         jQuery( document ).ready(function() {
+
             jQuery( "#TB_window" ).resizable({
                 minHeight: 300,
                 maxHeight: 600,
@@ -106,6 +107,9 @@ if ($falang_model->get_option('enable_service')){
                     jQuery('#TB_window').css('margin-left','-'+newWidth+'px');
                 }
             });
+
+            //set height
+            jQuery( "#TB_ajaxContent" ).height('100%');
 
             //jQuery('#translation').resizable({alsoResize: '#fake_original_value'})
 

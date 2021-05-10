@@ -31,7 +31,6 @@ class Falang_Rewrite extends  Falang_Core {
 
 		parent::load();
 
-		//TOOO check when used
 		add_filter('register_post_type_args', array($this, 'register_post_type_args'), 10, 2);
 		add_action('registered_post_type', array($this, 'registered_post_type'), 10, 2);
 
@@ -51,13 +50,13 @@ class Falang_Rewrite extends  Falang_Core {
 	 *
 	 * @filter 'register_post_type_args'
 	 * @from 2.0
-	 * @since 1.3.3 fix has_archive notice undefined.
+	 * @since 1.3.3 fix has_archive notice undefined.  change the get_option and add is_admin see -> WP_Post_Type::set_props()
+     * @since 1.3.12 also activate when rewrite is not set
 	 */
 	public function register_post_type_args($args, $post_type) {
 		$falang_post= new Post();
 
-		//1.3.3 change the get_option and add is_admin see -> WP_Post_Type::set_props()
-		if ($falang_post->is_post_type_translatable($post_type) && isset($args['rewrite']) && $args['rewrite'] !== false && (is_admin() || get_option('permalink_structure'))) {
+		if ($falang_post->is_post_type_translatable($post_type) && (!isset($args['rewrite']) || $args['rewrite'] !== false) && (is_admin() || get_option('permalink_structure'))) {
 
 			// -> WP_Post_Type::set_props()
 			if ( ! is_array( $args['rewrite'] ) ) {
@@ -123,7 +122,8 @@ class Falang_Rewrite extends  Falang_Core {
 
 			$translation_slug = '(' . implode('|', $translation_slugs) . ')';
 
-			add_rewrite_tag( "%$post_type-slug%", $translation_slug, "falang_slug=" );
+            add_rewrite_tag( "%$post_type-slug%", $translation_slug, "falang_slug=" );
+
 
 			if ( $post_type_obj->hierarchical ) {
 				add_rewrite_tag( "%$post_type%", '(.+?)', $post_type_obj->query_var ? "{$post_type_obj->query_var}=" : "post_type=$post_type&pagename=" );
@@ -163,7 +163,17 @@ class Falang_Rewrite extends  Falang_Core {
 			$permastruct_args = $post_type_obj->rewrite;
 			$permastruct_args['feed'] = $permastruct_args['feeds'];
 
-			add_permastruct($post_type, "%$post_type-slug%/%$post_type%", $permastruct_args);
+			//specific case when wc product is set to shop base with category
+            // Fix the rewrite rules when the product permalink have %product_cat% flag.
+            //TODO find a better place to add it
+			if ($post_type == 'product' && preg_match( '`/(.+)(/%product_cat%)`', $translation_slug, $matches)){
+			    //fix the permalink in admin product page -- seem not necessary only not add the default with the
+                //add_permastruct($post_type,  "$translation_slugs[0]/%$post_type%", $permastruct_args);
+                //add rules to manage shop category product page
+                add_rewrite_rule( "{$archive_slug}/(.+?)/([^/]+)(?:/([0-9]+))?/?$", 'index.php?product_cat=$matches[2]&'.$post_type.'=$matches[3] ', 'top' );
+            } else {
+                add_permastruct($post_type, "%$post_type-slug%/%$post_type%", $permastruct_args);
+            }
 
 			// -> Get ride of attachment rules
 			add_filter($post_type.'_rewrite_rules', array($this, 'drop_cpt_attachment_rules'));
@@ -452,5 +462,6 @@ class Falang_Rewrite extends  Falang_Core {
 
 		return $new_rules;
 	}
+
 
 }

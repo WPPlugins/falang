@@ -153,7 +153,7 @@ class Falang_Admin extends Falang_Rewrite
         //get permaling translation on post page
         add_filter('preview_post_link', array($this, 'translate_preview_post_link'), 10, 2);
         add_filter('get_sample_permalink', array($this, 'translate_sample_permalink'), 10, 5);
-        add_filter('post_type_link', array($this, 'translate_custom_post_link'), 10, 3);
+        add_filter('post_type_link', array($this, 'translate_custom_post_link'), 9, 3);//change priority to 9 for wc shop base with category
 
         //debug post popup
         add_action('wp_ajax_falang_debug_display', array(&$this, 'ajax_falang_debug_display'));
@@ -1080,7 +1080,7 @@ class Falang_Admin extends Falang_Rewrite
 
                         $cpt = isset($_POST['cpt']) ? array_map(array(
                             $this,
-                            'sanitize_slug'
+                            'sanitize_cpt_slug' //use sanitize_cpt_slug to allow /shop/%product_cat%
                         ), $_POST['cpt']) : array();
 
                         if (!isset($translations['post_type'][$post_type]) || $translations['post_type'][$post_type] !== $cpt) {
@@ -1199,6 +1199,19 @@ class Falang_Admin extends Falang_Rewrite
     {
 
         return sanitize_title($slug);
+
+    }
+
+    /**
+     * Sanitize cpt slug
+     * for some cpt the slug need to be like /shop/%product_cat%
+     *
+     * @from 1.3.12 use 'sanitize_text_field' instead of 'sanitize_title'
+     */
+    public function sanitize_cpt_slug($slug)
+    {
+
+        return sanitize_text_field($slug);
 
     }
 

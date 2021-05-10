@@ -137,7 +137,7 @@ class Falang_Public extends Falang_Rewrite{
 		if (get_option('permalink_structure')) {
 			add_filter('query_vars', array($this, 'query_vars'));
 			add_filter('request', array($this, 'catch_translation')); // detect query type and language out of query vars
-			add_action('wp', array($this, 'redirect_uncanonical'), 11);
+    		add_action('wp', array($this, 'redirect_uncanonical'), 11);
 		}
 
 		// link filters only after request have been parsed
@@ -190,7 +190,7 @@ class Falang_Public extends Falang_Rewrite{
 		add_filter('pre_post_link', array($this, 'pre_translate_permalink'), 10, 3);
 		add_filter('post_link', array($this, 'translate_permalink'), 10, 3);
 		add_filter('page_link', array($this, 'translate_page_link'), 10, 3);
-		add_filter('post_type_link', array($this, 'translate_custom_post_link'), 10, 3);
+		add_filter('post_type_link', array($this, 'translate_custom_post_link'), 9, 3);
 		add_filter('attachment_link', array($this, 'translate_attachment_link'), 10, 2);
 		add_filter('post_link_category', array($this, 'translate_post_link_category'), 10, 3); // not implemented yet
 		add_filter('post_type_archive_link', array($this, 'translate_post_type_archive_link'), 10, 2);
@@ -1197,9 +1197,9 @@ class Falang_Public extends Falang_Rewrite{
 
 		if (!$this->is_default() && $falang_post->is_post_type_translatable('nav_menu_item')) {
 
-			$menu_item->post_title = $falang_post->translate_post_field($menu_item, 'post_title', null, ($fill_default_title ? $menu_item->title : ''));
-			$menu_item->description = $falang_post->translate_post_field($menu_item, 'post_content', null, $menu_item->description);
-			$menu_item->attr_title = $falang_post->translate_post_field($menu_item, 'post_excerpt', null, $menu_item->attr_title);
+			$menu_item->post_title = $falang_post->translate_post_field($menu_item, 'post_title', $this->get_current_language(), ($fill_default_title ? $menu_item->title : ''));
+			$menu_item->description = $falang_post->translate_post_field($menu_item, 'post_content', $this->get_current_language(), $menu_item->description);
+			$menu_item->attr_title = $falang_post->translate_post_field($menu_item, 'post_excerpt', $this->get_current_language(), $menu_item->attr_title);
 
 		}
 
@@ -2769,7 +2769,7 @@ class Falang_Public extends Falang_Rewrite{
 
         if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)) {
 
-            $caption = $falang_post->translate_post_field($post, 'post_excerpt', $this->current_language, $caption);
+            $caption = $falang_post->translate_post_field($post, 'post_excerpt', $this->get_current_language(), $caption);
 
         }
 
