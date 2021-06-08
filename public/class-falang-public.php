@@ -56,6 +56,7 @@ class Falang_Public extends Falang_Rewrite{
 
 	/**
 	 * @from 1.0.0
+     * @from 1.3.13 move WP_Strings translation
 	 */
 	public function load() {
 
@@ -66,7 +67,7 @@ class Falang_Public extends Falang_Rewrite{
 			$this->load_strings_translations($this->current_language->locale);
 
 			// Strings translation ( must be applied before WordPress applies its default formatting filters )
-			foreach ( array( 'widget_text', 'widget_title', 'option_blogname', 'option_blogdescription', 'option_date_format', 'option_time_format' ) as $filter ) {
+			foreach ( array( 'widget_text', 'widget_title') as $filter ) {
 				add_filter( $filter, array( $this,'falang__'), 1 );
 			}
 
@@ -132,8 +133,12 @@ class Falang_Public extends Falang_Rewrite{
 
 	/**
 	 * @from 1.0
+     * @from 1.3.13 call parent init to load WP Strings translation
 	 */
 	public function init() {
+
+	    parent::init();
+
 		if (get_option('permalink_structure')) {
 			add_filter('query_vars', array($this, 'query_vars'));
 			add_filter('request', array($this, 'catch_translation')); // detect query type and language out of query vars
@@ -1511,7 +1516,7 @@ class Falang_Public extends Falang_Rewrite{
 	 * Detect language
 	 *
 	 * @from 1.2
-	 * @from 2.5 improved detect language
+	 * @from 1.3.13 fix bug on available_langauge need to use slug and not locale
 	 *
 	 * @return WP_Post|false
 	 */
@@ -1520,7 +1525,7 @@ class Falang_Public extends Falang_Rewrite{
 		$available_languages = array();
 		foreach ($this->model->get_languages_list() as $language) {
 
-			$available_languages[] = $language->locale;
+			$available_languages[] = $language->slug;
 
 		}
 
@@ -2604,6 +2609,7 @@ class Falang_Public extends Falang_Rewrite{
 	 *
 	 * @from 1.0
 	 * @update 1.3.3 put a version for front and back
+     * @update 1.3.13 fix url with double language prefix (ex widget sorting from savoy theme) jurij_c
 	 */
 	public function translate_home_url($url, $path, $orig_scheme, $blog_id) {
 		$language = $this->get_current_language();
@@ -2612,6 +2618,14 @@ class Falang_Public extends Falang_Rewrite{
 		    && $language
 		    &&  ($this->model->get_option('show_slug') || !$this->is_default())) {
 			if ( get_option( 'permalink_structure' ) ) {
+
+                //fix url with double language slug (due to some widget code)
+                $languagesprefix = $language->slug . '/';
+                if(substr($path, 0, strlen($languagesprefix)) === $languagesprefix)
+                {
+                    $path = substr($path, strlen($languagesprefix));
+                    $url= str_replace("/".$languagesprefix,"/",$url);
+                }
 
 				$url = rtrim( substr( $url, 0, strlen( $url ) - strlen( $path ) ), '/' ) . '/' . $language->slug . '/' . ltrim( $path, '/' );
 

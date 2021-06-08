@@ -107,6 +107,8 @@ class Falang_Admin extends Falang_Rewrite
 
         //update option translation
         add_action('wp_ajax_falang_option_update_translation', array(&$this, 'ajax_update_option_translation'));
+        //ajax delete option translation
+        add_action('wp_ajax_falang_option_delete_translation', array(&$this, 'ajax_delete_option_translation'));
 
         //ajax delete post
         add_action('wp_ajax_falang_post_delete_translation', array(&$this, 'ajax_falang_post_delete_translation'));
@@ -631,10 +633,14 @@ class Falang_Admin extends Falang_Rewrite
     {
         $request_action = $this->request_action();
 
-        // save string (normally done directoy by ajax
+        // save string (done directoy by ajax)
         if ($request_action == 'falang_save_string') {
             //check_admin_referer( 'falang_save_pody' );
             //$this->save_translation_string();
+        }
+        //
+        if ($request_action == 'falang_clean_string') {
+            $this->clean_translation_string();
         }
 
     }
@@ -1287,16 +1293,6 @@ class Falang_Admin extends Falang_Rewrite
         $translation = apply_filters('falang_sanitize_string_translation', $translation, $orginal_value);
         $falang_mo->add_entry($falang_mo->make_entry($orginal_value, $translation));
 
-        // Clean database ( removes all strings which were registered some day but are no more )
-        //TODO check if working
-        if (!empty($_POST['clean'])) {
-            $new_mo = new Falang_Mo();
-            $strings = FString::get_strings();
-
-            foreach ($strings as $string) {
-                $new_mo->add_entry($falang_mo->make_entry($string['string'], $falang_mo->translate($string['string'])));
-            }
-        }
 
         isset($new_mo) ? $new_mo->export_to_db($language) : $falang_mo->export_to_db($language);
 
@@ -1312,6 +1308,35 @@ class Falang_Admin extends Falang_Rewrite
         do_action('falang_save_strings_translations');
 
         return true;
+    }
+
+    /**
+     * Clean the strings translations in DB
+     * Optionaly clean the DB
+     *
+     * @since 1.3.13
+     */
+    public function clean_translation_string()
+    {
+        // Clean database ( removes all strings which were registered some day but are no more )
+        if (!empty($_POST['clean'])) {
+            foreach ( $this->model->get_languages_list(array('hide_default' => true)) as $language ) {
+
+                $falang_mo = new Falang_Mo();
+                $falang_mo->import_from_db($language);
+
+                $new_mo = new Falang_Mo();
+                $strings = FString::get_strings();
+
+                foreach ($strings as $string) {
+                    $new_mo->add_entry($falang_mo->make_entry($string['string'], $falang_mo->translate($string['string'])));
+                }
+                isset($new_mo) ? $new_mo->export_to_db($language) : $falang_mo->export_to_db($language);
+            }
+
+        }
+        return true;
+
     }
 
     public function save_option_translation()
@@ -1338,11 +1363,30 @@ class Falang_Admin extends Falang_Rewrite
 
     }
 
+    /**
+     * Delete option translations
+     *
+     * @from 1.3.13
+     *
+     * @return array
+     */
+    public function delete_option_translation(){
+        $language_locale = empty($_GET['language']) ? '' : sanitize_html_class($_GET['language']);
+        $option_name = empty($_GET['name']) ? '' : sanitize_html_class($_GET['name']);
+
+        $option_tree = array($language_locale => array($option_name));
+
+        $result = $this->delete_option_translations($option_tree);
+
+        return $result;
+    }
+
+
 
     /**
      * Update option translations
      *
-     * @from 1.5
+     * @from 1.0
      *
      * @return array
      */
@@ -1367,9 +1411,44 @@ class Falang_Admin extends Falang_Rewrite
     }
 
     /**
+     * delete option translations
+     *
+     * @from 1.3.13
+     *
+     * @return bool
+     */
+    private function delete_option_translations($option_tree)
+    {
+        $found = false;
+        $translations = $this->model->get_option('translations', array());
+
+        if (empty($translations['option'])) {
+
+            $translations['option'] = array();
+
+        }
+        //$key is the language locale
+        foreach ($option_tree as $key => $name){
+            $key_name = $name[0];
+            if (isset($translations['option'][$key]) && isset($translations['option'][$key][$key_name])) {
+                unset($translations['option'][$key][$key_name]);
+                $found = true;
+            }
+        }
+        if ($found){
+            // clean array
+            $translations['option'] = $this->clean_translations($translations['option']);
+
+            $this->model->update_option('translations', $translations);
+        }
+
+        return $found;
+    }
+
+    /**
      * Clean array deep. Callback for array_reduce
      *
-     * @from 1.5
+     * @from 1.0
      */
     private function clean_translations($node)
     {
@@ -1907,6 +1986,14 @@ class Falang_Admin extends Falang_Rewrite
         // build response
         $response = new stdClass();
         $response->success = $this->save_option_translation();
+        $this->return_json($response);
+        exit();
+    }
+
+    public function ajax_delete_option_translation()
+    {
+        $response = new stdClass();
+        $response->success = $this->delete_option_translation();
         $this->return_json($response);
         exit();
     }

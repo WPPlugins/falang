@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.3.12
+Stable tag: 1.3.13
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,13 +80,12 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.12 (08/05/2021) =
-* support wc shop base with category
-* improve string translation search and navigation
-* allow special characters in cpt url
-* fix height for options/string thickbox
-* change French translation
-* change post_type_link priority
+= 1.3.13 (08/06/2021) =
+- fix auto detect language (needs to have show slug for main language)
+- change string translation system
+- fix clean string
+- remove falang options on uninstall (falang_wpml_strings,falang_dismissed_notices)
+- fix url with double language prefix (ex widget sorting from savoy theme) thanks jurij_c
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

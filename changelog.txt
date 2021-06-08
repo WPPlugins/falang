@@ -1,3 +1,11 @@
+= 1.3.12 (08/05/2021) =
+* support wc shop base with category
+* improve string translation search and navigation
+* allow special characters in cpt url
+* fix height for options/string thickbox
+* change French translation
+* change post_type_link priority
+
 = 1.3.11 (22/04/2021) =
 * fix menu translation
 * change translate the_title signature for filter not passing the id

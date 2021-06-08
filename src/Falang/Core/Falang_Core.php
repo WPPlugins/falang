@@ -12,6 +12,7 @@ namespace Falang\Core;
 
 
 use Falang\Model\Falang_Model;
+use Falang\Core\Falang_Translate_Option;
 
 class Falang_Core {
 
@@ -96,14 +97,30 @@ class Falang_Core {
 	/**
 	 * Register all filters needed for site and admin section
 	 *
-	 * @from 1.4.7
+	 * @from 1.0
+     * @from 1.3.13 add init action
 	 */
 	public function load() {
+        add_action('init', array($this, 'init'));
 		add_action( 'widgets_init', array($this, 'register_widget'));
 //		add_filter('parse_query', array($this, 'parse_query'));
 
-
 	}
+
+    /**
+    *
+    * @since 1.3.13 add WP String Translation
+    *
+    * @return void
+    */
+    public function init() {
+        // WordPress options.
+        new Falang_Translate_Option( 'blogname', array(), array( 'context' => 'WordPress' ) );
+        new Falang_Translate_Option( 'blogdescription', array(), array( 'context' => 'WordPress' ) );
+        new Falang_Translate_Option( 'date_format', array(), array( 'context' => 'WordPress' ) );
+        new Falang_Translate_Option( 'time_format', array(), array( 'context' => 'WordPress' ) );
+
+    }
 
 	protected function request_action() {
 		if ( ( isset($_REQUEST['action']  ) ) && ( $_REQUEST['action']  != '' ) && ( $_REQUEST['action']  != '-1' ) ) return $_REQUEST['action'];

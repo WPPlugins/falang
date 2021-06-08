@@ -24,5 +24,13 @@ add_thickbox();
 
 			<!-- Displays the post list in a table -->
 			<?php $strings_list_table->display();?>
-		</form>
+
+        </form>
+        <!-- Displays the clean old string -->
+        <form id="listings-string-clean" method="post" action="admin.php?page=falang-strings">
+            <input type="hidden" name="action" value="falang_clean_string">
+            <label><input name="clean" type="checkbox" value="1" /> <?php echo esc_html__( 'Clean strings translation database', 'falang' ) ;?></label>
+            <p><?php esc_html_e( 'Use this to remove unused strings from database, for example after a plugin has been uninstalled.', 'falang' ); ?></p>
+            <?php submit_button(esc_html__( 'Clean strings', 'falang' ),'primary','clean-strings'); ?>
+        </form>
 	</div><!-- col-wrap -->

@@ -108,4 +108,16 @@ class Falang_Mo extends \MO {
 		wp_cache_delete( 'falang_mo_ids' );
 	}
 
+    /**
+     * Deletes a string
+     *
+     * @since 1.3.13
+     *
+     * @param string $string The source string to remove from the translations.
+     * @return void
+     */
+    public function delete_entry( $string ) {
+        unset( $this->entries[ $string ] );
+    }
+
 }

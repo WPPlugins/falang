@@ -84,6 +84,12 @@ class Falang_Activator {
 			update_option($falang_model->option_name, self::get_default_options());
 		}
 
+        // Avoid 1 query on every pages if no wpml strings is registered
+        if ( ! get_option( 'falang_wpml_strings' ) ) {
+            update_option( 'falang_wpml_strings', array() );
+        }
+
+
 		//create default language (after option to update default language)
         if (empty($falang_model->get_languages_list())) {
             self::add_default_language();

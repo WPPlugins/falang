@@ -3,6 +3,7 @@
  * WPML Compatibility class
  * Defines some WPML constants
  * Registers strings in a persistent way as done by WPML
+ * from polylang
  *
  * @since 1.1
  */
@@ -26,7 +27,6 @@ class FALANG_WPML_Compat {
 		$this->api = new FALANG_WPML_API();
 
 		self::$strings = get_option( 'falang_wpml_strings', array() );
-
 		add_filter( 'falang_get_strings', array( $this, 'get_strings' ) );
 
 	}

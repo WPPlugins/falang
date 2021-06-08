@@ -172,17 +172,6 @@ class FStrings extends \WP_List_Table {
 			$data = wp_list_filter( $data, array( 'context' => $this->selected_group ) );
 		}
 
-		// Load translations
-		foreach ( $this->language_list as $language ) {
-
-			$mo = new Falang_Mo();
-			$mo->import_from_db( $language);
-			foreach ( $data as $key => $row ) {
-				$data[ $key ]['translations'][ $language->locale ] = $mo->translate( $row['string'] );
-				$data[ $key ]['row'] = $key; // Store the row number for convenience
-			}
-		}
-
 		// Filter for search string
 		$s = empty( $_REQUEST['s'] ) ? '' : wp_unslash( $_REQUEST['s'] );
 		if ( ! empty( $s ) ) {
@@ -197,6 +186,17 @@ class FStrings extends \WP_List_Table {
 				}
 			}
 		}
+
+        // Load translations after the search filter for optimisation
+        foreach ( $this->language_list as $language ) {
+
+            $mo = new Falang_Mo();
+            $mo->import_from_db( $language);
+            foreach ( $data as $key => $row ) {
+                $data[ $key ]['translations'][ $language->locale ] = $mo->translate( $row['string'] );
+                $data[ $key ]['row'] = $key; // Store the row number for convenience
+            }
+        }
 
 		$per_page = $this->get_items_per_page( 'falang_strings_per_page' );
 		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns() );

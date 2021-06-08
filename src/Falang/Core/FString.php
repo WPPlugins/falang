@@ -1,15 +1,19 @@
 <?php
 /**
- * Created by PhpStorm.
- * User: Stéphane
- * Date: 16/07/2019
- * Time: 16:23
+ * A fully static class to manage strings translations on admin side
+ * from: polylang
+ *
+ * @link       www.faboba.com
+ * @since      1.0
+ *
+ * @package    Falang
  */
 
 namespace Falang\Core;
 
 
 class FString {
+
 	static protected $strings = array(); // strings to translate
 	static protected $default_strings; // default strings to register
 
@@ -32,7 +36,7 @@ class FString {
 	 * @param string $context   Optional, the group in which the string is registered, defaults to 'polylang'
 	 * @param bool   $multiline Optional, whether the string table should display a multiline textarea or a single line input, defaults to single line
 	 */
-	public static function register_string( $name, $string, $context = 'Falang', $multiline = false ) {
+	public static function register_string( $name, $string, $context = 'falang', $multiline = false ) {
 		if ( $string && is_scalar( $string ) ) {
 			self::$strings[ md5( $string ) ] = compact( 'name', 'string', 'context', 'multiline' );
 		}
@@ -42,25 +46,15 @@ class FString {
 	 * Get registered strings
 	 *
 	 * @since 0.6.1
+     * @since 1.3.13 move the WP strings blogname,blogdescripton,date_format,time_format
 	 *
 	 * @return array list of all registered strings
 	 */
 	public static function &get_strings() {
 		self::$default_strings = array(
-			'options' => array(
-				'blogname'        => __( 'Site Title' ),
-				'blogdescription' => __( 'Tagline' ),
-				'date_format'     => __( 'Date Format' ),
-				'time_format'     => __( 'Time Format' ),
-			),
 			'widget_title' => __( 'Widget title', 'falang' ),
 			'widget_text'  => __( 'Widget text', 'falang' ),
 		);
-
-		// WP strings
-		foreach ( self::$default_strings['options'] as $option => $string ) {
-			self::register_string( $string, get_option( $option ), 'WordPress' );
-		}
 
 		// Widgets titles
 		global $wp_registered_widgets;
@@ -102,6 +96,7 @@ class FString {
 		 * @param array $strings list of strings
 		 */
 		self::$strings = apply_filters( 'falang_get_strings', self::$strings );
+
 		return self::$strings;
 	}
 
@@ -110,6 +105,7 @@ class FString {
 	 * Performs the sanitization ( before saving in DB ) of default strings translations
 	 *
 	 * @since 1.1
+     * @yodate 1.3.13 clean code
 	 *
 	 * @param string $translation translation to sanitize
 	 * @param string $name        unique name for the string
@@ -117,10 +113,6 @@ class FString {
 	 */
 	public static function sanitize_string_translation( $translation, $name ) {
 		$translation = wp_unslash( trim( $translation ) );
-
-		if ( false !== ( $option = array_search( $name, self::$default_strings['options'], true ) ) ) {
-			$translation = sanitize_option( $option, $translation );
-		}
 
 		if ( $name == self::$default_strings['widget_title'] ) {
 			$translation = sanitize_text_field( $translation );
