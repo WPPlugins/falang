@@ -75,6 +75,7 @@ class Falang_Core {
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    1.0.0
+     * @since 1.3.14 add short-circuit for _load_textdomain_just_in_time
 	 *
 	 */
 	public function __construct( $plugin_name, $version ) {
@@ -84,7 +85,9 @@ class Falang_Core {
 
 		$this->model = new \Falang\Model\Falang_Model();
 
-	}
+        $GLOBALS['l10n_unloaded']['falang_string'] = true; // Short-circuit _load_textdomain_just_in_time() for 'falang_string' domain in WP 4.6+
+
+    }
 
 	public function get_version(){
 		return $this->version;

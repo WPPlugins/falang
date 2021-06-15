@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.7
 Requires PHP: 5.6
-Stable tag: 1.3.13
+Stable tag: 1.3.14
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,12 +80,9 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.13 (08/06/2021) =
-- fix auto detect language (needs to have show slug for main language)
-- change string translation system
-- fix clean string
-- remove falang options on uninstall (falang_wpml_strings,falang_dismissed_notices)
-- fix url with double language prefix (ex widget sorting from savoy theme) thanks jurij_c
+= 1.3.14 (15/06/2021) =
+- fix bug with Divi due to wpml-config string loading.
+- fix paged page rules
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

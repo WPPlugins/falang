@@ -293,6 +293,7 @@ class Falang_Rewrite extends  Falang_Core {
 	 *
 	 * @filter 'page_rewrite_rules'
 	 * @from 1.0
+     * @from 1.3.14 fix page pagination
 	 */
 	public function page_rewrite_rules($rules) {
 		global $wp_rewrite, $wpdb;
@@ -390,10 +391,12 @@ class Falang_Rewrite extends  Falang_Core {
 					if (apply_filters('falang_page_use_pagination', false)) {
 
 						$pageregex = $regex_base . '/' . $wp_rewrite->pagination_base . '/?([0-9]{1,})/?$';
-						$duplicate_rules[$pageregex] =  $wp_rewrite->index . '?falang_page=$matches[1]&page=$matches[2]';
+                        $duplicate_rules[$pageregex] =  $wp_rewrite->index . '?falang_page=$matches[1]&paged=$matches[2]';
 
-						$regex = $regex_base . '(?:/([0-9]+))?/?$';
-						$duplicate_rules[$regex] =  $wp_rewrite->index . '?falang_page=$matches[1]&page=$matches[2]';
+						//$regex = $regex_base . '(?:/([0-9]+))?/?$';
+                        //$duplicate_rules[$regex] =  $wp_rewrite->index . '?falang_page=$matches[1]&page=$matches[2]';
+                        $regex = $regex_base . '/?$';
+                        $duplicate_rules[$regex] = $wp_rewrite->index . '?falang_page=$matches[1]';
 
 					} else {
 

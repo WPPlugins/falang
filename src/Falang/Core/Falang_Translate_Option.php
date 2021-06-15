@@ -56,7 +56,7 @@ class Falang_Translate_Option {
      */
     public function __construct( $name, $keys = array(), $args = array() ) {
         // Registers the strings.
-        $context = isset( $args['context'] ) ? $args['context'] : 'Polylang';
+        $context = isset( $args['context'] ) ? $args['context'] : 'falang';
         $this->register_string_recursive( $context, $name, get_option( $name ), $keys );
 
         // Translates the strings.
