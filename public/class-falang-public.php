@@ -943,15 +943,23 @@ class Falang_Public extends Falang_Rewrite{
 	 *
 	 * @from 1.0
 	 * @from 1.3 check wether content corresponds to global post ('the_content' filter may be used outside of The Loop or when global $post does not match)
-	 */
+     * @from 1.3.15 don't translate yootheme post_content
+     *
+     */
 	public function translate_post_content($content) {
 		global $post;
 		$falang_post = new \Falang\Core\Post($post->ID);
+
+        //TODO add something to filter witch post_cotent need be non translated
 		//Divi edition page don't translate content
 		if (isset($_GET['et_fb'])){return $content;}
 
+        //check yootheme builder don't translate it
+        if ($post and $post->builder = preg_match('/<!--\s?{/', $post->post_content)) {
+            return $content;
+        }
+
 		if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
-//		if ($post && $post->post_content === $content && $this->is_sub() && $this->is_post_type_translatable($post->post_type) && empty($post->sublanguage)) {
 
 			$content = $falang_post->translate_post_field($post, 'post_content', $this->current_language, $content);
 

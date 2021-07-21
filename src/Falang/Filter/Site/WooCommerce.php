@@ -18,7 +18,14 @@ class WooCommerce {
 		add_filter('woocommerce_short_description', array($this, 'translate_wc_post_excerpt'), 9);
 		//translate product variation description
 		add_filter( 'woocommerce_available_variation', array($this,'translate_variation_descriptions'),10,3) ;
-	}
+        //transate cart title
+        add_filter( 'woocommerce_cart_item_name', array($this,'translate_cart_item_name'),10,3) ;
+        //transate cart on update
+        add_filter('woocommerce_get_cart_page_permalink',array($this,'translate_woocommerce_get_cart_page_permalink'));
+        //translate cart title in thank-you page
+        add_filter('woocommerce_order_item_name', array($this,'translate_woocommerce_order_item_name'),10,3);
+
+    }
 
 	/** Display the translated attribute label
 	 *
@@ -64,16 +71,67 @@ class WooCommerce {
 		return $post_excerpt;
 	}
 
-	/**
-	 * Display the wc variation description
-	 *
-	 * @since 1.3.2
-	 */
-	public function translate_variation_descriptions( $data, $product, $variation ) {
-		$falang_post = new \Falang\Core\Post($data['variation_id']);
-		if (!Falang()->is_default()) {
-			$data['variation_description'] = !empty($variation->get_description())?$variation->get_description():$data['variation_description'];
-		}
-		return $data;
-	}
+    /**
+     * Display the wc variation description
+     *
+     * @since 1.3.2
+     * @since 1.3.15 clean method
+     */
+    public function translate_variation_descriptions( $data, $product, $variation ) {
+        if (!Falang()->is_default()) {
+            $data['variation_description'] = !empty($variation->get_description())?$variation->get_description():$data['variation_description'];
+        }
+        return $data;
+    }
+
+    /**
+     * Translate the product title in the cart
+     *
+     * @since 1.3.15
+     */
+    public function translate_cart_item_name( $product_get_name, $cart_item, $cart_item_key ) {
+        if (!Falang()->is_default()) {
+            $falang_post = new \Falang\Core\Post($cart_item['product_id']);
+            $post = get_post($cart_item['product_id']);
+            $translate = $falang_post->translate_post_field($post, 'post_title', Falang()->get_current_language(), $post->post_title);
+            return str_replace($post->post_title, $translate, $product_get_name);
+        }
+        return $product_get_name;
+    }
+
+    /**
+     * Translate the permalink when update cart quantity
+     * necessary becasue the get_home_url don't have the language code
+     * filter not translate_home_url not apply
+     *
+     * @since 1.3.15
+     */
+    public function translate_woocommerce_get_cart_page_permalink($permalink){
+        if (isset( $_REQUEST['update_cart'])) {
+            if (!Falang()->is_default()) {
+                if (get_option('permalink_structure')) {
+                    $home = get_home_url() . '/' . Falang()->get_current_language()->slug;
+                    $permalink = str_replace(home_url(), $home, $permalink);
+                } else {
+                    $permalink = add_query_arg(array('lang' => Falang()->get_current_language()->slug), $permalink);
+                }
+            }
+        }
+        return $permalink;
+    }
+
+    /**
+     * Translate the product title in the order details-item use in thank-you page
+     *
+     * @since 1.3.15
+     */
+    public function translate_woocommerce_order_item_name( $item_name, $item, $is_visible){
+        if (!Falang()->is_default()) {
+            $falang_post = new \Falang\Core\Post($item['product_id']);
+            $post = get_post($item['product_id']);
+            $translate = $falang_post->translate_post_field($post, 'post_title', Falang()->get_current_language(), $post->post_title);
+            return str_replace($post->post_title, $translate, $item_name);
+        }
+        return $item_name;
+    }
 }

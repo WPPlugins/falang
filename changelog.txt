@@ -1,3 +1,7 @@
+= 1.3.14 (15/06/2021) =
+- fix bug with Divi due to wpml-config string loading.
+- fix paged page rules
+
 = 1.3.13 (08/06/2021) =
 - fix auto detect language (needs to have show slug for main language)
 - change string translation system

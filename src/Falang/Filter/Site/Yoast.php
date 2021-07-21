@@ -45,6 +45,9 @@ class Yoast {
         return $robots;
     }
 
+    /*
+     * @since 1.3.15  $data['@type'] is no more an array
+     */
     public function wpseo_schema_url($data){
         if (Falang()->is_default() ) return $data;
         //there is problem:if indexable is empty -then it adds double /language-codes ex /uk/uk/
@@ -65,7 +68,7 @@ class Yoast {
             $data['potentialAction'][0]['target']=str_replace($home_default, $home_url,$data['potentialAction'][0]['target']);
         }
 
-        elseif(in_array("WebPage", $data['@type'])||in_array("ItemPage", $data['@type'])){
+        elseif($data['@type']=='ItemPage' ){
             $data['isPartOf']=str_replace($home_default, $home_url,$data['isPartOf']);
         }
 

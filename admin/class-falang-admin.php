@@ -376,7 +376,7 @@ class Falang_Admin extends Falang_Rewrite
                 if ((isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter'])) {
                     $translable_post_list = get_posts(array(
                         'post_type' => $_REQUEST['pt-filter'],
-                        'post_status' => 'any',
+                        'post_status' => array('publish', 'pending', 'draft', 'future', 'private'),
                         'orderby' => 'post_title',
                         'order' => 'ASC',
                         'nopaging' => true
@@ -385,7 +385,7 @@ class Falang_Admin extends Falang_Rewrite
                     $translable_post_list = get_posts(array(
 //						'post_type'   => $this->model->get_translated_post_types( true, $exluded_post_type ),
                         'post_type' => $this->model->get_transtable_post_types(true),
-                        'post_status' => 'any',
+                        'post_status' => array('publish', 'pending', 'draft', 'future', 'private'),
                         'orderby' => 'post_title',
                         'order' => 'ASC',
                         'nopaging' => true
@@ -447,7 +447,7 @@ class Falang_Admin extends Falang_Rewrite
                 $menu_list_table = new \Falang\Table\Menu();
                 $translable_menu_list = get_posts(array(
                     'post_type' => 'nav_menu_item',
-                    'post_status' => 'any',
+                    'post_status' => array('publish', 'pending', 'draft', 'future', 'private'),
                     'orderby' => 'post_title',
                     'order' => 'ASC',
                     'nopaging' => true

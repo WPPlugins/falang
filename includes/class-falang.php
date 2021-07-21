@@ -413,6 +413,14 @@ class Falang {
 				}
 			}
 
+            //yootheme page
+            if ( 'yootheme' == get_template()) {
+                $post = get_post($post_id);
+                if ($post and $post->builder = preg_match('/<!--\s?{/', $post->post_content)) {
+                    $display_link = false;
+                }
+            }
+
 			//display translation link for all or empty locale
 			if ( (empty( $locale ) || 'all' == $locale) && $display_link ) {
 				$default_local = $falang_model->get_default_language()->locale;
