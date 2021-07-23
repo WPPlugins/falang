@@ -126,7 +126,7 @@ class Falang_Uninstall {
 		delete_option( 'falang' );
 		delete_option( 'widget_falang' ); // Automatically created by WP
         delete_option( 'falang_wpml_strings' ); // Strings registered with icl_register_string
-        delete_option( 'falang_dismissed_notices' );
+        delete_option( 'falang_dismissed_notices' );//delete dismissed notices options
 
 
     }

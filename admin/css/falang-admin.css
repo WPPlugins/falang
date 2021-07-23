@@ -527,7 +527,7 @@ a.falang-message-close:before{
     transition: all .1s ease-in-out;
 }
 
-div.falang-notice.falang-fa-notice .falang-logo,div.falang-notice.falang-review-notice .falang-logo {
+div.falang-notice .falang-logo,div.falang-notice.falang-review-notice .falang-logo {
     background-image: url('../img/icon-80x80.png');
     background-repeat: no-repeat;
     height: 80px;
@@ -544,7 +544,7 @@ div.falang-notice.falang-fa-notice .falang-logo,div.falang-notice.falang-review-
     justify-content: center;
 }
 
-div.falang-notice.falang-fa-notice,div.falang-notice.falang-review-notice {
+div.falang-notice,div.falang-notice.falang-review-notice {
     padding: 16px;
     display: -webkit-box;
     display: flex;

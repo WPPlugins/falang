@@ -1,3 +1,11 @@
+= 1.3.15 (21/07/2021) =
+- support WordPress 5.8
+- fix product not translated in WooCommerce cart
+- fix product not translated in WooCommerce thankyou page
+- Falang post/menu to display only items with status published/pending/draft/future/private
+- add support for YOOtheme template translation
+- fix yoast notice front $data['@type'] is no more an array
+
 = 1.3.14 (15/06/2021) =
 - fix bug with Divi due to wpml-config string loading.
 - fix paged page rules

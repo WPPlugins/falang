@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.3.15
+Stable tag: 1.3.16
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,13 +80,10 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.15 (21/07/2021) =
-- support WordPress 5.8
-- fix product not translated in WooCommerce cart
-- fix product not translated in WooCommerce thankyou page
-- Falang post/menu to display only items with status published/pending/draft/future/private
-- add support for YOOtheme template translation
-- fix yoast notice front $data['@type'] is no more an array
+= 1.3.16 (23/07/2021) =
+- fix WordPress 5.8 widget page error
+- add custom notices for other Falang product
+
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

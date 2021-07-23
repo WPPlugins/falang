@@ -489,5 +489,16 @@ class Falang_Core {
 		return $link;
 	}
 
-
-	}
+    /**
+     * Get language link
+     * fix for WP 5.8 => widget page
+     * overrided in the public falang class
+     *
+     * @from 1.3.16
+     */
+    public function get_translated_url( $language )
+    {
+        $link ='#'.$language->slug;
+        return $link;
+    }
+}

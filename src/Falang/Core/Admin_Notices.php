@@ -133,11 +133,11 @@ class Admin_Notices {
 //			}
 //
 //			// Custom notices
-//			foreach ( $this->get_notices() as $notice => $html ) {
-//				if ( $this->can_display_notice( $notice ) && ! $this->is_dismissed( $notice ) ) {
-//					$this->show($notice);
-//				}
-//			}
+			foreach ( $this->get_notices() as $notice => $html ) {
+				if ( $this->can_display_notice( $notice ) && ! $this->is_dismissed( $notice ) ) {
+					$this->show($notice);
+				}
+			}
 
 		}
 	}
@@ -193,7 +193,9 @@ class Admin_Notices {
 	 * Show a notice
 	 *
 	 * @since 1.2
-	 */
+     * @since 1.3.16 add custom notices system
+     *
+     */
 	private function show($notice) {
 		// Ask for some love.
 		if ( ( is_super_admin() || current_user_can( 'manage_options' ) ) ) {
@@ -201,7 +203,35 @@ class Admin_Notices {
 				include FALANG_ADMIN.'/views/html-notice-'.$notice.'.php';
 			}
 		}
-
+        // Custom notices from files
+        foreach ( $this->get_notices() as $notice => $html ) {
+            if ( $this->can_display_notice( $notice ) && ! $this->is_dismissed( $notice ) ) {
+                ?>
+                <?php
+                //actually the custom notice load html notice file with the dismiss button
+                //$this->dismiss_button( $notice );
+                echo wp_kses_post( $html );
+                ?>
+                <?php
+            }
+        }
 	}
+
+    /**
+     * Displays a dismiss button
+     *
+     * @since 1.3.16
+     *
+     * @param string $name Notice name
+     * @return void
+     */
+    public function dismiss_button( $name ) {
+        printf(
+            '<a class="notice-dismiss" href="%s"><span class="screen-reader-text">%s</span></a>',
+            esc_url( wp_nonce_url( add_query_arg( 'falang-hide-notice', $name ), $name, '_falang_notice_nonce' ) ),
+            /* translators: accessibility text */
+            esc_html__( 'Dismiss this notice.', 'falang' )
+        );
+    }
 
 }

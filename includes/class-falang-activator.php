@@ -89,6 +89,10 @@ class Falang_Activator {
             update_option( 'falang_wpml_strings', array() );
         }
 
+        // create the empty falang dismissed notice option
+        if ( ! get_option( 'falang_dismissed_notices' ) ) {
+            update_option( 'falang_dismissed_notices', array() );
+        }
 
 		//create default language (after option to update default language)
         if (empty($falang_model->get_languages_list())) {
