@@ -374,9 +374,10 @@ class Falang_Admin extends Falang_Rewrite
                 //if post_type filter is used exclude all post_type without the filter TODO put this in other place
 
                 if ((isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter'])) {
+
                     $translable_post_list = get_posts(array(
                         'post_type' => $_REQUEST['pt-filter'],
-                        'post_status' => array('publish', 'pending', 'draft', 'future', 'private'),
+                        'post_status' => array('publish', 'pending', 'draft', 'future', 'private','inherit'),
                         'orderby' => 'post_title',
                         'order' => 'ASC',
                         'nopaging' => true

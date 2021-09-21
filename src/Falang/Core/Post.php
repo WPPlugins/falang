@@ -649,4 +649,36 @@ class Post {
         return $this->is_post_type_translatable($post_type) && in_array($meta_key, $this->get_post_type_metakeys($post_type));
 
     }
+
+    /**
+     * Check whether meta key is translatable
+     *
+     * @from 1.3.17
+     *
+     * @param string $key name post_name, post_title
+     * @return $key readable name
+     */
+
+    public function get_keyname_from_field($key, $domain = 'default')
+    {
+        //default
+        switch($key) {
+            case 'post_name':
+                $return = __('Slug',$domain);
+                break;
+            case 'post_title':
+                $return = __('Title',$domain);
+                break;
+            case 'post_content':
+                $return = __('Content',$domain);
+                break;
+            case 'post_excerpt':
+                $return = __('Excerpt',$domain);
+                break;
+            default:
+                $return = $key;
+        }
+        return $return;
+    }
+
 }

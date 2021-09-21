@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.3.16
+Stable tag: 1.3.17
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,10 +80,10 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.16 (23/07/2021) =
-- fix WordPress 5.8 widget page error
-- add custom notices for other Falang product
-
+= 1.3.17 (21/09/2021) =
+- fix attachment translation filter
+- improve translation post page
+- improve translation menu page
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

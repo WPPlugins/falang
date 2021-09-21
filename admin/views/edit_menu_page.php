@@ -106,7 +106,7 @@ $classes_string = (is_array($classes)) ? implode(' ', $classes) : $classes;
 			<div class="row">
 				<!-- post_title -->
 				<?php if('post_title' == $key) {?>
-                    <h2><?php echo $key ?></h2>
+                    <h2><?php echo $falang_post->get_keyname_from_field($key);  ?></h2>
                     <div class="col-source">
                         <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>">
 							<?php echo $orginal_post_title; ?>

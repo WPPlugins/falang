@@ -67,7 +67,7 @@ if ($falang_model->get_option('enable_service')){
                     <?php $previous_value = isset($falang_post->metakey[$search_metakey])?$falang_post->metakey[$search_metakey]:''; ?>
                     <div class="row">
 
-                        <h2><?php echo $key ?></h2>
+                        <h2><?php echo $falang_post->get_keyname_from_field($key); ?></h2>
 
                         <div class="col-source">
                             <!-- with wp_editor like post_content hide the orignal value (translate/copy problem encoding) -->
