@@ -194,7 +194,9 @@ label.falang-switch{
 #edit-translation .menu-param input{
     width: 300px;
 }
-#edit-translation .col-target textarea.falang{
+#edit-translation .col-target textarea.falang,
+#edit-translation .col-source textarea.falang,
+#edit-translation .col-source input.falang{
     width: 100%;
 }
 

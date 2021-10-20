@@ -51,8 +51,34 @@ class Falang_Public extends Falang_Rewrite{
 		add_filter('locale', array($this, 'get_locale'));
 		add_action('plugins_loaded', array($this, 'load'));
 
+        //redirect for autotetect sooner
+        add_action('setup_theme', array($this, 'setup_theme'));
 	}
 
+    /**
+     * @from 1.3.18
+     * redirect the home page when auto-detect language is done before the template is loaded.
+     */
+    public function setup_theme() {
+        //front don't work with wordpress in subfolder
+        //is_fornt_page don't work too
+        $front =  $_SERVER["REQUEST_URI"] == '/' ? true:false;
+        if ($front && $this->model->get_option('autodetect') && $this->model->get_option('show_slug')){
+            //only on home page
+            $language = $this->request_current_language();
+            if (!$this->canonical) {
+                $url =  home_url();
+                //add language slug to url to make the redirect
+                if (get_option('permalink_structure')) {
+                    $url = $url . '/' . $language->slug . '/';
+                } else {
+                    $url = add_query_arg( array('lang' => $language->slug), $url);
+                }
+                wp_redirect($url);
+                exit;
+            }
+        }
+    }
 
 	/**
 	 * @from 1.0.0
@@ -93,7 +119,7 @@ class Falang_Public extends Falang_Rewrite{
 			add_filter( 'posts_where', array($this,'posts_where'), 10, 2 );
 
 
-			add_filter('the_content', array($this, 'translate_post_content'), 8);//change 9 to 8 for display post type plugin working
+			add_filter('the_content', array($this, 'translate_post_content'), 7);//change 9 to 8 for display post type plugin working and 7 for embeded
 			add_filter('the_title', array($this, 'translate_post_title'), 10, 2);
 			add_filter('get_the_excerpt', array($this, 'translate_post_excerpt'), 9,2);
 			add_filter('single_post_title', array($this, 'translate_single_post_title'), 10, 2);
@@ -145,7 +171,7 @@ class Falang_Public extends Falang_Rewrite{
     		add_action('wp', array($this, 'redirect_uncanonical'), 11);
 		}
 
-		// link filters only after request have been parsed
+		//link filters only after request has been parsed
 		add_action('parse_request', array($this, 'add_links_translation_filters'));
 
 		// login
@@ -950,11 +976,11 @@ class Falang_Public extends Falang_Rewrite{
 		global $post;
 		$falang_post = new \Falang\Core\Post($post->ID);
 
-        //TODO add something to filter witch post_cotent need be non translated
-		//Divi edition page don't translate content
+        //TODO add something to filter which post_content needs to be non-translated
+        //Divi edition page doesn't translate content
 		if (isset($_GET['et_fb'])){return $content;}
 
-        //check yootheme builder don't translate it
+        //check why yootheme builder doesn't translate it
         if ($post and $post->builder = preg_match('/<!--\s?{/', $post->post_content)) {
             return $content;
         }

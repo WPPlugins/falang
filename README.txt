@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.3.17
+Stable tag: 1.3.18
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,7 @@ Falang is a multilanguage plugin for WordPress. It allows you to translate an ex
 
 * Is Falang Translate free?
 Yes, but without on-site support.
+Purchased licenses come with 1 year on-site support.
 
 * Where to find help?
   First time users should read the [Falang - Documentation](https://www.faboba.com/falangw/), which explains the basics (with screenshots - in English).
@@ -80,10 +81,12 @@ Yes, but without on-site support.
 
 == Changelog ==
 
-= 1.3.17 (21/09/2021) =
-- fix attachment translation filter
-- improve translation post page
-- improve translation menu page
+= 1.3.18 (20/10/2021) =
+- improve autodetect language detection and redirect
+- fix 404 when slug change in page translation
+- improve acf translation
+- improve post translation page
+- fix security Cross-Site scripting issue.
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

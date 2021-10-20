@@ -386,7 +386,7 @@ class Falang_Admin extends Falang_Rewrite
                     $translable_post_list = get_posts(array(
 //						'post_type'   => $this->model->get_translated_post_types( true, $exluded_post_type ),
                         'post_type' => $this->model->get_transtable_post_types(true),
-                        'post_status' => array('publish', 'pending', 'draft', 'future', 'private'),
+                        'post_status' => array('publish', 'pending', 'draft', 'future', 'private','inherit'),
                         'orderby' => 'post_title',
                         'order' => 'ASC',
                         'nopaging' => true
@@ -726,6 +726,7 @@ class Falang_Admin extends Falang_Rewrite
      *
      * @since 1.0
      * @update 1.3.3 only non empty are stored / or remove meta key
+     * @update 1.3.18 flush permalink if the slug change
      */
     public function save_translation_post()
     {
@@ -735,12 +736,16 @@ class Falang_Admin extends Falang_Rewrite
         $falang_post = new \Falang\Core\Post($post_id);
         $fields = $falang_post->get_post_type_option($post->post_type, 'fields', $falang_post->fields);//TODO Fallback pas normal ici on doit utiliser les optiosn
         $post_meta_key = $falang_post->get_post_type_metakeys($post->post_type);
+        $need_flush = false;
 
         //save fields
         foreach ($fields as $field) {
             //alias(postname) and title need to be sanitized
             if ('post_name' == $field) {
+                $objlanguage = $this->model->get_language_by_locale($language);//need to use language object for previous
+                $previous = $falang_post->get_post_field_translation($post,'post_name',$objlanguage);
                 $field_value = $this->sanitize_slug($this->get_value_from_post($field, ''));
+                if ($previous != $field_value){$need_flush= true;}
             } else {
                 //todo sanitize other field type
                 $field_value = $this->get_value_from_post($field, '');
@@ -763,7 +768,10 @@ class Falang_Admin extends Falang_Rewrite
                 delete_post_meta($post_id, $meta_key);
             }
         }
-
+        //need to flush to be sure if the menu link to page not to have 404
+        if ($need_flush){
+            $this->model->update_option('need_flush', 1);
+        }
 
         //save published status
         //TODO only if different

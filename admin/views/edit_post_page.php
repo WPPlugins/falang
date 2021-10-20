@@ -22,6 +22,13 @@ $editor_settings_source = array(
 	'readonly' => true
 );
 
+//acf support
+// Get field groups for this screen.
+if (function_exists('get_field_objects')) {
+    $acf_fields = get_field_objects($original_post->ID);
+}
+//fin acf
+
 
 if ($falang_model->get_option('enable_service')){
 	TranslatorFactory::getTranslator($falang_target_language_locale);
@@ -70,17 +77,18 @@ if ($falang_model->get_option('enable_service')){
                         <h2><?php echo $falang_post->get_keyname_from_field($key); ?></h2>
 
                         <div class="col-source">
+                            <!-- put original value in a div for the copy -->
+                            <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>" style="display:none" >
+                                <?php echo $original_post->{$key}; ?>
+                            </div>
                             <!-- with wp_editor like post_content hide the orignal value (translate/copy problem encoding) -->
-		                    <?php if ($key == 'post_content') { ?>
-                                <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>" style="display:none" >
-				                    <?php echo $original_post->{$key}; ?>
-                                </div>
-			                    <?php echo wp_editor($original_post->{$key},'fake_original_value_'.$key,$editor_settings_source); ?>
-		                    <?php }  else { ?>
-                                <div id="original_value_<?php echo $key;?>" name="original_value_<?php echo $key;?>" style="display: inline-block">
-				                    <?php echo $original_post->{$key}; ?>
-                                </div>
-		                    <?php }  ?>
+                            <?php if ($key == 'post_content') { ?>
+                                <?php echo wp_editor($original_post->{$key},'fake_original_value_'.$key,$editor_settings_source); ?>
+                            <?php } elseif ($key == 'post_excerpt')  { ?>
+                                <textarea name="fake_original_value_<?php echo $key;?>" id="fake_original_value_<?php echo $key;?>" readonly class="falang"><?php echo $original_post->{$key}; ?></textarea>
+                            <?php }  else { ?>
+                                <input type="text" name="fake_original_value_<?php echo $key;?>" id="fake_original_value_<?php echo $key;?>" readonly value="<?php echo esc_attr($original_post->{$key}); ?>" class="falang">
+                            <?php }  ?>
                         </div><!-- col-source -->
 
                         <div class="col-action">
@@ -110,7 +118,14 @@ if ($falang_model->get_option('enable_service')){
                         </div><!-- col-target -->
                     </div><!-- row -->
                 <?php }//foreach ?>
+
+          <!-- Manage MetaKeys -->
 	        <?php foreach ($falang_translated_metakeys as $key) { ?>
+            <!-- ACF FIELDS are displayed with specific edit post page -->
+            <?php $is_acf_field = false; ?>
+            <?php if(isset($acf_fields)) {$is_acf_field = isset($acf_fields[$key]) ? true:false;}?>
+            <?php if ($is_acf_field){continue;} ?>
+
 		        <?php $search_metakey = Falang_Core::get_prefix($falang_target_language_locale).$key?>
 		        <?php $previous_value = isset($falang_post->metakey[$search_metakey])?$falang_post->metakey[$search_metakey]:''; ?>
                 <div class="row">
@@ -140,6 +155,14 @@ if ($falang_model->get_option('enable_service')){
                     </div><!-- col-target -->
                 </div><!-- row -->
 	        <?php }//foreach metakeay ?>
+
+          <!-- Manage ACF  -->
+          <?php
+          if(isset($acf_fields)){
+            include ('edit_post_page_acf.php');
+          }
+          ?>
+
                 <div class="row">
                     <input type="hidden" name="action" value="falang_save_post" />
                     <input type="hidden" name="target_language" value="<?php echo $falang_target_language_locale?>">

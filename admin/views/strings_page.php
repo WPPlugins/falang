@@ -19,7 +19,7 @@ add_thickbox();
 		<?php $strings_list_table->views(); ?>
 		<!-- Forms are NOT created automatically, so you need to wrap the table in one to use features like bulk actions -->
 		<form id="listings-filter" method="post">
-            <input type="hidden" name="page" value="<?php echo $_REQUEST['page'] ?>" />
+            <input type="hidden" name="page" value="<?php echo esc_attr($_REQUEST['page']) ?>" />
 			<?php $strings_list_table->search_box( __('Search','falang'), 's' );?>
 
 			<!-- Displays the post list in a table -->
