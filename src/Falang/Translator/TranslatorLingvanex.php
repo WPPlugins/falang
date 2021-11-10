@@ -15,8 +15,7 @@ class TranslatorLingvanex extends TranslatorDefault {
 
     function __construct()
     {
-        $falang_model = new Falang_Model();
-        $this->token= $falang_model->get_option('lingvanex_key');
+        $this->token= Falang()->get_model()->get_option('lingvanex_key');
 
         $this->script = 'translatorLingvanex.js';
     }

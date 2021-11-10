@@ -26,6 +26,7 @@ class TranslatorDefault {
 
 	public function languageCodeToISO ($language){
 		$l = strtolower($language);
+		$l = str_replace('_','-',$l);//language $key use - locale use _
 		return TranslatorDefault::$languageCodeInISO[$l];
 	}
 

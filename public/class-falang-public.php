@@ -984,6 +984,10 @@ class Falang_Public extends Falang_Rewrite{
         if ($post and $post->builder = preg_match('/<!--\s?{/', $post->post_content)) {
             return $content;
         }
+        //another check on yootheme builder
+        if ($post and preg_match('/<!-- Builder/',$content)){
+            return $content;
+        }
 
 		if ($post && !$this->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
 

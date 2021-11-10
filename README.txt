@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.3.18
+Stable tag: 1.3.19
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,12 +81,10 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.18 (20/10/2021) =
-- improve autodetect language detection and redirect
-- fix 404 when slug change in page translation
-- improve acf translation
-- improve post translation page
-- fix security Cross-Site scripting issue.
+= 1.3.19 (09/11/2021) =
+- improve YOOTheme Builder support
+- add advanced woo search support
+- fix translator service bug (Azure, Yandex, Lingvanex)
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

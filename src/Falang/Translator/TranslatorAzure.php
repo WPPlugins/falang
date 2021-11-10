@@ -20,7 +20,7 @@ class TranslatorAzure extends TranslatorDefault {
 
         //supported language https://docs.microsoft.com/en-us/azure/cognitive-services/translator/language-support
         //add extra language for bing
-        $this->addServiceLanguage('fr_ca','fr-ca');//canadian
+        $this->addServiceLanguage('fr-ca','fr-ca');//canadian
 
         $this->script = 'translatorAzure.js';
     }

@@ -25,6 +25,11 @@ class WooCommerce {
         //translate cart title in thank-you page
         add_filter('woocommerce_order_item_name', array($this,'translate_woocommerce_order_item_name'),10,3);
 
+        //translate product title and permalink during ajax call (aws-search)
+        if ( isset( $_REQUEST['wc-ajax'] ) ) {
+            add_filter('woocommerce_product_title', array($this, 'translate_woocommerce_product_title'), 10, 2);
+        }
+
     }
 
 	/** Display the translated attribute label
@@ -134,4 +139,27 @@ class WooCommerce {
         }
         return $item_name;
     }
+
+    /**
+     * Translate the product title for aws_title_search_result
+     * only use on Ajax call
+     *
+     * @since 1.3.19
+     */
+    public function translate_woocommerce_product_title( $title, $product){
+        $lang = isset( $_REQUEST['lang'] ) ? sanitize_text_field( $_REQUEST['lang'] ) : '';
+        $default = Falang()->is_default();
+        if ($lang){
+            if (!Falang()->is_default()) {
+                $language = Falang()->get_model()->get_language_by_slug($lang);
+                if ($language){
+                    $falang_post = new \Falang\Core\Post($product->get_id());
+                    $post = get_post($product->get_id());
+                    $title = $falang_post->translate_post_field($post, 'post_title', $language);
+                }
+            }
+        }
+        return $title;
+    }
+
 }

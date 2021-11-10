@@ -11,15 +11,12 @@
 namespace Falang\Translator;
 
 
-use Falang\Model\Falang_Model;
-
 class TranslatorYandex extends TranslatorDefault {
 
 
     function __construct()
     {
-        $falang_model = new Falang_Model();
-        $this->token= $falang_model->get_option('yandex_key');
+        $this->token= Falang()->get_model()->get_option('yandex_key');
 
         //add script to page
         $this->script = 'translatorYandex.js';
@@ -42,8 +39,7 @@ class TranslatorYandex extends TranslatorDefault {
         $text = !empty( $_POST['texts'] ) ? $_POST['texts'] :'' ;
 
         //$this->token don't work here
-        $falang_model = new Falang_Model();
-        $token= $falang_model->get_option('yandex_key');
+        $token= Falang()->get_model()->get_option('yandex_key');
 
         $postfields = array();
         $postfields['sourceLanguageCode'] = $sourceLanguageCode;
