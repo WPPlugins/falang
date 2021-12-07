@@ -18,7 +18,7 @@ $editor_settings_dest = array(
 	'wpautop' => true,
 );
 $editor_settings_source = array(
-	'wpautop' => false,//display <p> in the classic editor
+	'wpautop' => true,
 	'readonly' => true
 );
 

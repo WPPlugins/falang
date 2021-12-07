@@ -444,6 +444,7 @@ class Falang_Core {
 	 * Filter for 'post_type_link'
 	 *
 	 * @since 1.2.3 move from public to core
+     * @sicne 1.3.20 fix notice when $post_type_obj->rewrite['with_front'] is not an array
 	 * @from 1.0
 	 */
 	public function translate_custom_post_link($link, $post_id, $sample = false) {
@@ -458,7 +459,7 @@ class Falang_Core {
 
 				$post_type_obj = get_post_type_object($post->post_type);
 
-				$translated_cpt = ($post_type_obj->rewrite['with_front']) ? $wp_rewrite->front : $wp_rewrite->root;
+				$translated_cpt = is_array($post_type_obj->rewrite) && isset($post_type_obj->rewrite['with_front']) ? $wp_rewrite->front : $wp_rewrite->root;
 
 				$translated_cpt .= $falang_post->translate_cpt($post->post_type, $this->get_current_language(), $post->post_type);
 

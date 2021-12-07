@@ -10,7 +10,6 @@ namespace Falang\Core;
  * term_id             => id of term in 'language' taxonomy
  * name                => language name. Ex: English
  * slug                => language code used in url. Ex: en
- * term_group          => order of the language when displayed in a list of languages
  * term_taxonomy_id    => term taxonomy id in 'language' taxonomy
  * taxonomy            => 'language'
  * description         => language locale for backward compatibility

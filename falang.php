@@ -16,7 +16,7 @@
  * Plugin Name:       Falang multilanguage for WordPress
  * Plugin URI:        www.faboba.com/falangw/
  * Description:       Adds multilingual capability to WordPress
- * Version:           1.3.19
+ * Version:           1.3.20
  * Author:            Faboba
  * Author URI:        www.faboba.com
  * License:           GPL-2.0+
@@ -35,7 +35,7 @@ require_once( dirname( __FILE__ ) . '/vendor/autoload.php' );
 /**
  * Currently plugin version.
  */
-define( 'FALANG_VERSION', '1.3.19' );
+define( 'FALANG_VERSION', '1.3.20' );
 define( 'FALANG_MIN_WP_VERSION', '4.7' );
 define( 'FALANG_FILE', __FILE__ ); // this file
 define( 'FALANG_BASENAME', plugin_basename( FALANG_FILE ) ); // plugin name as known by WP
@@ -91,6 +91,8 @@ require plugin_dir_path( __FILE__ ) . 'includes/api.php';
  * @since    1.0
  */
 
+//theme_editor don't like falang with home slug - disable falang for theme editor check
+if (isset($_REQUEST['wp_scrape_key'])){return;}
 
 function run_falang() {
 	$plugin = new Falang();

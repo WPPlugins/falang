@@ -129,6 +129,8 @@ class Falang_Activator {
             'lingvanex_key' => '',
 			'debug_admin' => false,
 			'delete_trans_on_uninstall' => false,
+            'flag_width' => 16,
+            'flag_height' => 11
 		);
 	}
 

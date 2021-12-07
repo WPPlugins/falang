@@ -51,8 +51,10 @@ class Language_Switcher {
 		$args = wp_parse_args( $this->params, array(
 			'echo' => false,
 		) );
+        $width = Falang()->get_model()->get_option('flag_width','16');
+        $height = Falang()->get_model()->get_option('flag_height','11');
 
-		$hide_current = isset($this->params['hide_current'])?$this->params['hide_current']:false;
+        $hide_current = isset($this->params['hide_current'])?$this->params['hide_current']:false;
 
 		$links = $this->get_links($hide_current);
 		$total = count( $links );
@@ -64,6 +66,7 @@ class Language_Switcher {
 			$label = $link['native_name'] ? $link['native_name'] : $link['title'];
 			$title = $link['title'];
 
+
 			if ( get_locale() == $link['locale'] ) {
 				$class[] = 'current';
 			}
@@ -72,10 +75,15 @@ class Language_Switcher {
 			    $class[] = $link['class'];
             }
 
-			$file = FALANG_DIR.'/flags/' . $link['flag'] . '.png';
-			if ( ! empty( $link['flag'] ) && file_exists( $file) ) {
-				$flag_url = plugins_url( 'flags/'.$link['flag'] . '.png', FALANG_FILE );
-			}
+            //use custom flag if define
+            if (($link['custom_flag']) && !empty($link['custom_flag'])) {
+                $flag_url = $link['custom_flag'];
+            } else {
+                $file = FALANG_DIR . '/flags/' . $link['flag'] . '.png';
+                if (!empty($link['flag']) && file_exists($file)) {
+                    $flag_url = plugins_url('flags/' . $link['flag'] . '.png', FALANG_FILE);
+                }
+            }
 
 			//if hide name reset it.
 			if (!empty($this->params) &&  $this->params['display_name'] != '1') {
@@ -89,11 +97,13 @@ class Language_Switcher {
 			//display flag
 			if (!empty($this->params) &&  $this->params['display_flags'] == '1') {
 				$li = sprintf(
-					'<li><a class="%1$s" href="%2$s"><img src="%3$s" alt="%4$s"/>%5$s</a></li>',
+					'<li><a class="%1$s" href="%2$s"><img src="%3$s" alt="%4$s" width="%5$spx" height="%6$spx"/>%7$s</a></li>',
 					implode(" ", $class),
 					$link['href'],
 					$flag_url,
 					$title,
+					$width,
+                    $height,
 					$label)
 				;
 			} else {
@@ -116,13 +126,12 @@ class Language_Switcher {
 
 	public function get_links($hide_current = false) {
 		global $post;
-		$fmodel = new Falang_Model();
 		$links = array();
         $falang_post = new Post($post->ID);
         $falang_post_locale = $falang_post->get_post_locale();
 
 		//TODO Add filtering by publised langauge
-		$languages = $fmodel->get_languages_list();
+		$languages = Falang()->get_model()->get_languages_list();
 		$current_language = Falang()->get_current_language();
 
 		foreach ( $languages as $language ) {
@@ -137,6 +146,7 @@ class Language_Switcher {
 				'title'       => $language->name,
 				'native_name' => $language->name,
 				'flag'        => $language->flag_code,
+                'custom_flag'        => isset($language->custom_flag)?$language->custom_flag:'',
 				'href'        => '',
 			);
 

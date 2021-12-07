@@ -212,6 +212,9 @@ label.falang-switch{
     vertical-align: middle;
     line-height: 1;
 }
+#add-language td label {
+    margin-right: 15px;
+}
 
 /* page term translation*/
 #edit-term-translation .alert{
@@ -574,3 +577,45 @@ div.falang-notice .falang-message-content p.submit {
     margin-top: 9px;
     margin-bottom: 0;
 }
+
+/* language edit selector drowpdown */
+.img-flag {
+    width: 16px;
+    height: 11px;
+}
+
+/* languages flags column */
+#the-list .flag img {
+    width: 16px;
+    height: 11px;
+}
+
+/* falang post status window etc. */
+.img-flag,
+#the-list .flag img,
+.falang_post_status img,
+.manage-column img {
+    width: 16px;
+    height: 11px;
+}
+
+/* language flag preview when empty */
+#image-preview-placeholder{
+    width:32px;
+    height:22px;
+    background-image: url('../img/flag-placeholder-32x22.png');
+    display:inline-block;
+    text-align: center;
+    margin-right:5px;
+}
+#image-preview-placeholder.toggle {
+    background-image: none;
+}
+
+.image-preview-wrapper img{
+    background: #cecece;
+    border: 1px solid blue;
+}
+
+
+/* end TEST new size flag images backend */

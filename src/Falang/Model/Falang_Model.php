@@ -66,7 +66,7 @@ class Falang_Model {
 		}
 		//get the list and apply filter
 		if (!isset($this->languages_list)){
-			$this->languages_list = get_terms( 'language', array( 'hide_empty' => false, 'orderby' => 'term_group' ) );
+			$this->languages_list = get_terms( 'language', array( 'hide_empty' => false ) );
 		}
 		$languages = $this->languages_list;
 
@@ -196,13 +196,14 @@ class Falang_Model {
 	 * slug           -> language code ( ideally 2-letters ISO 639-1 language code )
 	 * locale         -> WordPress locale. If something wrong is used for the locale, the .mo files will not be loaded...
 	 * rtl            -> 1 if rtl language, 0 otherwise
-	 * term_group     -> language order when displayed
 	 *
 	 * Optional arguments that $args can contain:
 	 * no_default_cat -> if set, no default category will be created for this language
 	 * flag           -> country code, see flags.php
 	 *
 	 * @since 1.0
+     * @cince 1.3.20 reset language list only 1 time / make soft rewrite rules
+     *
 	 *
 	 * @param array $args
 	 * @return bool true if success / false if failed
@@ -223,16 +224,14 @@ class Falang_Model {
 			add_settings_error( 'general', 'falang_add_language', __( 'Impossible to add the language', 'falang' ) );
 			return false;
 		}
-		//wp_update_term( (int) $r['term_id'], 'language', array( 'term_group' => (int) $args['term_group'] ) ); // can't set the term group directly in wp_insert_term
 
 		// The term_language taxonomy
 		// Don't want shared terms so use a different slug
 		wp_insert_term( $args['name'], 'term_language', array( 'slug' => 'falang_' . $args['slug'] ) );
 
-		// Update the languages list now !
-		$this->reset_languages_list();
-
-		// Init a mo_id for this language
+        // Update the languages list now ! to be find by get_language_by_slug
+        $this->reset_languages_list();
+        // Init a mo_id for this language
 		$mo = new Falang_Mo();
 		$mo->export_to_db( $this->get_language_by_slug( $args['slug'] ) );
 
@@ -256,9 +255,7 @@ class Falang_Model {
 		do_action( 'falang_add_language', $args );
 
 //		$this->clean_languages_cache(); // Again to set add mo_id in the cached languages list
-		// Update the languages list now !
-		$this->reset_languages_list();
-		flush_rewrite_rules(); // Refresh rewrite rules
+        flush_rewrite_rules(false); // Refresh rewrite rules soft
 
 		add_settings_error( 'general', 'falang_languages_created', __( 'Language added', 'falang' ), 'updated' );
 		return true;
@@ -275,7 +272,6 @@ class Falang_Model {
 	 * slug       -> language code ( ideally 2-letters ISO 639-1 language code
 	 * locale     -> WordPress locale. If something wrong is used for the locale, the .mo files will not be loaded...
 	 * rtl        -> 1 if rtl language, 0 otherwise
-	 * term_group -> language order when displayed
 	 *
 	 * Optional arguments that $args can contain:
 	 * flag       -> country code, see flags.php
@@ -299,54 +295,16 @@ class Falang_Model {
 		$slug = $args['slug'];
 		$old_slug = $lang->slug;
 
-//		if ( $old_slug != $slug ) {
-//			// Update the language slug in translations
-//			$this->update_translations( $old_slug, $slug );
-//
-//			// Update language option in widgets
-//			foreach ( $GLOBALS['wp_registered_widgets'] as $widget ) {
-//				if ( ! empty( $widget['callback'][0] ) && ! empty( $widget['params'][0]['number'] ) ) {
-//					$obj = $widget['callback'][0];
-//					$number = $widget['params'][0]['number'];
-//					if ( is_object( $obj ) && method_exists( $obj, 'get_settings' ) && method_exists( $obj, 'save_settings' ) ) {
-//						$settings = $obj->get_settings();
-//						if ( isset( $settings[ $number ]['pll_lang'] ) && $settings[ $number ]['pll_lang'] == $old_slug ) {
-//							$settings[ $number ]['pll_lang'] = $slug;
-//							$obj->save_settings( $settings );
-//						}
-//					}
-//				}
-//			}
-//
-//			// Update menus locations
-//			if ( ! empty( $this->options['nav_menus'] ) ) {
-//				foreach ( $this->options['nav_menus'] as $theme => $locations ) {
-//					foreach ( $locations as $location => $languages ) {
-//						if ( ! empty( $this->options['nav_menus'][ $theme ][ $location ][ $old_slug ] ) ) {
-//							$this->options['nav_menus'][ $theme ][ $location ][ $slug ] = $this->options['nav_menus'][ $theme ][ $location ][ $old_slug ];
-//							unset( $this->options['nav_menus'][ $theme ][ $location ][ $old_slug ] );
-//						}
-//					}
-//				}
-//			}
-//
-//			// Update domains
-//			if ( ! empty( $this->options['domains'][ $old_slug ] ) ) {
-//				$this->options['domains'][ $slug ] = $this->options['domains'][ $old_slug ];
-//				unset( $this->options['domains'][ $old_slug ] );
-//			}
-//
-//			// Update the default language option if necessary
-//			if ( $this->options['default_lang'] == $old_slug ) {
-//				$this->options['default_lang'] = $slug;
-//			}
-//		}
-
 		update_option( 'falang', $this->options );
 
 		// And finally update the language itself
-		$description = serialize( array( 'locale' => $args['locale'], 'rtl' => (int) $args['rtl'], 'flag_code' => empty( $args['flag'] ) ? '' : $args['flag'] , 'order' => $args['order']));
-		wp_update_term( (int) $lang->term_id, 'language', array( 'slug' => $slug, 'name' => $args['name'], 'description' => $description, 'term_group' => (int) $args['term_group'] ) );
+		$description = serialize( array( 'locale' => $args['locale'],
+                'rtl' => (int) $args['rtl'],
+                'flag_code' => empty( $args['flag'] ) ? '' : $args['flag'] ,
+                'custom_flag' => empty( $args['custom_flag'] ) ? '' : $args['custom_flag'] ,
+                'order' => $args['order'])
+                                );
+		wp_update_term( (int) $lang->term_id, 'language', array( 'slug' => $slug, 'name' => $args['name'], 'description' => $description ) );
 		wp_update_term( (int) $lang->tl_term_id, 'term_language', array( 'slug' => 'falang_' . $slug, 'name' => $args['name'] ) );
 
 		/**
@@ -379,7 +337,7 @@ class Falang_Model {
         $description = unserialize($language->description);
         $description['order'] = $order;
         $new_description = serialize($description);
-        $update = wp_update_term( (int) $language->term_id, 'language', array( 'slug' => $language->slug, 'name' => $language->name, 'description' => $new_description, 'term_group' => (int) $language->term_group ) );
+        $update = wp_update_term( (int) $language->term_id, 'language', array( 'slug' => $language->slug, 'name' => $language->name, 'description' => $new_description) );
         if ( ! is_wp_error( $update ) ) {
             return true;
         } else {

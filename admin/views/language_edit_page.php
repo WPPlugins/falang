@@ -1,17 +1,25 @@
 <?php
 
 /**
- * Provide a admin area view for the plugin
- *
- * This file is used to markup the admin-facing aspects of the plugin.
+ * Provide the Language edit page
  *
  * @link       www.faboba.com
  * @since      1.0
  *
  * @package    Falang
- * @subpackage Falang/admin/partials
+ * @subpackage Falang/admin/views
  */
+
+//define it here to be use in javascript too
+$flag_width= Falang()->get_model()->get_option('flag_width',16);
+$flag_height= Falang()->get_model()->get_option('flag_height',11);
+
+// enable media popup
+wp_enqueue_media();
 ?>
+
+
+
 <script type="text/javascript">
     jQuery(document).ready(function(){
 
@@ -58,7 +66,67 @@
 
     });
 
+    jQuery( document ).ready( function( $ ) {
+
+        // Uploading files
+        var file_frame;
+        var wp_media_post_id = wp.media.model.settings.post.id; // Store the old id
+
+        jQuery('#upload_image_button').on('click', function( event ){
+
+            event.preventDefault();
+
+            // If the media frame already exists, reopen it.
+            if ( file_frame ) {
+                // Open frame
+                file_frame.open();
+                return;
+            }
+
+            // Create the media frame.
+            file_frame = wp.media.frames.file_frame = wp.media({
+                title: 'Select a image to upload',
+                button: {
+                    text: 'Use this image',
+                },
+                multiple: false	// Set to true to allow multiple files to be selected
+            });
+
+            // When an image is selected, run a callback.
+            file_frame.on( 'select', function() {
+                // We set multiple to false so only get one image from the uploader
+                attachment = file_frame.state().get('selection').first().toJSON();
+
+                // Set the attachement url to the language
+                $( '#image-preview' ).attr( 'src', attachment.url ).css('display','inline-block').css( 'width', '<?php echo $flag_width; ?>').css('height','<?php echo $flag_height; ?>');
+                $( '#custom_flag' ).val( attachment.url );
+                $( '#image-preview-placeholder').addClass('toggle');
+
+                // Restore the main post ID
+                wp.media.model.settings.post.id = wp_media_post_id;
+            });
+
+            // Finally, open the modal
+            file_frame.open();
+        });
+
+        // Restore the main ID when the add media button is pressed
+        jQuery( 'a.add_media' ).on( 'click', function() {
+            wp.media.model.settings.post.id = wp_media_post_id;
+        });
+        //remove the custom flag
+        jQuery( "#remove_custom_flag" ).on( "click", function(event) {
+
+                event.preventDefault();
+            // reset custom flag and preview
+            $( '#image-preview' ).attr( 'src', '' ).css('display','none');
+            $( '#custom_flag' ).val('');
+            $( '#image-preview-placeholder').removeClass('toggle');
+
+        });
+    });
 </script>
+
 
 <?php if ( !empty($falang_language)): ?>
     <h1><?php echo __('Edit this language','falang') ?></h1>
@@ -188,9 +256,21 @@
             </td>
         </tr>
         <tr>
-            <th></th>
+            <th><?php esc_html_e( 'Custom Flag', 'falang' ); ?></th>
             <td>
+                <div class='image-preview-wrapper'>
+                    <div id="image-preview-placeholder" class="<?php echo !empty($falang_language->custom_flag)?'toggle':''; ?>">
+                     <img id='image-preview' src='<?php echo !empty($falang_language->custom_flag)?$falang_language->custom_flag:''; ?>'
+                          width='<?php echo $flag_width; ?>'
+                          height='<?php echo $flag_height; ?>'
+                          style='<?php echo !empty($falang_language->custom_flag)?'display:inline-block':'display:none'; ?>' />
+                    </div>
+                    <input id="upload_image_button" type="button" class="button" value="<?php _e( 'Upload image' ); ?>" />
+                    <input id="remove_custom_flag" type="button" class="button" value="<?php _e( 'Remove custom flag' ); ?>" />
+                    <input type='hidden' name='custom_flag' id='custom_flag' value='<?php echo isset($falang_language->custom_flag)?$falang_language->custom_flag:''; ?>'>
+                </div>
                 <p class="description">
+                    <?php esc_html_e( 'Choose a custom flag for the language (site frontend only)', 'falang' ); ?>
                 </p>
             </td>
         </tr>

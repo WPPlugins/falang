@@ -529,7 +529,7 @@ class Falang_Admin extends Falang_Rewrite
      */
     public function handle_language_actions($action)
     {
-        $falangModel = new \Falang\Model\Falang_Model();
+        $falangModel = $this->model;
 
         switch ($action) {
             case 'add':
@@ -1062,8 +1062,8 @@ class Falang_Admin extends Falang_Rewrite
                 $options['debug_admin'] = (isset($_POST['debug_admin']) && $_POST['debug_admin']) ? $_POST['debug_admin'] : '';
                 $options['delete_trans_on_uninstall'] = (isset($_POST['delete_trans_on_uninstall']) && $_POST['delete_trans_on_uninstall']) ? $_POST['delete_trans_on_uninstall'] : '';
 
-//				$options['azure_key'] = (isset($_POST['azure_key']) && $_POST['azure_key']) ? $_POST['azure_key'] : '';
-
+                $options['flag_width'] = (isset($_POST['flag_width']) && $_POST['flag_width']) ? intval($_POST['flag_width']) : intval('16');//default width 16
+                $options['flag_height'] = (isset($_POST['flag_height']) && $_POST['flag_height']) ? intval($_POST['flag_height']) : intval('11');//default height 11
 
                 update_option($this->model->option_name, $options);
                 return true;
@@ -2699,14 +2699,19 @@ class Falang_Admin extends Falang_Rewrite
      * keep <p> tags in Falang & Classic editor
      *
      * @from 1.3.5
+     * @update 1.3.20 keep nbsp and shy
      */
     function tags_tinymce_fix($init)
     {
-        // don't remove redundant BR
-        $init['remove_redundant_brs'] = false;
-        $init['wpautop'] = false;
+        $init['remove_redundant_brs'] = false;// don't remove redundant BR
+        $init['wpautop'] = true;//wpautop = yes
         $init['indent'] = true;
         $init['tadv_noautop'] = true;
+        $init['forced_root_block'] = false;//no p tags around the whole block
+        $init['entities'] .= ',160,nbsp,173,shy'; //keep nbsp and shy
+        $init['entity_encoding'] = 'named';
+        $init['remove_linebreaks'] = false;
+        $init['convert_newlines_to_brs'] = false;// don't convert newline characters to br tags
 
         return $init;
     }

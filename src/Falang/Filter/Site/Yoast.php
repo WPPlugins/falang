@@ -47,6 +47,7 @@ class Yoast {
 
     /*
      * @since 1.3.15  $data['@type'] is no more an array
+     * @since 1.3.20 check $data['publisher']
      */
     public function wpseo_schema_url($data){
         if (Falang()->is_default() ) return $data;
@@ -64,7 +65,9 @@ class Yoast {
         }
         elseif ($data['@type']=='WebSite'){
 
-            $data['publisher']['@id']=str_replace($home_default, $home_url,$data['publisher']['@id']);
+            if (isset($data['publisher'])){
+                $data['publisher']['@id']=str_replace($home_default, $home_url,$data['publisher']['@id']);
+            }
             $data['potentialAction'][0]['target']=str_replace($home_default, $home_url,$data['potentialAction'][0]['target']);
         }
 

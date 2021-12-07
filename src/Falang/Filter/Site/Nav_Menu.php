@@ -37,26 +37,36 @@ class Nav_Menu  {
 	 * Format a language switcher menu item title based on options
 	 *
 	 * @since 1.2.3
+     * @since 1.3.20 change signature use $language directly
 	 *
-	 * @param string $flag    Formatted flag
-	 * @param string $name    Language name
+	 * @param array $language
 	 * @param array  $options Language switcher options
 	 * @return string Formatted menu item title
 	 */
-	protected function get_item_title( $flag, $name, $options ) {
+	protected function get_item_title( $language, $options ) {
 		if ( $options['display_flags'] ) {
-			$file = FALANG_DIR.'/flags/' . $flag . '.png';
-			if ( ! empty($flag ) && file_exists( $file) ) {
-				$flag_url = plugins_url( 'flags/'.$flag . '.png', FALANG_FILE );
-				$flag_img = '<img src="'.$flag_url.'" alt="'.$name.'"/>';
-			}
+            $flag_url = '';
+            $width = Falang()->get_model()->get_option('flag_width', '16');
+            $height = Falang()->get_model()->get_option('flag_height', '11');
+            //use custom flag if define
+            if (isset($language['custom_flag']) && !empty($language['custom_flag'])) {
+                $flag_url = $language['custom_flag'];
+            } else {
+                $file = FALANG_DIR . '/flags/' . $language['flag'] . '.png';
+                if (!empty($language['flag']) && file_exists($file)) {
+                    $flag_url = plugins_url('flags/' . $language['flag'] . '.png', FALANG_FILE);
+                }
+            }
+
+            $flag_img = '<img src="'.$flag_url.'" alt="'.$language['title'].'" width="'.$width.'" height="'.$height.'" />';
+
 			if ( $options['display_names'] ) {
-				$title = sprintf( '%1$s<span style="margin-%2$s:0.3em;">%3$s</span>', $flag_img, is_rtl() ? 'right' : 'left', esc_html( $name ) );
+				$title = sprintf( '%1$s<span style="margin-%2$s:0.3em;">%3$s</span>', $flag_img, is_rtl() ? 'right' : 'left', esc_html( $language['title'] ) );
 			} else {
 				$title = $flag_img;
 			}
 		} else {
-			$title = esc_html( $name );
+			$title = esc_html( $language['title'] );
 		}
 		return $title;
 	}
@@ -95,8 +105,8 @@ class Nav_Menu  {
 				// parent item for dropdown
 				if ( ! empty( $options['dropdown'] ) ) {
 					$current_language = Falang()->get_current_language();
-					$name = $current_language->name;
-					$item->title = $this->get_item_title( $current_language->flag_code, $name, $options );
+var_dump($current_language);
+					$item->title = $this->get_item_title($current_language, $options );
 					$item->attr_title = '';
 					$item->classes = array( 'falang-parent-menu-item' );
 					$new_items[] = $item;
@@ -106,7 +116,7 @@ class Nav_Menu  {
 				foreach ( $the_languages as $lang ) {
 					$lang_item = clone $item;
 					$lang_item->ID = $lang_item->ID . '-' . $lang['slug']; // A unique ID
-					$lang_item->title = $this->get_item_title( $lang['flag'], $lang['title'], $options );
+					$lang_item->title = $this->get_item_title( $lang, $options );
 					$lang_item->attr_title = '';
 					$lang_item->url = $lang['href'];
 					$lang_item->lang = $lang['locale']; // Save this for use in nav_menu_link_attributes

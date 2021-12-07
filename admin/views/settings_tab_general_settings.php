@@ -27,6 +27,16 @@
 		</td>
 	</tr>
     <tr>
+        <th><?php _e('Flags size', 'falang'); ?></th>
+        <td>
+            <label>
+                <input type="text" name="flag_width" size="2" value="<?php echo $falang_model->get_option('flag_width','16'); ?>" /><span>&nbsp;x&nbsp;</span>
+                <input type="text" name="flag_height" size="2" value="<?php echo $falang_model->get_option('flag_height','11'); ?>" />
+                <?php _e('Customize flags size (default 16x11)', 'falang'); ?>
+            </label>
+        </td>
+    </tr>
+    <tr>
         <th><?php _e('Translation Service', 'falang'); ?></th>
         <td>
             <label>

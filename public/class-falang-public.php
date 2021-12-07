@@ -1283,11 +1283,15 @@ class Falang_Public extends Falang_Rewrite{
 	 * Print language switch
 	 *
 	 * hook for 'falang_print_language_switch'
-	 *
+     * @since 1.3.20 add width an height and custom flags
+     *
 	 * @from 1.0
 	 */
 	public function print_language_switch($context = null) {
 		$languages = $this->model->get_languages_list();
+		$width = $this->model->get_option('flag_width','16');
+        $height = $this->model->get_option('flag_height','11');
+
 		if (has_action('print_custom_language_switch')) {
 
 			/**
@@ -1314,36 +1318,37 @@ class Falang_Public extends Falang_Rewrite{
 					$class[] = ' current';
 				}
 
+                //use custom flag if define
+                if (isset($language->custom_flag) && !empty($language->custom_flag)) {
+                    $flag_url = $language->custom_flag;
+                }else {
+                    $file = FALANG_DIR . '/flags/' . $language->flag_code . '.png';
+                    if (!empty($language->flag_code) && file_exists($file)) {
+                        $flag_url = plugins_url('flags/' . $language->flag_code . '.png', FALANG_FILE);
+                    }
+                }
 
-				$file = FALANG_DIR.'/flags/' . $language->flag_code . '.png';
-				if ( ! empty( $language->flag_code ) && file_exists( $file) ) {
-					$flag_url = plugins_url( 'flags/'.$language->flag_code . '.png', FALANG_FILE );
-				}
 
 				/**
 				 * Filter language name
 				 *
 				 * @from 1.2
+                 * @since 1.3.20 add witdh and heigh add language filter name
 				 *
 				 * @param string language name
 				 * @param WP_Post language custom post
 				 */
 				//display flag
 				$output .= sprintf(
-					'<li><a class="%1$s" href="%2$s"><img src="%3$s" alt="%4$s"/>%5$s</a></li>',
+					'<li><a class="%1$s" href="%2$s"><img src="%3$s" alt="%4$s" width="%5$spx" height="%6$spx" />%7$s</a></li>',
 					implode(" ", $class),
 					$this->get_translated_url($language),
 					$flag_url,
-					$language->name,
-					'');
+                    $width,
+                    $height,
+                    apply_filters('falang_language_name', $language->name, $language),
 
-				//display language name
-//				$output .= sprintf('<li class="%s%s"><a href="%s">%s</a></li>',
-//					$language->name,
-//					($this->is_default($language) ? ' current' : ''),
-//					$this->get_translated_url($language),
-//					apply_filters('falang_language_name', $language->name, $language)
-//				);
+					'');
 
 			}
 
