@@ -76,6 +76,7 @@ class Nav_Menu  {
 	 * take care to menu_order as it is used later in wp_nav_menu
 	 *
 	 * @since 1.3.1
+     * @since 1.3.21 use a language array for dropdown
 	 *
 	 * @param array $items menu items
 	 * @return array modified items
@@ -101,12 +102,15 @@ class Nav_Menu  {
 				$switcher = new Language_Switcher();
 				$args = array_merge( array( 'raw' => 1 ), $options );
 				$the_languages = $switcher->get_links($options['hide_current']);
-
 				// parent item for dropdown
 				if ( ! empty( $options['dropdown'] ) ) {
 					$current_language = Falang()->get_current_language();
-var_dump($current_language);
-					$item->title = $this->get_item_title($current_language, $options );
+					$array_language = array('title' => $current_language->name,
+                        'custom_flag' => $current_language->custom_flag,
+                        'flag' => $current_language->flag_code
+                        );
+
+					$item->title = $this->get_item_title($array_language, $options );
 					$item->attr_title = '';
 					$item->classes = array( 'falang-parent-menu-item' );
 					$new_items[] = $item;

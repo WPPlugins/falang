@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.3.20
+Stable tag: 1.3.21
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,19 +82,9 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.20 (07/12/2021) =
-- fix editor source and destination behavior when switching between visual and text view
-  • &nbsp; and &shy; preserved
-  • non-breaking-dash (nbh) functions and is preserved if using numeric (&#8209;)
-  • no root block <p> tags added
-  • no <br> tags to paragraph conversion
-- added option to upload/delete custom flags
-- fix "Show slug for main language" causes WP theme editor to not save
-- new option to specify width and height of flags and custom flags upload
-- add new languages flags
-- fix Yoast notice
-- fix permalink when a new language is added.
-- fix notice on add language
+= 1.3.21 (09/12/2021)
+* fix error on dropdown language list
+* fix notice on language widget (backend)
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

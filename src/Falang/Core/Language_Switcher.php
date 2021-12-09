@@ -124,11 +124,26 @@ class Language_Switcher {
 		}
 	}
 
+    /**
+     * Get widget link
+     *
+     * @since 1.0
+     * @since 1.3.20 fix notice on admin display widget
+     *
+     * @param array $items menu items
+     * @return array modified items
+     */
+
 	public function get_links($hide_current = false) {
 		global $post;
 		$links = array();
-        $falang_post = new Post($post->ID);
-        $falang_post_locale = $falang_post->get_post_locale();
+		//widget backend edtion don't hae real post
+		if (isset($post->ID)){
+            $falang_post = new Post($post->ID);
+            $falang_post_locale = $falang_post->get_post_locale();
+        } else {
+            $falang_post_locale = 'all';//fix false local
+        }
 
 		//TODO Add filtering by publised langauge
 		$languages = Falang()->get_model()->get_languages_list();
