@@ -9,7 +9,7 @@ $falang_model = $this->model;
 		<td>
 			<?php
 			$falang_post = new \Falang\Core\Post();
-			$falang_taxonomy = new \Falang\Core\Taxonomy(null, $this->model);
+			$falang_taxonomy = new \Falang\Core\Taxonomy();
 			$cpts = get_post_types(array(
 			), 'objects' );
 			?>

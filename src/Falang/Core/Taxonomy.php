@@ -25,23 +25,25 @@ class Taxonomy {
 	var $term_id;
 	var $metakey;
 
-	var $model = null;
-
-
-	public function __construct($term_id = null,Falang_Model $model){
+    /**
+     * Constructor
+     *
+     * @from 1.0
+     * @since 1.3.22 change constructor signaure
+     *
+     * @return mixed
+     */
+	public function __construct($term_id = null){
 		$this->options = get_option($this->option_name);
-		$this->model = $model;
 		if ($term_id){
 			$this->metakey = get_term_meta($term_id);
 		}
-
-
 	}
 
 	/**
 	 * Get taxonomies options for translation.
 	 *
-	 * @from 2.0
+	 * @from 1.0
 	 *
 	 * @return mixed
 	 */
@@ -169,8 +171,7 @@ class Taxonomy {
 	public function query_taxonomy_metakeys($taxonomy) {
 		global $wpdb;
 
-
-		$languages = $this->model->get_available_locales(array('exclude' => 'all'));
+		$languages = Falang()->get_model()->get_available_locales(array('exclude' => 'all'));
 
 		foreach ($languages as $language) {
 
@@ -242,11 +243,11 @@ class Taxonomy {
 
 		if (empty($language)) {
 
-			$language = $this->model->get_default_language();
+			$language = Falang()->get_model()->get_default_language();
 
 		}
 
-		$translations = $this->model->get_option('translations', array());
+		$translations = Falang()->get_model()->get_option('translations', array());
 
 		if ($language && isset($translations['taxonomy'][$original_taxonomy][$language->locale]) && $translations['taxonomy'][$original_taxonomy][$language->locale]) {
 
@@ -301,7 +302,7 @@ class Taxonomy {
 
 		if (empty($language)) {
 
-			$language = $this->model->get_default_language();
+			$language = Falang()->get_model()->get_default_language();
 
 		}
 

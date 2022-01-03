@@ -46,7 +46,7 @@ if ($_menu_item_type === 'post_type') {
 
 } else if ($_menu_item_type === 'taxonomy') {
 
-    $falang_taxo = new \Falang\Core\Taxonomy(null,$falang_model);
+    $falang_taxo = new \Falang\Core\Taxonomy();
 
 	$_menu_item_object_id = get_post_meta($falang_original_post_id, '_menu_item_object_id', true);
 	$_menu_item_object = get_post_meta($falang_original_post_id, '_menu_item_object', true);

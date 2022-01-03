@@ -11,7 +11,7 @@
  */
 
 $languages = $this->model->get_languages_list();
-$falang_taxonomy = new \Falang\Core\Taxonomy( null, $this->model );
+$falang_taxonomy = new \Falang\Core\Taxonomy();
 ?>
 <tr>
 	<th><h2><?php echo __('Translations', 'falang'); ?></h2></th>

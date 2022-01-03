@@ -14,6 +14,7 @@ use Falang\Core\Falang_Rewrite;
 use Falang\Core\Language;
 use Falang\Core\Falang_Mo;
 use Falang\Core\Cache;
+use Falang\Core\Language_Switcher;
 
 /**
  * The public-facing functionality of the plugin.
@@ -196,6 +197,9 @@ class Falang_Public extends Falang_Rewrite{
 
 		//add shortcode
 		add_shortcode('falang',array($this,'shortcode_falang'));
+        //add shortcode falang
+        add_shortcode( 'falangsw', array($this,'shortcode_falang_switcher') );
+
 
 		/**
 		 * Hook called after initializing most hooks and filters
@@ -276,7 +280,7 @@ class Falang_Public extends Falang_Rewrite{
 		global $wp_rewrite;
 
 		$falang_post = new \Falang\Core\Post();
-		$falang_taxo = new \Falang\Core\Taxonomy(null,$this->model);
+		$falang_taxo = new \Falang\Core\Taxonomy();
 
 		if (isset($query_vars['falang_page']) || isset($query_vars['pagename']) || isset($query_vars['name'])) { // -> page, post or custom post type
 
@@ -728,7 +732,7 @@ class Falang_Public extends Falang_Rewrite{
 		));
 
 		if ($term) {
-			$falang_taxo = new \Falang\Core\Taxonomy(null,$this->model);
+			$falang_taxo = new \Falang\Core\Taxonomy();
 
 			if ($falang_taxo->is_taxonomy_translatable($term->taxonomy) && get_term_meta($term->term_id, $this->get_prefix($this->current_language->locale) . 'slug', true)) {
 
@@ -1054,6 +1058,7 @@ class Falang_Public extends Falang_Rewrite{
 	 * @from 1.0
      * @since 1.3.6 fix get_post_meta without key
      *              improve get_post_meta performance
+     * @since 1.3.22 fix meta translation (view in wc _thumbnail translation
 	 */
 	public function translate_meta_data($null, $object_id, $meta_key, $single) {
 		static $disable = false;
@@ -1072,38 +1077,35 @@ class Falang_Public extends Falang_Rewrite{
 			if (!$meta_key) { // meta_key is not defined -> more work
 
 				$disable = true;
-                remove_filter( 'get_post_metadata', array($this, 'translate_meta_data'), 10 );
+
 				$meta_vals = get_post_meta($object_id);
-                add_filter('get_post_metadata', array($this, 'translate_meta_data'), 10, 4);
 
 				foreach ($meta_vals as $key => $val) {
 
 					if (in_array($key, $falang_post->get_post_type_metakeys($object->post_type))) {
 
-						$meta_val = $falang_post->get_post_meta_translation($object, $key, $single,$this->current_language);
+                        $meta_val = $falang_post->get_post_meta_translation($object, $key, $single, $this->current_language);
 
-						/**
-						 * Filter whether an empty translation inherit original value
-						 *
-						 * @from 1.4.5
-						 *
-						 * @param mixed $meta_value
-						 * @param string $meta_key
-						 * @param int $object_id
-						 */
-						if (apply_filters('falang_postmeta_override', $meta_val, $key, $object_id)) {
+                        /**
+                         * Filter whether an empty translation inherit original value
+                         *
+                         * @from 1.0
+                         *
+                         * @param mixed $meta_value
+                         * @param string $meta_key
+                         * @param int $object_id
+                         */
+                        if (apply_filters('falang_postmeta_override', $meta_val, $key, $object_id)) {
 
-							$meta_vals[$key] = is_array($val) ? array($meta_val) : $meta_val;
+                            $meta_vals[$key] = $meta_val;
 
-						}
-					} else {
-                        $meta_vals[$key] = $val;
+                        }
                     }
 				}
 
 				$disable = false;
 
-				return ($single && is_array($meta_vals)) ? array($meta_vals) : $meta_vals;
+                return $meta_vals;
 
 			} else if (in_array($meta_key, $falang_post->get_post_type_metakeys($object->post_type))) { // -> just one key
 
@@ -1131,7 +1133,7 @@ class Falang_Public extends Falang_Rewrite{
 	 */
 	public function translate_menu_nav_item($menu_item) {
 		$falang_post = new \Falang\Core\Post();
-		$falang_taxo = new \Falang\Core\Taxonomy(null,$this->model);
+		$falang_taxo = new \Falang\Core\Taxonomy();
 
 		if ($menu_item->type == 'post_type') {
 
@@ -1467,7 +1469,7 @@ class Falang_Public extends Falang_Rewrite{
 	 * @from 1.0
 	 */
 	public function translate_term($term, $language = null) {
-		$falang_taxo = new \Falang\Core\Taxonomy(null,$this->model);
+		$falang_taxo = new \Falang\Core\Taxonomy();
 
 		if (empty($language)) {
 
@@ -1657,7 +1659,7 @@ class Falang_Public extends Falang_Rewrite{
 	 */
 	public function is_taxonomy_translatable($taxonomy) {
 		//TODO not the right place put it in core
-		$falang_taxonomy = new \Falang\Core\Taxonomy( null, $this->model );
+		$falang_taxonomy = new \Falang\Core\Taxonomy();
 		return $falang_taxonomy->is_taxonomy_translatable($taxonomy);
 	}
 
@@ -2026,7 +2028,7 @@ class Falang_Public extends Falang_Rewrite{
 	 */
 	public function translate_term_link($termlink, $term, $taxonomy) {
 		global $wp_rewrite;
-		$falang_taxo = new \Falang\Core\Taxonomy(null,$this->model);
+		$falang_taxo = new \Falang\Core\Taxonomy();
 
 		if (get_option('permalink_structure') && $falang_taxo->is_taxonomy_translatable($taxonomy)) {
 
@@ -2412,7 +2414,7 @@ class Falang_Public extends Falang_Rewrite{
 	 * @return string
 	 */
 	public function get_term_field_translation($term, $taxonomy, $field, $language = null) {
-		$falang_taxo = new \Falang\Core\Taxonomy(null,$this->model);
+		$falang_taxo = new \Falang\Core\Taxonomy();
 
 		if (empty($language)) {
 
@@ -2473,7 +2475,7 @@ class Falang_Public extends Falang_Rewrite{
 		if ($taxonomy == 'language' || $taxonomy == 'term_language'){return $term;}
 
 		//TODO remove this object creation
-		$falang_taxo = new \Falang\Core\Taxonomy(null,$this->model);
+		$falang_taxo = new \Falang\Core\Taxonomy();
 
 		if (!$this->is_default() && $falang_taxo->is_taxonomy_translatable($taxonomy)) {
             //TODO use $this->get_current_language()
@@ -2495,7 +2497,7 @@ class Falang_Public extends Falang_Rewrite{
 	 */
 	public function translate_post_terms($terms, $post_id, $taxonomy) {
 		//TODO remove this object creation
-		$falang_taxo = new \Falang\Core\Taxonomy(null,$this->model);
+		$falang_taxo = new \Falang\Core\Taxonomy();
 
 		if (!$this->is_default() && $falang_taxo->is_taxonomy_translatable($taxonomy)) {
 
@@ -2812,6 +2814,27 @@ class Falang_Public extends Falang_Rewrite{
 		}
 		return $output;
 	}
+
+    /**
+     * Display the switcher by shortcode
+     * [falangsw]
+     *
+     * @since 1.3.22
+     */
+    public function shortcode_falang_switcher($atts){
+
+        $default = array(
+            'dropdown' => 0,
+            'display_name' => 1,
+            'display_flags' => 0,
+            'hide_current' => 0,
+            'echo' => true,//why ? it's stupid
+        );
+        $attr = shortcode_atts( $default,$atts );
+        $lswitcher = new Language_Switcher($attr);
+        $lswitcher->display_switcher();
+    }
+
 
     /**
      *	Translate attachment caption wp_get_attachment_caption

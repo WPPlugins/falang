@@ -7,7 +7,7 @@ use Falang\Factory\TranslatorFactory;
 
 //falang_id is the term_id
 //TODO need to user term or taxo more clearly
-$core_taxonomy = new \Falang\Core\Taxonomy($falang_id,$this->model);
+$core_taxonomy = new \Falang\Core\Taxonomy($falang_id);
 $original_term = get_term($falang_id);
 $target_language = $this->model->get_language_by_locale($falang_target_language_locale);
 

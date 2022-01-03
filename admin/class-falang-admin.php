@@ -1026,7 +1026,7 @@ class Falang_Admin extends Falang_Rewrite
 
                 }
 
-                $falang_tax = new \Falang\Core\Taxonomy(null, $this->model);
+                $falang_tax = new \Falang\Core\Taxonomy();
 
                 $taxonomies_options = $falang_tax->get_taxonomies_options();
                 $taxonomy_objs = get_taxonomies(array('show_ui' => true), 'objects');
@@ -1160,7 +1160,7 @@ class Falang_Admin extends Falang_Rewrite
             } else if (isset($_POST['falang_taxonomy_option'], $_POST['taxonomy']) && wp_verify_nonce($_POST['falang_taxonomy_option'], 'falang_action')) {
 
                 $taxonomy = esc_attr($_POST['taxonomy']);
-                $Taxonomy = new \Falang\Core\Taxonomy(null, $this->model);
+                $Taxonomy = new \Falang\Core\Taxonomy();
 
                 if ($Taxonomy->is_taxonomy_translatable($taxonomy)) {
 
@@ -1240,7 +1240,7 @@ class Falang_Admin extends Falang_Rewrite
     {
 
         $taxonomy = empty($_POST['taxonomy']) ? '' : $_POST['taxonomy'];
-        $falang_taxonomy = new \Falang\Core\Taxonomy(null, $this->model);
+        $falang_taxonomy = new \Falang\Core\Taxonomy();
 
         if (isset($_POST['falang_term_nonce'])
             && wp_verify_nonce($_POST['falang_term_nonce'], 'falang_action')
@@ -1556,7 +1556,7 @@ class Falang_Admin extends Falang_Rewrite
         ) {
 
             //get translatable field
-            $falang_taxonomy = new \Falang\Core\Taxonomy(null, $this->model);
+            $falang_taxonomy = new \Falang\Core\Taxonomy();
             //TODO get the list of all field not only the enabled
             $taxonomy_fields = $falang_taxonomy->get_taxonomy_fields($taxonomy);
             //add published to the list of $taxonomy fields
@@ -1896,7 +1896,7 @@ class Falang_Admin extends Falang_Rewrite
     public function ajax_settings_taxonmy_options()
     {
         if (isset($_GET['taxonomy'])) {
-            $falang_taxonomy = new Falang\Core\Taxonomy(null, $this->model);
+            $falang_taxonomy = new Falang\Core\Taxonomy();
 
             $taxonomy = sanitize_key($_GET['taxonomy']);
             $taxonomy_obj = get_taxonomy($taxonomy);
@@ -1928,7 +1928,7 @@ class Falang_Admin extends Falang_Rewrite
 
         $id = empty($_GET['id']) ? '' : intval($_GET['id']);
         $language = empty($_GET['language']) ? '' : sanitize_html_class($_GET['language']); //locale
-        $falang_taxonomy = new \Falang\Core\Taxonomy(null, $this->model);
+        $falang_taxonomy = new \Falang\Core\Taxonomy();
 
         $taxonomy_fields = $falang_taxonomy->get_taxonomy_fields($taxonomy);
 
@@ -2571,7 +2571,7 @@ class Falang_Admin extends Falang_Rewrite
     {
 
         $current_screen = get_current_screen();
-        $taxonomy = new \Falang\Core\Taxonomy(null, $this->model);
+        $taxonomy = new \Falang\Core\Taxonomy();
 
         if ($this->model->get_languages_list() && isset($current_screen->taxonomy) && $taxonomy->is_taxonomy_translatable($current_screen->taxonomy)) {
 

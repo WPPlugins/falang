@@ -213,7 +213,7 @@ class Falang_Rewrite extends  Falang_Core {
 	 */
 	public function register_taxonomy_args($args, $taxonomy) {
 
-		$falang_taxonomy = new Taxonomy(null,$this->model);
+		$falang_taxonomy = new Taxonomy();
 
 		if ($falang_taxonomy->is_taxonomy_translatable($taxonomy) && (!isset($args['rewrite']) || $args['rewrite'] !== false) && get_option('permalink_structure') != '') {
 
@@ -251,7 +251,7 @@ class Falang_Rewrite extends  Falang_Core {
 	 */
 	public function registered_taxonomy($taxonomy, $object_type, $taxonomy_obj) {
 		global $wp, $wp_taxonomies;
-		$falang_taxo = new Taxonomy(null,$this->model);
+		$falang_taxo = new Taxonomy();
 
 		if (isset($this->rewritable_taxonomies[$taxonomy])) {
 

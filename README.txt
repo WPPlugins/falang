@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.8
 Requires PHP: 5.6
-Stable tag: 1.3.21
+Stable tag: 1.3.22
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,9 +82,14 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.21 (09/12/2021)
-* fix error on dropdown language list
-* fix notice on language widget (backend)
+= 1.3.22 (03/01/2022) =
+* fix notice on dropdown language list
+* add falangsw shortcode to add language switcher by shortcode
+* display_names option rename to display_name (both exist)
+* fix meta translation bug
+* change Taxonomy constructor signature
+* php8 compatible
+
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

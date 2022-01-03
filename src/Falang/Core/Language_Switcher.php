@@ -22,7 +22,6 @@ class Language_Switcher {
 	 */
 	public function __construct( $params = '' ) {
 		$this->params = $params;
-		add_shortcode( 'falangsw', 'falang_language_switcher' );
 	}
 
 	/**
@@ -38,7 +37,7 @@ class Language_Switcher {
 	public static function get_switcher_options( $type = 'widget', $key = 'string' ) {
 		$options = array(
 			'dropdown'               => array( 'string' => __( 'Displays as a dropdown', 'falang' ), 'default' => 0 ),
-			'display_names'             => array( 'string' => __( 'Displays language names', 'falang' ), 'default' => 1 ),
+			'display_name'             => array( 'string' => __( 'Displays language names', 'falang' ), 'default' => 1 ),
 			'display_flags'             => array( 'string' => __( 'Displays flags', 'falang' ), 'default' => 0 ),
 			'hide_current'           => array( 'string' => __( 'Hides the current language', 'falang' ), 'default' => 0 ),
 		);

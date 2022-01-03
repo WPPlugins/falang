@@ -43,7 +43,7 @@ jQuery( document ).ready(
 							);
 							$( this ).append( h ); // phpcs:ignore WordPressVIPMinimum.JS.HTMLExecutingFunctions.append
 
-							ids = Array( 'hide_current', 'display_flags', 'display_names', 'dropdown' ); // reverse order
+							ids = Array( 'hide_current', 'display_flags', 'display_name', 'dropdown' ); // reverse order
 
 							// add the fields
 							for ( var i = 0, idsLength = ids.length; i < idsLength; i++ ) {

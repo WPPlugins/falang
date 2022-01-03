@@ -130,7 +130,7 @@ class Nav_Menu {
 		if ( current_user_can( 'edit_theme_options' ) ) {
 			check_admin_referer( 'update-nav_menu', 'update-nav-menu-nonce' );
 
-			$options = array( 'hide_current' => 0, 'display_flags' => 0, 'display_names' => 1, 'dropdown' => 0 ); // Default values
+			$options = array( 'hide_current' => 0, 'display_flags' => 0, 'display_name' => 1, 'dropdown' => 0 ); // Default values
 			// Our jQuery form has not been displayed
 			if ( empty( $_POST['menu-item-falang-detect'][ $menu_item_db_id ] ) ) {
 				if ( ! get_post_meta( $menu_item_db_id, '_falang_menu_item', true ) ) { // Our options were never saved

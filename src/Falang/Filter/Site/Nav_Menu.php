@@ -60,7 +60,7 @@ class Nav_Menu  {
 
             $flag_img = '<img src="'.$flag_url.'" alt="'.$language['title'].'" width="'.$width.'" height="'.$height.'" />';
 
-			if ( $options['display_names'] ) {
+			if ( isset($options['display_name']) && $options['display_name'] ) {
 				$title = sprintf( '%1$s<span style="margin-%2$s:0.3em;">%3$s</span>', $flag_img, is_rtl() ? 'right' : 'left', esc_html( $language['title'] ) );
 			} else {
 				$title = $flag_img;
@@ -106,7 +106,7 @@ class Nav_Menu  {
 				if ( ! empty( $options['dropdown'] ) ) {
 					$current_language = Falang()->get_current_language();
 					$array_language = array('title' => $current_language->name,
-                        'custom_flag' => $current_language->custom_flag,
+                        'custom_flag' => isset($current_language->custom_flag)?$current_language->custom_flag:'',
                         'flag' => $current_language->flag_code
                         );
 

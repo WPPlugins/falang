@@ -1,4 +1,8 @@
-= 1.3.20 (07/12/2021)
+= 1.3.21 (09/12/2021) =
+* fix error on dropdown language list
+* fix notice on language widget (backend)
+
+= 1.3.20 (07/12/2021) =
 * fix editor source and destination behavior when switching between visual and text view
     * shy and nbsp are preserved
     * non-breaking-dash (nbh) functions and is preserved if using numeric (# 8209)

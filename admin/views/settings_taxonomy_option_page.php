@@ -1,6 +1,6 @@
 <?php
 $falang_model = new \Falang\Model\Falang_Model();
-$taxonomy = new \Falang\Core\Taxonomy(null,$falang_model);
+$taxonomy = new \Falang\Core\Taxonomy();
 
 ?>
 <html>

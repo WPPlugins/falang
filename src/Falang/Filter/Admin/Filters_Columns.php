@@ -22,7 +22,7 @@ class Filters_Columns extends Filters {
 		parent::__construct($falang);
 
 		// Adds the language column in the 'Categories' and 'Post Tags' tables.
-		$falang_taxonomy = new \Falang\Core\Taxonomy( null, Falang()->get_model() );
+		$falang_taxonomy = new \Falang\Core\Taxonomy();
 		$taxonomy_objs      = get_taxonomies( array( 'show_ui' => true ), 'objects' );
 		foreach ( $taxonomy_objs as $taxonomy_obj ) {
 			if ($falang_taxonomy->is_taxonomy_translatable( $taxonomy_obj->name )){
