@@ -27,7 +27,12 @@ class TranslatorDefault {
 	public function languageCodeToISO ($language){
 		$l = strtolower($language);
 		$l = str_replace('_','-',$l);//language $key use - locale use _
-		return TranslatorDefault::$languageCodeInISO[$l];
+
+        if (isset(TranslatorDefault::$languageCodeInISO[$l])){
+            return TranslatorDefault::$languageCodeInISO[$l];
+        } else {
+            return '';
+        }
 	}
 
 	public function getDefaultLanguage(){
@@ -35,10 +40,11 @@ class TranslatorDefault {
 	}
 
 	public function addServiceLanguage($key,$value){
+	   unset(self::$languageCodeInISO[$key]) ;
 	   self::$languageCodeInISO += [$key => $value];
     }
 
-	static private $languageCodeInISO = array (
+	static public $languageCodeInISO = array (
         'af-za' => 'AF',	// Afrikaans
         'sq-al' => 'AL', 	// Albanian
         'ar-aa' => 'AR', 	// Arabic unitag

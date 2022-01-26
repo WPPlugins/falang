@@ -619,3 +619,131 @@ div.falang-notice .falang-message-content p.submit {
 
 
 /* end TEST new size flag images backend */
+
+/* notices for extra plugin*/
+.falang-notice::before {
+    display: block;
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -1px;
+    bottom: -1px;
+    width: 4px;
+    background-color: #0a4b78;
+}
+
+.falang-notice {
+    position: relative;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    font-family: Roboto,Arial,Helvetica,Verdana,sans-serif;
+    border: 1px solid #0a4b78;
+    border-inline-start-width: 4px;
+    margin: 5px 20px 5px 2px;
+}
+
+.falang-notice__dismiss::before {
+    font-family: 'dashicons';
+    display: inline-block;
+    vertical-align: bottom;
+    content: "\f153";
+    color: #0a4b78;
+    width: 20px;
+    -webkit-border-radius: 20px;
+    border-radius: 20px;
+    speak: none;
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.falang-notice__dismiss {
+    height: 20px;
+    line-height: 20px;
+    font-size: .8125rem;
+    text-align: center;
+    background: none;
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 10px;
+    border: none;
+    margin: 0;
+    padding: 9px;
+    cursor: pointer;
+    font-style: normal;
+}
+
+.falang-notice p + .falang-notice__actions {
+    margin-top: 1rem;
+}
+
+.falang-notice__aside {
+    overflow: hidden;
+    width: 100px;
+    text-align: center;
+    padding-top: 15px;
+    -webkit-box-flex: 0;
+    -ms-flex-positive: 0;
+    flex-grow: 0;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+}
+
+.falang-notice__icon-wrapper{
+    margin-right: 16px;
+    -webkit-box-flex: 0;
+    flex: 0 0 80px;
+    display: -webkit-box;
+    display: flex;
+    -webkit-box-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    justify-content: center;
+}
+
+.flang-notice__icon-wrapper {
+    display: inline-block;
+    font-size: .625rem;
+    max-height: 1.5rem;
+    width: 1.5rem;
+    line-height: 1.5rem;
+    -webkit-border-radius: 100px;
+    border-radius: 100px;
+    background: #93003c;
+    color: #fff;
+}
+
+.falang-notice__icon-wrapper i{
+    background-repeat: no-repeat;
+    height: 80px;
+    width: 80px;
+}
+
+.falang-notice__icon-wrapper i.icon-falang {
+    background-image: url('../img/icon-80x80.png');
+}
+
+.falang-button.falang-button--cta {
+    border-color:red;
+    background-color: red;
+    color: #fff;
+}
+
+.falang-button.falang-button--info {
+    border-color:#2271b1;
+    background-color: #2271b1;
+    color: #fff;
+}
+
+.falang-notice__actions > a:not(:first-child) {
+    -webkit-margin-start: 8px;
+    margin-inline-start: 8px;
+}
+
+.falang-notice__actions > a i {
+    line-height: 1.2;
+    padding-right: 5px;
+}
+/* end notices for extra plugin*/

@@ -120,3 +120,21 @@ jQuery( document ).ready(function($) {
         return false;
     });
 });
+
+//add ajax hide notice system
+jQuery( document ).ready(function($) {
+    $('.falang-notice--dismissible').on('click', '.falang-notice__dismiss, .falang-notice-dismiss', function (event) {
+        event.preventDefault();
+        var $wrapperElm = $(this).closest('.falang-notice--dismissible');
+        $.post(ajaxurl, {
+            action: 'falang_set_admin_notice_viewed',
+            plugin_id: $wrapperElm.data('plugin_id'),
+            notice_id: $wrapperElm.data('notice_id')
+        });
+        $wrapperElm.fadeTo(100, 0, function () {
+            $wrapperElm.slideUp(100, function () {
+                $wrapperElm.remove();
+            });
+        });
+    });
+});

@@ -15,17 +15,17 @@ use WP_Query;
 class Falang_Rewrite extends  Falang_Core {
 
 	/**
-	 * @from 2.0
+	 * @from 1.0
 	 */
 	var $rewritable_post_types = array();
 
 	/**
-	 * @from 2.0
+	 * @from 1.0
 	 */
 	var $rewritable_taxonomies = array();
 
 	/**
-	 * @from 1.4.7
+	 * @from 1.0
 	 */
 	public function load() {
 
@@ -49,17 +49,17 @@ class Falang_Rewrite extends  Falang_Core {
 	 * Shortcut cpt rule generation
 	 *
 	 * @filter 'register_post_type_args'
-	 * @from 2.0
+	 * @from 1.0
 	 * @since 1.3.3 fix has_archive notice undefined.  change the get_option and add is_admin see -> WP_Post_Type::set_props()
      * @since 1.3.12 also activate when rewrite is not set
 	 */
 	public function register_post_type_args($args, $post_type) {
 		$falang_post= new Post();
 
-		if ($falang_post->is_post_type_translatable($post_type) && (!isset($args['rewrite']) || $args['rewrite'] !== false) && (is_admin() || get_option('permalink_structure'))) {
+		if ($falang_post->is_post_type_translatable($post_type) && (!isset($args['rewrite']) || $args['rewrite'] !== false) && get_option('permalink_structure') != '' ) {
 
 			// -> WP_Post_Type::set_props()
-			if ( ! is_array( $args['rewrite'] ) ) {
+            if (!isset($args['rewrite']) || !is_array( $args['rewrite'] ) ) {
 				$args['rewrite'] = array();
 			}
 			if ( empty( $args['rewrite']['slug'] ) ) {
@@ -99,7 +99,7 @@ class Falang_Rewrite extends  Falang_Core {
 	 * See WP_Post_Type::add_rewrite_rules()
 	 *
 	 * @hook 'registered_post_type'
-	 * @from 2.0
+	 * @from 1.0
 	 */
 	public function registered_post_type($post_type, $post_type_obj) {
 		global $wp_rewrite;
@@ -186,7 +186,7 @@ class Falang_Rewrite extends  Falang_Core {
 	 * Get ride of attachment rules: buggy and useless!
 	 *
 	 * @filter "{$permastructname}_rewrite_rules"
-	 * @from 2.0
+	 * @from 1.0
 	 */
 	public function drop_cpt_attachment_rules($rules) {
 

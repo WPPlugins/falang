@@ -13,6 +13,7 @@
 use Falang\Core\Falang_Rewrite;
 use Falang\Core\Falang_Core;
 use Falang\Core\Falang_Mo;
+use Falang\Core\Falang_Upgrade;
 use Falang\Core\FString;
 use Falang\Core\Walker_Dropdown;
 use Falang\Core\Admin_Notices;
@@ -67,6 +68,8 @@ class Falang_Admin extends Falang_Rewrite
     {
 
         parent::load();
+
+        add_action( 'upgrader_process_complete', array($this,'upgrader_process_complete'),10, 2);
 
         // register post types without UI not use for all (ex: menu)
 //		add_action('init', array($this, 'register_extra_post'), 20);
@@ -178,6 +181,8 @@ class Falang_Admin extends Falang_Rewrite
 
         add_action('wp_ajax_falang_language_ordering',  array(&$this, 'ajax_falang_language_ordering'));
 
+        //manage ajax admin notice dismiss
+        add_action( 'wp_ajax_falang_set_admin_notice_viewed', array( $this, 'ajax_set_admin_notice_viewed' ) );
 
     }
 
@@ -2764,5 +2769,41 @@ class Falang_Admin extends Falang_Rewrite
         $response->success = $success;
         $this->return_json($response);
         exit();
+    }
+
+    /**
+     * manage notice dismiss
+     * @since 1.3.23
+     *
+     * notice_id: notice name like rate_us_feedback
+     */
+    public function ajax_set_admin_notice_viewed()
+    {
+        $notice_id = empty($_POST['notice_id']) ? '' : $_POST['notice_id'];
+        $plugin_id = empty($_POST['plugin_id']) ? 'falang' : $_POST['plugin_id'];
+        // build response
+        $response = new stdClass();
+        $response->success = Admin_Notices::dismiss($notice_id,$plugin_id);
+        $this->return_json($response);
+        exit();
+
+    }
+
+    /**
+     * manage upgrade falang after the update
+     * @since 1.3.23
+     *
+     */
+    public function upgrader_process_complete($upgrader_object, $options)
+    {
+        if ($options['action'] == 'update' && $options['type'] == 'plugin') {
+            foreach ($options['plugins'] as $plugin) {
+                if ($plugin == 'falang/falang.php'){
+                    $falang_options = get_option('falang');
+                    $upgrade = new Falang_Upgrade($falang_options);
+                    $upgrade->upgrade();
+                }
+            }//end foreach
+        }
     }
 }

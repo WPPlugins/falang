@@ -3,9 +3,9 @@ Contributors: sbouey
 Donate link: www.faboba.com/falangw/
 Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
-Tested up to: 5.8
+Tested up to: 5.9
 Requires PHP: 5.6
-Stable tag: 1.3.22
+Stable tag: 1.3.23
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,14 +82,12 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.22 (03/01/2022) =
-* fix notice on dropdown language list
-* add falangsw shortcode to add language switcher by shortcode
-* display_names option rename to display_name (both exist)
-* fix meta translation bug
-* change Taxonomy constructor signature
-* php8 compatible
-
+= 1.3.23 (26/01/2022) =
+* new admin notice system
+* WordPress 5.9 compatible
+* update lingvanex language code
+* Fix translation page (hide title, slug, content, excerpt when not enabled for translation)
+* fix cpt rule generation notice
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

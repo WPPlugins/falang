@@ -14,37 +14,29 @@ class Admin_Notices {
 
 	/**
 	 * Stores notices.
-	 *
+	 * each notice need to have a notice_[notice_name] callback function
 	 * @var array
 	 */
-	private static $notices = array();
+	private static $notices = array('rate_us_feedback');
+	const ADMIN_NOTICES_NAME        = 'falang';
+	const ADMIN_NOTICES_KEY         = 'falang_dismissed_notices';
+	const ADMIN_NOTICES_KEY_DATE    = 'falang_dismissed_notices_date';//last notices dismissed date
+	const ADMIN_NOTICES_INSTALLED_TIME  = 'falang_installed_time';//store the time the notice was installed
+	const ADMIN_NOTICES_TIME        = 7*24*60*60 ;// 7*24*60*60;1 week between each notices debug: 5*60//;
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
 
-		add_action( 'admin_init', array( $this, 'hide_notice' ) );
-		add_action( 'admin_notices', array( $this, 'display_notices' ) );
+		add_action( 'admin_notices', array( $this, 'admin_notices' ) );
 
-	}
-
-	/**
-	 * Add a custom notice
-	 *
-	 * @since 1.2
-	 *
-	 * @param string $name Notice name
-	 * @param string $html Content of the notice
-	 */
-	public static function add_notice( $name, $html ) {
-		self::$notices[ $name ] = $html;
 	}
 
 	/**
 	 * Get custom notices
 	 *
-	 * @since 1.2
+	 * @since 1.0
 	 *
 	 * @return array
 	 */
@@ -54,98 +46,132 @@ class Admin_Notices {
 
 	/**
 	 * Stores a dismissed notice in database
+	 * use for Falang and all extra plugins
 	 *
-	 * @since 1.2
+	 * @since 1.1.23 add $plugin parameter
 	 *
 	 * @param string $notice
+	 * @param string $plugin
 	 */
-	public static function dismiss( $notice ) {
-		$dismissed = get_option( 'falang_dismissed_notices', array() );
+	public static function dismiss( $notice,$plugin = 'falang' ) {
+
+		$dismissed = get_option( $plugin.'_dismissed_notices', array() );
+		$result = false;
+		$dismissed_time = time();
 
 		if ( ! in_array( $notice, $dismissed ) ) {
 			$dismissed[] = $notice;
-			update_option( 'falang_dismissed_notices', array_unique( $dismissed ) );
+			update_option( $plugin.'_dismissed_notices', array_unique( $dismissed ) );
+			$result = true;
 		}
+		//alwasys update the date in case of display several time the same notice after the time is elpased.
+		update_option( $plugin.'_dismissed_notices_date',$dismissed_time);//set the last dismissed date
+
+		return $result;
+
+	}
+
+	/**
+	 * Get install time.
+	 *
+	 * Retrieve the time when Falang for Yootheme lite was installed.
+	 *
+	 * @since 1.3.23
+	 * @access public
+	 * @static
+	 *
+	 * @return int Unix timestamp when Falang for YOOtheme was installed.
+	 */
+	public function get_install_time() {
+		$installed_time = get_option( self::ADMIN_NOTICES_INSTALLED_TIME );
+
+		if ( ! $installed_time ) {
+			$installed_time = time();
+
+			update_option( self::ADMIN_NOTICES_INSTALLED_TIME, $installed_time );
+		}
+
+		return $installed_time;
 	}
 
 	/**
 	 * Has a notice been dismissed?
 	 *
-	 * @since 1.2
+	 * @since 1.0
+	 * @since 1.3.23 use only global option and use const
 	 *
 	 * @param string $notice Notice name
 	 * @return bool
 	 */
 	public static function is_dismissed( $notice ) {
-		$dismissed = get_option( 'falang_dismissed_notices', array() );
-
-		// Handle legacy user meta
-		$dismissed_meta = get_user_meta( get_current_user_id(), 'falang_dismissed_notices', true );
-		if ( is_array( $dismissed_meta ) ) {
-			if ( array_diff( $dismissed_meta, $dismissed ) ) {
-				$dismissed = array_merge( $dismissed, $dismissed_meta );
-				update_option( 'falang_dismissed_notices', $dismissed );
-			}
-			if ( ! is_multisite() ) {
-				// Don't delete on multisite to avoid the notices to appear in other sites.
-				delete_user_meta( get_current_user_id(), 'falang_dismissed_notices' );
-			}
-		}
+		$dismissed = get_option( self::ADMIN_NOTICES_KEY, array() );
 
 		return in_array( $notice, $dismissed );
-	}
 
-	/**
-	 * Handle a click on the dismiss button
-	 *
-	 * @since 1.2
-	 */
-	public function hide_notice() {
-		if ( isset( $_GET['falang-hide-notice'], $_GET['_falang_notice_nonce'] ) ) {
-			$notice = sanitize_key( $_GET['falang-hide-notice'] );
-			check_admin_referer( $notice, '_falang_notice_nonce' );
-			self::dismiss( $notice );
-			wp_safe_redirect( remove_query_arg( array( 'falang-hide-notice', '_falang_notice_nonce' ), wp_get_referer() ) );
-			exit;
-		}
 	}
 
 	/**
 	 * Displays notices
 	 *
-	 * @since 1.2
+	 * @since 1.3.23 use elementor like system and ajax dismiss
+	 *
 	 */
-	public function display_notices() {
+	public function admin_notices() {
 		if ( current_user_can( 'manage_options' ) ) {
 
 			//Core notices
 
 			//fist activation
-			if ($this->can_display_notice( 'first-activation' ) && ! $this->is_dismissed( 'first-activation' )  ) {
-				$this->show('first-activation');
+			if ($this->can_display_notice( 'first_activation' ) && ! $this->is_dismissed( 'first_activation' )  ) {
+				$this->notice_first_activation();
 				return;
 			}
 
-			//review
-//			if ($this->can_display_notice( 'review' ) && ! $this->is_dismissed( 'review' )  ) {
-//				$this->show('review');
-//				return;
-//			}
-//
-//			// Custom notices
-			foreach ( $this->get_notices() as $notice => $html ) {
-				if ( $this->can_display_notice( $notice ) && ! $this->is_dismissed( $notice ) ) {
-					$this->show($notice);
-				}
+			//upgrade notice is displayed only when necessary return true)
+            //on false try to display other notice
+			if ($this->can_display_notice( 'upgrade_plugin' )  && $this->is_time('upgrade_plugin') ) {
+				if ($this->notice_upgrade_plugin()){
+                    return;
+                }
 			}
 
+			// Custom notices are displayed with a time space
+			foreach ( $this->get_notices() as $notice ) {
+				if (apply_filters('falang_notices',$notice))
+//                    if ($this->can_display_notice($notice) && $this->is_time($notice) && !$this->is_dismissed($notice)) {
+					//dismissed notice need to be displayed after the time is passed
+					if ($this->can_display_notice($notice) && $this->is_time($notice) ) {
+						$method_callback = "notice_{$notice}";
+						if ($this->$method_callback()) {
+							return;
+						}
+					}
+			}
 		}
 	}
 
 	/**
 	 * Should we display notices on this screen?
 	 *
-	 * @since 1.2
+	 * @since 1.3.23
+	 *
+	 * @param  string $notice The notice name.
+	 * @return bool
+	 */
+	protected function is_time($notice ){
+		$last_notice_date = get_option( self::ADMIN_NOTICES_KEY_DATE,0 );
+		$time = time();
+		if ($time > $last_notice_date+ self::ADMIN_NOTICES_TIME){
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+	/**
+	 * Should we display notices on this screen?
+	 *
+	 * @since 1.0
 	 *
 	 * @param  string $notice The notice name.
 	 * @return bool
@@ -162,7 +188,7 @@ class Admin_Notices {
 		 * Filter admin notices which can be displayed
 		 * Notices should only show on Falang screens, the main dashboard, and on the plugins screen.
 		 *
-		 * @since 1.2
+		 * @since 1.0
 		 *
 		 * @param bool   $display Whether the notice should be displayed or not.
 		 * @param string $notice  The notice name.
@@ -188,50 +214,239 @@ class Admin_Notices {
 		);
 	}
 
-
 	/**
-	 * Show a notice
+	 * Render html attributes
 	 *
-	 * @since 1.2
-     * @since 1.3.16 add custom notices system
-     *
-     */
-	private function show($notice) {
-		// Ask for some love.
-		if ( ( is_super_admin() || current_user_can( 'manage_options' ) ) ) {
-			if (file_exists(FALANG_ADMIN.'/views/html-notice-'.$notice.'.php')){
-				include FALANG_ADMIN.'/views/html-notice-'.$notice.'.php';
+	 * @since 1.1
+	 *
+	 * @access public
+	 * @static
+	 * @param array $attributes
+	 *
+	 * @return string
+	 */
+	public static function render_html_attributes( array $attributes ) {
+		$rendered_attributes = [];
+
+		foreach ( $attributes as $attribute_key => $attribute_values ) {
+			if ( is_array( $attribute_values ) ) {
+				$attribute_values = implode( ' ', $attribute_values );
 			}
+
+			$rendered_attributes[] = sprintf( '%1$s="%2$s"', $attribute_key, esc_attr( $attribute_values ) );
 		}
-        // Custom notices from files
-        foreach ( $this->get_notices() as $notice => $html ) {
-            if ( $this->can_display_notice( $notice ) && ! $this->is_dismissed( $notice ) ) {
-                ?>
-                <?php
-                //actually the custom notice load html notice file with the dismiss button
-                //$this->dismiss_button( $notice );
-                echo wp_kses_post( $html );
-                ?>
-                <?php
-            }
-        }
+
+		return implode( ' ', $rendered_attributes );
 	}
 
-    /**
-     * Displays a dismiss button
-     *
-     * @since 1.3.16
-     *
-     * @param string $name Notice name
-     * @return void
-     */
-    public function dismiss_button( $name ) {
-        printf(
-            '<a class="notice-dismiss" href="%s"><span class="screen-reader-text">%s</span></a>',
-            esc_url( wp_nonce_url( add_query_arg( 'falang-hide-notice', $name ), $name, '_falang_notice_nonce' ) ),
-            /* translators: accessibility text */
-            esc_html__( 'Dismiss this notice.', 'falang' )
-        );
-    }
+	public function print_admin_notice( array $options ) {
+		$default_options = [
+			'id' => null,
+			'title' => '',
+			'description' => '',
+			'classes' => [ 'notice', 'falang-notice' ], // We include WP's default notice class so it will be properly handled by WP's js handler
+			'type' => '',
+			'dismissible' => true,
+			'icon' => 'icon-falang',
+			'button' => [],
+			'button_secondary' => [],
+		];
 
+		$options = array_replace_recursive( $default_options, $options );
+
+		$notice_classes = $options['classes'];
+		$dismiss_button = '';
+		$icon = '';
+
+		if ( $options['type'] ) {
+			$notice_classes[] = 'falang-notice--' . $options['type'];
+		}
+
+		if ( $options['dismissible'] ) {
+			$label = esc_html__( 'Dismiss', 'falang' );
+			$notice_classes[] = 'falang-notice--dismissible';
+			$dismiss_button = '<i class="falang-notice__dismiss" role="button" aria-label="' . $label . '" tabindex="0">'.$label.'</i>';
+		}
+
+		if ( $options['icon'] ) {
+			$notice_classes[] = 'falang-notice--extended';
+			$icon = '<div class="falang-notice__icon-wrapper"><i class="' . esc_attr( $options['icon'] ) . '" aria-hidden="true"></i></div>';
+		}
+
+		$wrapper_attributes = [
+			'data-plugin_id' => self::ADMIN_NOTICES_NAME,
+			'class' => $notice_classes,
+		];
+
+		if ( $options['id'] ) {
+			$wrapper_attributes['data-notice_id'] = $options['id'];
+		}
+		?>
+		<div <?php echo self::render_html_attributes( $wrapper_attributes ); ?>>
+			<?php echo $dismiss_button; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<div class="falang-notice__aside">
+				<?php echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			</div>
+			<div class="falang-notice__content">
+				<?php if ( $options['title'] ) { ?>
+					<h3><?php echo wp_kses_post( $options['title'] ); ?></h3>
+				<?php } ?>
+
+				<?php if ( $options['description'] ) { ?>
+					<p><?php echo wp_kses_post( $options['description'] ); ?></p>
+				<?php } ?>
+
+				<?php if ( ! empty( $options['button']['text'] ) || ! empty( $options['button_secondary']['text'] ) ) { ?>
+					<div class="falang-notice__actions">
+						<?php
+						foreach ( [ $options['button'], $options['button_secondary'] ] as $index => $button_settings ) {
+							if ( empty( $button_settings['variant'] ) && $index ) {
+								$button_settings['variant'] = 'outline';
+							}
+
+							if ( empty( $button_settings['text'] ) ) {
+								continue;
+							}
+
+							$button = new Button( $button_settings );
+							$button->print_button();
+						} ?>
+					</div>
+				<?php } ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	private function notice_first_activation() {
+		$notice_id = 'first_activation';
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+
+		$options = [
+			'title' => esc_html__( 'Thanks for installing Falang!', 'falang' ),
+			'description' => __( 'Enjoying the experience with Falang ? Please take a moment to spread your love by rating us on <a target="_blank" href="https://wordpress.org/plugins/falang/#reviews">WordPress.org!</a>', 'falang' ),
+			'id' => $notice_id,
+			'button' => [
+				'text' => esc_html__( 'Documentation', 'falang'),
+				'url' => 'https://www.faboba.com/en/wordpress/falang-for-wordpress/documentation.html',
+				'new_tab' => true,
+				'type' => 'info',
+			],
+			'button_secondary' => [
+				'text' => esc_html__( 'Do you have question ?', 'falang' ),
+				'url' => 'https://www.faboba.com/falangw/contact/',
+				'new_tab' => true,
+				'icon' => 'dashicons dashicons-edit',
+				'type' => 'cta',
+			],
+		];
+
+		$this->print_admin_notice( $options );
+
+		return true;
+	}
+
+	/*
+     * Notices to upgrade 1
+     * @since 1.1
+     *
+     * */
+	private function notice_upgrade_plugin() {
+
+		if ( ! current_user_can( 'update_plugins' ) ) {
+			return false;
+		}
+
+		// Check if have any upgrades.
+		$update_plugins = get_site_transient( 'update_plugins' );
+
+		$has_remote_update_package = ! ( empty( $update_plugins ) || empty( $update_plugins->response[ FALANG_BASENAME ] ) || empty( $update_plugins->response[ FALANG_BASENAME ]->package ) );
+
+		if ( ! $has_remote_update_package && empty( $upgrade_notice['update_link'] ) ) {
+			return false;
+		}
+
+		if ( $has_remote_update_package ) {
+			$product = $update_plugins->response[ FALANG_YOOTHEME_LITE_PLUGIN_BASE ];
+
+			$details_url = self_admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $product->slug . '&section=changelog&TB_iframe=true&width=600&height=800' );
+			$upgrade_url = wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . FALANG_BASENAME ), 'upgrade-plugin_' . FALANG_BASENAME );
+			$new_version = $product->new_version;
+		} else {
+			$upgrade_url = $upgrade_notice['update_link'];
+			$details_url = $upgrade_url;
+
+			$new_version = $upgrade_notice['version'];
+		}
+
+		// Check if have upgrade notices to show.
+		if ( version_compare( FALANG_VERSION, $upgrade_notice['version'], '>=' ) ) {
+//            return false;
+		}
+
+		$notice_id = 'upgrade_notice_' . $upgrade_notice['version'];
+
+		$message = sprintf(
+		/* translators: 1: Details URL, 2: Accessibility text, 3: Version number, 4: Update URL, 5: Accessibility text */
+			__( 'There is a new version of Falang available. <a href="%1$s" class="thickbox open-plugin-details-modal" aria-label="%2$s">View version %3$s details</a> or <a href="%4$s" class="update-link" aria-label="%5$s">update now</a>.', 'falang-for-yootheme-lite' ),
+			esc_url( $details_url ),
+			esc_attr( sprintf(
+			/* translators: %s:  Yootheme Lite version */
+				__( 'View Falang version %s details', 'falang' ),
+				$new_version
+			) ),
+			$new_version,
+			esc_url( $upgrade_url ),
+			esc_attr( esc_html__( 'Update Falang Now', 'falang' ) )
+		);
+
+		$options = [
+			'title' => esc_html__( 'Update Notification', 'falang' ),
+			'description' => $message,
+			'button' => [
+				'icon_classes' => 'dashicons dashicons-update',
+				'text' => esc_html__( 'Update Now', 'falang' ),
+				'url' => $upgrade_url,
+			],
+			'id' => $notice_id,
+		];
+
+		$this->print_admin_notice( $options );
+
+		return true;
+	}
+
+	private function notice_rate_us_feedback() {
+		$notice_id = 'rate_us_feedback';
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+
+		$options = [
+			'title' => esc_html__( 'Thanks for using Falang !', 'falang' ),
+			'description' => esc_html__( 'Enjoying the experience with Falang ? Please take a moment to spread your love by rating us on WordPress.org!', 'falang' ),
+			'id' => $notice_id,
+			'button' => [
+				'text' => esc_html__( 'Happy To Help', 'falang'),
+				'url' => 'https://wordpress.org/plugins/falang/',
+				'new_tab' => true,
+				'type' => '',
+			],
+			'button_secondary' => [
+				'text' => esc_html__( 'Do you have question ?', 'falang' ),
+				'url' => 'https://www.faboba.com/falangw/contact/',
+				'new_tab' => true,
+				'icon' => 'dashicons dashicons-edit',
+				'type' => 'cta',
+			],
+		];
+
+		$this->print_admin_notice( $options );
+
+		return true;
+	}
 }

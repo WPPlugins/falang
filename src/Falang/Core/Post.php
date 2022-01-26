@@ -31,7 +31,8 @@ class Post {
 
 
 		}
-			//$this->fields = $this->get_post_type_option($this->post_type,'fields');
+		//enable the filtering of field (content, exerpt
+        $this->fields = $this->get_post_type_fields($this->post_type);
 
 	}
 
@@ -202,7 +203,7 @@ class Post {
 	/**
 	 * Get post_type options for translation.
 	 *
-	 * @from 2.3
+	 * @from 1.0
 	 *
 	 * @return mixed
 	 */
@@ -234,7 +235,7 @@ class Post {
 	/**
 	 * Check if post_type is translatable.
 	 *
-	 * @from 2.0 $post_type should no longer be 'any' or array.
+	 * @from 1.0 $post_type should no longer be 'any' or array.
 	 * @from 1.4.5
 	 *
 	 * @param string $post_type
@@ -248,7 +249,7 @@ class Post {
 	/**
 	 * Get post_type translatable fields.
 	 *
-	 * @from 2.0
+	 * @from 1.0
 	 *
 	 * @param string $post_type
 	 *
@@ -264,7 +265,7 @@ class Post {
 	/**
 	 * Get post_type translatable meta keys.
 	 *
-	 * @from 2.0
+	 * @from 1.0
 	 *
 	 * @param string $post_type
 	 *
