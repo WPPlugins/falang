@@ -84,6 +84,24 @@
         </td>
     </tr>
     <tr>
+        <th><?php _e('Association', 'falang'); ?></th>
+        <td>
+            <label>
+                <input type="checkbox" name="association" value="1" <?php echo $falang_model->get_option('association') ? ' checked' : ''; ?>/>
+                <?php _e('Enable associations (for pages only - advanced users!)', 'falang'); ?>
+            </label>
+        </td>
+    </tr>
+    <tr>
+        <th><?php echo __('Use AJAX in Front-End', 'falang'); ?></th>
+        <td>
+            <label>
+                <input type="checkbox" name="frontend_ajax" value="1"<?php echo $falang_model->get_option('frontend_ajax') ? ' checked' : ''; ?>/>
+                <?php echo __('Add language parameter to AJAX queries (using jQuery)', 'falang'); ?>
+            </label>
+        </td>
+    </tr>
+    <tr>
         <th><?php _e('Debug admin', 'falang'); ?></th>
         <td>
             <label>

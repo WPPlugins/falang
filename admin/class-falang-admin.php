@@ -220,84 +220,29 @@ class Falang_Admin extends Falang_Rewrite
      * Register the JavaScript for the admin area.
      *
      * @since    1.0.0
+     * @since    1.3.24 load tiptip/select2 only on falang page when needed
      */
     public function enqueue_scripts()
     {
 
-        /**
-         * This function is provided for demonstration purposes only.
-         *
-         * An instance of this class should be passed to the run() function
-         * defined in Falang_Loader as all of the hooks are defined
-         * in that particular class.
-         *
-         * The Falang_Loader will then create the relationship
-         * between the defined hooks and the functions defined in this
-         * class.
-         */
-
         wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/falang-admin.js', array('jquery','jquery-ui-resizable'), $this->version, false);
-
-        // enqueue tipTip.js
-        wp_register_script('jquery-tiptip', plugin_dir_url(__FILE__) . 'js/jquery-tiptip/jquery.tipTip.min.js', array('jquery'), $this->version, true);
-        wp_enqueue_script('jquery-tiptip');
-
-        // enqueue select2.js
-        wp_register_script('jquery-select2', plugin_dir_url(__FILE__) . 'js/select2.min.js', array('jquery'), '4.0.11', true);
-        wp_enqueue_script('jquery-select2');
 
         switch ($this->active_tab) {
             case 'language':
+                // enqueue select2.js
+                wp_register_script('jquery-select2', plugin_dir_url(__FILE__) . 'js/select2.min.js', array('jquery'), '4.0.11', true);
+                wp_enqueue_script('jquery-select2');
+
                 wp_enqueue_script('jquery-ui-sortable');
                 break;
-
+            case 'settings':
+                // enqueue tipTip.js
+                wp_register_script('jquery-tiptip', plugin_dir_url(__FILE__) . 'js/jquery-tiptip/jquery.tipTip.min.js', array('jquery'), $this->version, true);
+                wp_enqueue_script('jquery-tiptip');
+                break;
         }
 
     }
-
-    /**
-     * Print javascript data for ajax
-     *
-     * Hook for 'admin_enqueue_script', 'falang_prepare_ajax', wp_enqueue_scripts
-     *
-     * @from 1.3.8
-     */
-    public function ajax_enqueue_scripts()
-    {
-
-        $language = $this->get_current_language();
-
-        //current must be a slug and not the locale it's passed by request on updtate
-        $falang = array(
-            'current' => $language ? $language->slug : 0,
-            'languages' => array(),
-            'query_var' => $this->language_query_var,
-        );
-
-        $languages = $this->get_model()->get_languages_list();
-        foreach ($languages as $language) {
-
-            $this->set_language($language);
-            $home_url = home_url();
-            $this->restore_language();
-
-            $falang['languages'][] = array(
-                'name' => $language->name,
-                'locale' => $language->locale,
-                'slug' => $language->slug,
-                'flag' => $language->get_flag(),
-                'isDefault' => $this->is_default($language),
-                'home_url' => $home_url
-            );
-
-        }
-
-        wp_register_script('falang-ajax', plugin_dir_url(__FILE__) . 'js/ajax.js', array('jquery'), false, true);
-        wp_localize_script('falang-ajax', 'falang', $falang);
-        wp_enqueue_script('falang-ajax');
-
-    }
-
 
     public function add_admin_menu()
     {
@@ -1000,7 +945,8 @@ class Falang_Admin extends Falang_Rewrite
     /**
      * Save post-type/taxonomy option page
      *
-     * @from 2.0
+     * @from 1.0
+     * @since 1.3.24 add association // reload option in model after saving
      */
     public function save_settings()
     {
@@ -1070,7 +1016,14 @@ class Falang_Admin extends Falang_Rewrite
                 $options['flag_width'] = (isset($_POST['flag_width']) && $_POST['flag_width']) ? intval($_POST['flag_width']) : intval('16');//default width 16
                 $options['flag_height'] = (isset($_POST['flag_height']) && $_POST['flag_height']) ? intval($_POST['flag_height']) : intval('11');//default height 11
 
+                $options['association'] = (isset($_POST['association']) && $_POST['association']) ? true : false;
+                $options['downloadid'] = (isset($_POST['downloadid']) && $_POST['downloadid']) ? $_POST['downloadid'] : '';
+                $options['frontend_ajax'] = (isset($_POST['frontend_ajax']) && $_POST['frontend_ajax']) ? true : false;
+
+
                 update_option($this->model->option_name, $options);
+                //reload in model the option
+                $this->get_model()->reload_options();
                 return true;
             }
 
@@ -1142,14 +1095,7 @@ class Falang_Admin extends Falang_Rewrite
                     $exclude_untranslated = isset($_POST['exclude_untranslated']) && $_POST['exclude_untranslated'];
                     $post_types_options[$post_type]['exclude_untranslated'] = $exclude_untranslated;
 
-                    // @from 2.5 gutenberg metabox_compat option
-                    if (isset($_POST['gutenberg_async_switch']) && $_POST['gutenberg_async_switch']) {
-                        unset($post_types_options[$post_type]['gutenberg_metabox_compat']);
-                    } else {
-                        $post_types_options[$post_type]['gutenberg_metabox_compat'] = 1;
-                    }
-
-                    // @from 2.6 Revision
+                    // @from 1.0 Revision
                     if (isset($_POST['enable_revisions']) && $_POST['enable_revisions']) {
                         $post_types_options[$post_type]['enable_revisions'] = 1;
                     } else {
@@ -2435,6 +2381,11 @@ class Falang_Admin extends Falang_Rewrite
             $this->$obj = new $class($this);
         }
 
+        //WooCommerce Framework
+        if (in_array('woocommerce/woocommerce.php',apply_filters( 'active_plugins', get_option( 'active_plugins' )))) {
+            $this->woocommerce = new \Falang\Filter\Admin\WooCommerce();
+        }
+
 
     }
 
@@ -2471,6 +2422,7 @@ class Falang_Admin extends Falang_Rewrite
      * @filter 'get_sample_permalink'
      * @from 1.2.3
      * @fix 1.3.3 post_type translation for post set to a specific languge
+     * @fix 1.3.24 add language to translate_post_field
      */
     public function translate_sample_permalink($permalink, $post_id, $title, $name, $post)
     {
@@ -2499,7 +2451,7 @@ class Falang_Admin extends Falang_Rewrite
                     }
                 }
 
-                $permalink[1] = $name ? $name : $falang_post->translate_post_field($post, 'post_name');
+                $permalink[1] = $name ? $name : $falang_post->translate_post_field($post, 'post_name',$post_language);
 
             }
 

@@ -128,6 +128,7 @@ class Language_Switcher {
      *
      * @since 1.0
      * @since 1.3.20 fix notice on admin display widget
+     * @since 1.3.24 add association link
      *
      * @param array $items menu items
      * @return array modified items
@@ -170,8 +171,18 @@ class Language_Switcher {
 			    if ($current_language->locale == $language->locale){
                     $link['href'] = Falang()->get_translated_url( $language );
                 } else {
+                    //look for an association for this langauge
 			        //redirect to home page for page with specific locale
+                    $association = Falang()->get_model()->get_option( 'association', false );
+                    $assoc = get_post_meta($post->ID,'_falang_assoc_'.$language->locale,true);
+                    if ($association && $assoc){
+                        $associated_post = get_post($assoc);
+                        Falang()->set_language($language);
+                        $link['href'] = get_permalink(get_post($associated_post));
+                        Falang()->set_language($current_language);
+                    } else {
                     $link['href'] = $this->get_home_url($language);
+                    }
                     $link['class']= 'hide-translation-on-page';//set this class on post set to specific language
                 }
             }

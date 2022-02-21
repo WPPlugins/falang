@@ -111,17 +111,18 @@ class Classic_Editor extends Filters {
 		 * Fires before displaying the list of translations in the Languages metabox for posts
 		 *
 		 * @since 1.0
+         * @since 1.3.24 add association for page
 		 */
 		do_action( 'falang_before_post_translations', $post_type );
-			//todo put this in 1 line
-			//display language link translation if a local not exist
-		    if (empty($locale)) {
-			    echo '<div id="meta-post-translations" class="translations" >';
-		    } else {
-			    echo '<div id="meta-post-translations" class="translations" style="display:none" >';
-		    }
+
+
+			//display language link translation
 			include FALANG_ADMIN . '/views/view-translations-' . ( 'attachment' == $post_type ? 'media' : 'post' ) . '.php';
-			echo '</div>' . "\n";
+
+            //display association page only
+            if ('page' == $post_type && $this->falang->get_model()->get_option( 'association', false ) ){
+                include FALANG_ADMIN . '/views/view-association-post.php';
+            }
 
 		/**
 		 * Display debug link

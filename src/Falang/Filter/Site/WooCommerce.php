@@ -20,8 +20,11 @@ class WooCommerce {
 		add_filter( 'woocommerce_available_variation', array($this,'translate_variation_descriptions'),10,3) ;
         //transate cart title
         add_filter( 'woocommerce_cart_item_name', array($this,'translate_cart_item_name'),10,3) ;
-        //transate cart on update
-        add_filter('woocommerce_get_cart_page_permalink',array($this,'translate_woocommerce_get_cart_page_permalink'));
+
+        //transate cart/checkout page permalink
+        add_filter('woocommerce_get_cart_page_permalink',array($this,'translate_woocommerce_get_page_page_permalink'));
+        add_filter('woocommerce_get_checkout_page_permalink',array($this,'translate_woocommerce_get_page_page_permalink'));
+
         //translate cart title in thank-you page
         add_filter('woocommerce_order_item_name', array($this,'translate_woocommerce_order_item_name'),10,3);
 
@@ -110,16 +113,17 @@ class WooCommerce {
      * filter not translate_home_url not apply
      *
      * @since 1.3.15
+     * @since 1.3.24 change method name (use for cart and checkout page)
+     *               copy this function to Filter/Admin ajax use admin not front hook
+     *               remove test on cart-update
      */
-    public function translate_woocommerce_get_cart_page_permalink($permalink){
-        if (isset( $_REQUEST['update_cart'])) {
-            if (!Falang()->is_default()) {
-                if (get_option('permalink_structure')) {
-                    $home = get_home_url() . '/' . Falang()->get_current_language()->slug;
-                    $permalink = str_replace(home_url(), $home, $permalink);
-                } else {
-                    $permalink = add_query_arg(array('lang' => Falang()->get_current_language()->slug), $permalink);
-                }
+    public function translate_woocommerce_get_page_page_permalink($permalink){
+        if (!Falang()->is_default()) {
+            if (get_option('permalink_structure')) {
+                $home = get_home_url() . '/' . Falang()->get_current_language()->slug;
+                $permalink = str_replace(home_url(), $home, $permalink);
+            } else {
+                $permalink = add_query_arg(array('lang' => Falang()->get_current_language()->slug), $permalink);
             }
         }
         return $permalink;

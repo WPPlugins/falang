@@ -501,7 +501,13 @@ img.tips {
 .falang_post_status.dashicons:before{position: absolute;right: 0;top:3px;}
 .falang_post_status.dashicons-marker{color: grey}
 .falang_post_status.dashicons-yes-alt{color: green}
+
+#select-post-locale,
+#meta-post-translations,
+#meta-select-association{margin-bottom:8px}
+
 .falang_language_link{text-decoration: none;margin-left: 5px}
+select.falang-association{min-width: 140px;margin-bottom:5px}
 
 /* page listing post , products...*/
 .fixed .column-translation{width: 8%;}
@@ -746,4 +752,23 @@ div.falang-notice .falang-message-content p.submit {
     line-height: 1.2;
     padding-right: 5px;
 }
+
+.falang-notice__icon-wrapper i.icon-falang-for-yootheme {
+    background-image: url('../img/icon-yootheme-80x80.png');
+}
+
+.falang-notice__icon-wrapper i.icon-falang-for-elementor {
+    background-image: url('../img/icon-elementor-80x80.png');
+}
+.falang-notice__icon-wrapper i.icon-falang-for-divi {
+    background-image: url('../img/icon-divi-80x80.png');
+}
+.falang-notice__icon-wrapper i.icon-falang-for-wpbakery {
+    background-image: url('../img/icon-wpbakery-80x80.png');
+}
+.falang-notice__icon-wrapper i.icon-falang-for-qimporter {
+    background-image: url('../img/icon-wpbakery-80x80.png');
+}
+
+
 /* end notices for extra plugin*/

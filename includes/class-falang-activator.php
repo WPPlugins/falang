@@ -130,8 +130,11 @@ class Falang_Activator {
 			'debug_admin' => false,
 			'delete_trans_on_uninstall' => false,
             'flag_width' => 16,
-            'flag_height' => 11
-		);
+            'flag_height' => 11,
+            'association' => false,
+            'downloadid' => '',
+            'frontend_ajax' => false,
+        );
 	}
 
 	/*

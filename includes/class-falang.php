@@ -108,7 +108,7 @@ class Falang {
 		//display locale to page on list
 		add_action( 'manage_pages_custom_column', array( $this, 'falang_manage_posts_custom_column'), 10, 2 );
 
-
+        //save post language and association
 		add_action( 'save_post', array( $this, 'falang_save_post'), 10, 2);
 
 	}
@@ -210,6 +210,7 @@ class Falang {
 	 * of the plugin.
 	 *
 	 * @since    1.0.0
+     * @since    1.3.24 add frontend_ajax parameter
 	 * @access   private
 	 */
 	private function define_public_hooks() {
@@ -218,8 +219,10 @@ class Falang {
 		$falang_core = new Falang_Public( $this->get_plugin_name(), $this->get_version() );
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $falang_core, 'enqueue_styles' );
-		$this->loader->add_action( 'wp_enqueue_scripts', $falang_core, 'enqueue_scripts' );
 
+        if ($falang_core->get_model()->get_option('frontend_ajax',false)) {
+            $this->loader->add_action('wp_enqueue_scripts', $falang_core, 'ajax_enqueue_scripts');
+        }
 	}
 
 	/**
@@ -456,18 +459,24 @@ class Falang {
 
 	}
 
+    /*
+     * Save the post/page/product meta box
+     *
+     * @since 1.0
+     * @since 1.3.24 add association
+     *
+     * */
     public function falang_save_post($post_id, $post){
-		$falang_model = new \Falang\Model\Falang_Model();
+		$falang_model = Falang()->get_model();
 		if (!$falang_model->is_translated_post_type($post->post_type)) {
 			return false;
 		}
 	    //TODO find why there are a waring on woocommerce without the check
 	    if (!isset($_POST['post_locale_choice'])){return false;}
 
-	    $current_locales = get_post_meta( $post_id, '_locale' );
+	    $current_locales = get_post_meta( $post_id, '_locale' ,true);
 	    $locale = null;
-
-	    $locale = sanitize_html_class($_POST['post_locale_choice']);
+	    $locale = sanitize_html_class($_POST['post_locale_choice']);//lower/upercase locale
 
 	    //add local exist and not same ass previous
 	    //if new local is all remove it
@@ -475,16 +484,53 @@ class Falang {
 	    	if ($locale == 'all'){
 				delete_post_meta($post_id,'_locale');
 		    } else {
-			    update_post_meta( $post_id, '_locale', strip_tags($locale) );
+			    update_post_meta( $post_id, '_locale', $locale );
 		    }
 		    //when locale change need to flush rewrite_rules
-		    Falang()->get_model()->update_option( 'need_flush', 1 );
-
-		    return true;
+            $falang_model->update_option( 'need_flush', 1 );
 
 	    }
 
-	    return false;
+	    //support only page association in 1.3.24
+        if ('page' == $post->post_type) {
+            //set association
+            foreach ($falang_model->get_languages_list(array('hide_default' => false)) as $language) {
+                $name = '_falang_assoc_' . $language->locale;
+
+                //remove association on default locale => post locale change
+                //don't remove for all locale , keep old value =>not used in switcher
+                if (($language->locale == $locale)) {
+                    delete_post_meta($post_id, $name);
+                }
+                if (isset($_POST[$name])){
+                    $associated_post_id = sanitize_key($_POST[$name]);
+                }
+                if (isset($associated_post_id) && !empty($associated_post_id)) {
+                    //set the association for this post
+                    update_post_meta($post_id, $name, $associated_post_id);
+
+                    //update the associated post to this post
+                    //TODO don't work completly for several language
+                    $associated_post_locales = get_post_meta( $associated_post_id, '_locale' ,true);
+                    if (!empty($associated_post_locales) && $associated_post_locales != 'all'){
+                        $assoc_name = '_falang_assoc_' . $current_locales;
+                        update_post_meta($associated_post_id,$assoc_name,$post_id);
+                    }
+                } else {
+                    //get the associated post association to remove it on the associated post
+                    $associated_post_id = get_post_meta( $post_id, $name ,true);
+                    if (!empty($associated_post_id)){
+                        $assoc_name = '_falang_assoc_' . $current_locales;
+                        delete_post_meta($associated_post_id,$assoc_name);
+                    }
+                    delete_post_meta($post_id, $name);
+
+                }
+
+            }
+        }
+
+		return true;
 
     }
 }

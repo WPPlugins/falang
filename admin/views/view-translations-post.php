@@ -1,19 +1,19 @@
 <?php
 /**
 * Displays the translations fields for posts
+ * @since 1.3.24 div in this file
 */
 
 if ( ! defined( 'ABSPATH' ) ) {exit;} // Don't access directly
+
+$falang_model = Falang()->get_model();
+$admin_links = new \Falang\Core\Admin_Links();
+
 ?>
+<div id="meta-post-translations" style="<?php echo empty($locale)?'':'display:none';?>">
+    <p><strong><?php esc_html_e( 'Translations', 'falang' ); ?></strong></p>
 
-<p><strong><?php esc_html_e( 'Translations', 'falang' ); ?></strong></p>
-<table>
     <?php
-    $falang_model = new \Falang\Model\Falang_Model();
-    $admin_links = new \Falang\Core\Admin_Links();
-    //$locale = get_post_meta( $post_id, '_locale', true );
-
-
 	foreach ( $falang_model->get_languages_list(array('hide_default' => true)) as $language ) {
 	    //if ( isset( $locale ) && ( $locale != $language->locale ) ) {
 		    $link = $admin_links->display_post_translation_link( $post_id, $language );
@@ -23,4 +23,4 @@ if ( ! defined( 'ABSPATH' ) ) {exit;} // Don't access directly
     }
     ?>
 
-</table>
+</div>

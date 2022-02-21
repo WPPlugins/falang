@@ -797,4 +797,11 @@ class Falang_Model {
 
 	}
 
+	/*
+	 * reload option in models
+	 * @since 1.3.24
+	 * */
+    public function reload_options(){
+        $this->options = get_option($this->option_name);
+    }
 }

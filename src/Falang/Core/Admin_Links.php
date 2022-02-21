@@ -93,4 +93,48 @@ class Admin_Links extends Links {
 		) : '';
 	}
 
+    /**
+     * Returns association page link (not yet post/cpt)
+     *
+     * @since 1.3.24
+     *
+     * @param int    $post_id
+     * @param object $language
+     * @return string
+     */
+    public function display_post_association_list( $post_id, $language )
+    {
+        $name = '_falang_assoc_'.$language->locale;
+
+        //get the post
+		$selected_post = get_post_meta($post_id,$name,true);
+
+        $dropdown_args = array(
+            //'post_type'        => 'page',//not necessary actually only page association
+            'selected'         => $selected_post,
+            'meta_key'         => '_locale',
+            'meta_value'       => $language->locale,
+            'name'             => $name,
+            'hierarchical'     => false,//to have the post/poge and not only the same level
+            'show_option_none' => __( '(no association)' ),
+            'sort_column'      => 'post_title',
+            'class'			   => 'falang-association',
+            'echo'             => 0,
+        );
+
+        $output         = wp_dropdown_pages( $dropdown_args );
+
+        if ( empty( $output )) {
+        	$output = "<select id=\"".$name."\" name=\"".$name."\" class=\"falang-association\">";
+        	$output .= "<option value=\"\">".__( '(no association)' )."</option>";
+        	$output .= "</select>";
+		}
+
+		if ( ! empty( $output ) ) {
+			return $output;
+		}
+
+    }
+
+
 }

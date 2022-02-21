@@ -502,4 +502,49 @@ class Falang_Core {
         $link ='#'.$language->slug;
         return $link;
     }
+
+    /**
+     * Print javascript data for ajax
+     *
+     * Hook for 'admin_enqueue_script', 'falang_prepare_ajax', wp_enqueue_scripts
+     *
+     * @from 1.3.8
+     *
+     * @since 1.3.24 use in front too the same function for front and back
+     */
+    public function ajax_enqueue_scripts()
+    {
+
+        $language = $this->get_current_language();
+
+        //current must be a slug and not the locale it's passed by request on updtate
+        $falang = array(
+            'current' => $language ? $language->slug : 0,
+            'languages' => array(),
+            'query_var' => $this->language_query_var,
+        );
+
+        $languages = $this->get_model()->get_languages_list();
+        foreach ($languages as $language) {
+
+            $this->set_language($language);
+            $home_url = home_url();
+            $this->restore_language();
+
+            $falang['languages'][] = array(
+                'name' => $language->name,
+                'locale' => $language->locale,
+                'slug' => $language->slug,
+                'flag' => $language->get_flag(),
+                'isDefault' => $this->is_default($language),
+                'home_url' => $home_url
+            );
+
+        }
+
+        wp_register_script('falang-ajax', plugin_dir_url(__FILE__) . '../../../public/js/ajax.js', array('jquery'), $this->version, true);
+        wp_localize_script('falang-ajax', 'falang', $falang);
+        wp_enqueue_script('falang-ajax');
+
+    }
 }

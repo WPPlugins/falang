@@ -12,7 +12,7 @@
  * @subpackage Falang/admin/partials
  */
 
-$falang_model = new \Falang\Model\Falang_Model();
+$falang_model = Falang()->get_model();
 $falang_options = $falang_model->options;
 ?>
 <script type="text/javascript">
@@ -61,6 +61,7 @@ $falang_options = $falang_model->options;
             <h2 class="nav-tab-wrapper">
                 <a href="#tab-general-settings" class="nav-tab"><?php _e( 'General Settings', 'falang' ); ?></a>
                 <a href="#tab-translate-options" class="nav-tab"><?php _e( 'Translate Options', 'falang' ); ?></a>
+                <a href="#tab-licence" class="nav-tab"><?php _e( 'Licence', 'falang' ); ?></a>
                 <a href="#tab-informations" class="nav-tab"><?php _e( 'Information', 'falang' ); ?></a>
             </h2>
 
@@ -73,6 +74,9 @@ $falang_options = $falang_model->options;
 
                 <div id="tab-translate-options" class="tabs">
 			        <?php include plugin_dir_path( __FILE__ ).'settings_tab_translate_options.php'; ?>
+                </div>
+                <div id="tab-licence" class="tabs">
+                    <?php include plugin_dir_path( __FILE__ ).'settings_tab_licence.php'; ?>
                 </div>
                 <div id="tab-informations" class="tabs">
 	                <?php include plugin_dir_path( __FILE__ ).'settings_tab_informations.php'; ?>

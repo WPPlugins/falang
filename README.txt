@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.9
 Requires PHP: 5.6
-Stable tag: 1.3.23
+Stable tag: 1.3.24
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,12 +82,17 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.23 (26/01/2022) =
-* new admin notice system
-* WordPress 5.9 compatible
-* update lingvanex language code
-* Fix translation page (hide title, slug, content, excerpt when not enabled for translation)
-* fix cpt rule generation notice
+= 1.3.24 (21/02/2022) =
+* fix admin notices
+* add associaton system
+* add support for language switcher association on page
+* fix wc ajax (cart-checkout link on front-end)
+* add filter for translate_nav_menu_item (use for yootheme / display title without the_filter title for custom menu item)
+* improve support of RankMath for sitemap. (url filtering/url translation)
+* add update pro notice
+* add licence tab in settings
+* load jquery tiptip only on falang settings page
+* fix bug on falang options saving
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

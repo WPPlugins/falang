@@ -1246,6 +1246,12 @@ class Falang_Public extends Falang_Rewrite{
 			$menu_item->description = $falang_post->translate_post_field($menu_item, 'post_content', $this->get_current_language(), $menu_item->description);
 			$menu_item->attr_title = $falang_post->translate_post_field($menu_item, 'post_excerpt', $this->get_current_language(), $menu_item->attr_title);
 
+            /*
+             * @since 1.3.24
+             * apply filter /use for yoothme to transalte custom menu item (use title not translated)
+             * */
+            $menu_item = apply_filters('falang_translate_nav_menu_item',$menu_item);
+
 		}
 
 		return $menu_item;
@@ -1683,29 +1689,6 @@ class Falang_Public extends Falang_Rewrite{
 		 */
 
 		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/falang-public.css', array(), $this->version, 'all' );
-
-	}
-
-	/**
-	 * Register the JavaScript for the public-facing side of the site.
-	 *
-	 * @since    1.0.0
-	 */
-	public function enqueue_scripts() {
-
-		/**
-		 * This function is provided for demonstration purposes only.
-		 *
-		 * An instance of this class should be passed to the run() function
-		 * defined in Falang_Loader as all of the hooks are defined
-		 * in that particular class.
-		 *
-		 * The Falang_Loader will then create the relationship
-		 * between the defined hooks and the functions defined in this
-		 * class.
-		 */
-
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/falang-public.js', array( 'jquery' ), $this->version, false );
 
 	}
 

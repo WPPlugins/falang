@@ -17,12 +17,12 @@ class Admin_Notices {
 	 * each notice need to have a notice_[notice_name] callback function
 	 * @var array
 	 */
-	private static $notices = array('rate_us_feedback');
+	private static $notices = array('rate_us_feedback','update_pro');
 	const ADMIN_NOTICES_NAME        = 'falang';
 	const ADMIN_NOTICES_KEY         = 'falang_dismissed_notices';
 	const ADMIN_NOTICES_KEY_DATE    = 'falang_dismissed_notices_date';//last notices dismissed date
 	const ADMIN_NOTICES_INSTALLED_TIME  = 'falang_installed_time';//store the time the notice was installed
-	const ADMIN_NOTICES_TIME        = 7*24*60*60 ;// 7*24*60*60;1 week between each notices debug: 5*60//;
+	const ADMIN_NOTICES_TIME        = 7*24*60*60;//7*24*60*60 ;// 7*24*60*60;1 week between each notices debug: 2*60//;
 
 	/**
 	 * Constructor.
@@ -138,15 +138,20 @@ class Admin_Notices {
 			// Custom notices are displayed with a time space
 			foreach ( $this->get_notices() as $notice ) {
 				if (apply_filters('falang_notices',$notice))
-//                    if ($this->can_display_notice($notice) && $this->is_time($notice) && !$this->is_dismissed($notice)) {
 					//dismissed notice need to be displayed after the time is passed
-					if ($this->can_display_notice($notice) && $this->is_time($notice) ) {
+					if ($this->can_display_notice($notice) && $this->is_time($notice)  && !$this->is_dismissed($notice)) {
 						$method_callback = "notice_{$notice}";
 						if ($this->$method_callback()) {
 							return;
 						}
 					}
 			}
+
+			//all notices are displayed we can now reset it after the last execution time
+            //and the time is done
+            if ($this->can_display_notice($notice) && $this->is_time($notice) && $this->all_notices_displayed()){
+                $this->reset_dismissed_notice();
+            }
 		}
 	}
 
@@ -213,6 +218,34 @@ class Admin_Notices {
 			$notice
 		);
 	}
+
+    /**
+     * reset dissmissed notices when all notices are alreasy show
+     *
+     * @since 1.3.24
+     *
+     */
+	public function reset_dismissed_notice(){
+        $dismissed[] = 'first_activation';
+        update_option( self::ADMIN_NOTICES_KEY,$dismissed);//set the last dismissed date
+
+        $dismissed_time = time();
+        update_option( self::ADMIN_NOTICES_KEY_DATE,$dismissed_time);//set the last dismissed date
+
+    }
+
+    /**
+     * reset dissmissed notices when all notices are alreasy show
+     *
+     * @since 1.3.24
+     *
+     */
+    public function all_notices_displayed(){
+        $dismissed = get_option( self::ADMIN_NOTICES_KEY, array() );
+
+        $containsAllValues = !array_diff(self::get_notices(), $dismissed);
+	    return $containsAllValues;
+    }
 
 	/**
 	 * Render html attributes
@@ -370,7 +403,7 @@ class Admin_Notices {
 		}
 
 		if ( $has_remote_update_package ) {
-			$product = $update_plugins->response[ FALANG_YOOTHEME_LITE_PLUGIN_BASE ];
+			$product = $update_plugins->response[ FALANG_BASENAME ];
 
 			$details_url = self_admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $product->slug . '&section=changelog&TB_iframe=true&width=600&height=800' );
 			$upgrade_url = wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . FALANG_BASENAME ), 'upgrade-plugin_' . FALANG_BASENAME );
@@ -391,10 +424,10 @@ class Admin_Notices {
 
 		$message = sprintf(
 		/* translators: 1: Details URL, 2: Accessibility text, 3: Version number, 4: Update URL, 5: Accessibility text */
-			__( 'There is a new version of Falang available. <a href="%1$s" class="thickbox open-plugin-details-modal" aria-label="%2$s">View version %3$s details</a> or <a href="%4$s" class="update-link" aria-label="%5$s">update now</a>.', 'falang-for-yootheme-lite' ),
+			__( 'There is a new version of Falang available. <a href="%1$s" class="thickbox open-plugin-details-modal" aria-label="%2$s">View version %3$s details</a> or <a href="%4$s" class="update-link" aria-label="%5$s">update now</a>.', 'falang' ),
 			esc_url( $details_url ),
 			esc_attr( sprintf(
-			/* translators: %s:  Yootheme Lite version */
+			/* translators: %s:  Falang version */
 				__( 'View Falang version %s details', 'falang' ),
 				$new_version
 			) ),
@@ -449,4 +482,29 @@ class Admin_Notices {
 
 		return true;
 	}
+
+    private function notice_update_pro() {
+        $notice_id = 'update_pro';
+
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return false;
+        }
+
+        $options = [
+            'title' => esc_html__( 'Upgrade to Pro!', 'falang' ),
+            'description' => esc_html__( 'If you are happy with Falang, support its development and get a Pro license.\nIn return you get priority support and additional features.', 'falang' ),
+            'id' => $notice_id,
+            'button' => [
+                'text' => esc_html__( 'Buy a license', 'falang'),
+                'url' => 'https://www.faboba.com/en/wordpress/falang-for-wordpress/telechargement-achat.html',
+                'new_tab' => true,
+                'type' => 'cta',
+            ],
+        ];
+
+        $this->print_admin_notice( $options );
+
+        return true;
+    }
+
 }
