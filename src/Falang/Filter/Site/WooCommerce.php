@@ -116,12 +116,17 @@ class WooCommerce {
      * @since 1.3.24 change method name (use for cart and checkout page)
      *               copy this function to Filter/Admin ajax use admin not front hook
      *               remove test on cart-update
+     * @since 1.3.25 sometimes get_home_url as the slug
      */
     public function translate_woocommerce_get_page_page_permalink($permalink){
         if (!Falang()->is_default()) {
             if (get_option('permalink_structure')) {
-                $home = get_home_url() . '/' . Falang()->get_current_language()->slug;
-                $permalink = str_replace(home_url(), $home, $permalink);
+                $home = get_home_url();
+                $lang = '/' . Falang()->get_current_language()->slug .'/';
+                if (strpos($home,$lang) === false){
+                    $home = get_home_url() . '/' . Falang()->get_current_language()->slug;
+                    $permalink = str_replace(home_url(), $home, $permalink);
+                }
             } else {
                 $permalink = add_query_arg(array('lang' => Falang()->get_current_language()->slug), $permalink);
             }

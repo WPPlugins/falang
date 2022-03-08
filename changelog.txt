@@ -1,3 +1,15 @@
+= 1.3.24 (21/02/2022) =
+* fix admin notices
+* add associaton system
+* add support for language switcher association on page
+* fix wc ajax (cart-checkout link on front-end)
+* add filter for translate_nav_menu_item (use for yootheme / display title without the_filter title for custom menu item)
+* improve support of RankMath for sitemap. (url filtering/url translation)
+* add update pro notice
+* add licence tab in settings
+* load jquery tiptip only on falang settings page
+* fix bug on falang options saving
+
 = 1.3.23 (26/01/2022) =
 * new admin notice system
 * WordPress 5.9 compatible

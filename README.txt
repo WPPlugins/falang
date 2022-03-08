@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.9
 Requires PHP: 5.6
-Stable tag: 1.3.24
+Stable tag: 1.3.25
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,17 +82,10 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.24 (21/02/2022) =
-* fix admin notices
-* add associaton system
-* add support for language switcher association on page
-* fix wc ajax (cart-checkout link on front-end)
-* add filter for translate_nav_menu_item (use for yootheme / display title without the_filter title for custom menu item)
-* improve support of RankMath for sitemap. (url filtering/url translation)
-* add update pro notice
-* add licence tab in settings
-* load jquery tiptip only on falang settings page
-* fix bug on falang options saving
+= 1.3.25 (08/03/2022) =
+* fix bug on cart-checkout link.
+* fix admin message display
+* fix notice on translate post type archive link
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

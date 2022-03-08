@@ -461,7 +461,7 @@ class Admin_Notices {
 
 		$options = [
 			'title' => esc_html__( 'Thanks for using Falang !', 'falang' ),
-			'description' => esc_html__( 'Enjoying the experience with Falang ? Please take a moment to spread your love by rating us on WordPress.org!', 'falang' ),
+			'description' => esc_html__( 'Enjoying the experience with Falang ?  Please take a moment to spread your love by rating us on WordPress.org!', 'falang' ),
 			'id' => $notice_id,
 			'button' => [
 				'text' => esc_html__( 'Happy To Help', 'falang'),
@@ -492,7 +492,7 @@ class Admin_Notices {
 
         $options = [
             'title' => esc_html__( 'Upgrade to Pro!', 'falang' ),
-            'description' => esc_html__( 'If you are happy with Falang, support its development and get a Pro license.\nIn return you get priority support and additional features.', 'falang' ),
+            'description' => __( 'If you are happy with Falang, support its development and get a Pro license.<br/>In return you get priority support and additional features.', 'falang' ),
             'id' => $notice_id,
             'button' => [
                 'text' => esc_html__( 'Buy a license', 'falang'),

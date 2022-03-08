@@ -1959,7 +1959,8 @@ class Falang_Public extends Falang_Rewrite{
 	 * Filter for 'post_type_archive_link'
 	 *
 	 * @from 1.0
-	 * @from 2.3 use specific archive slug if any
+	 * @from 1.3 use specific archive slug if any
+     * @since 1.3.25 post_type_obj->rewrite can be set to false
 	 */
 	function translate_post_type_archive_link($link, $post_type) {
 		global $wp_rewrite;
@@ -1973,7 +1974,8 @@ class Falang_Public extends Falang_Rewrite{
 
 				$struct = $falang_post->translate_cpt_archive($post_type,$this->get_current_language());
 
-				if ( $post_type_obj->rewrite['with_front'] )
+                //$post_type_obj->rewrite can be set to false
+                if ( isset($post_type_obj->rewrite['with_front']) && $post_type_obj->rewrite['with_front'] )
 					$struct = $wp_rewrite->front . $struct;
 				else
 					$struct = $wp_rewrite->root . $struct;
