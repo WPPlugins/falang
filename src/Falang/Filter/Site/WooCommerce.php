@@ -66,16 +66,17 @@ class WooCommerce {
 	 * Display the wc short_description post_exc
 	 *
 	 * @since 1.2.2
+     * @since 1.3.26 remove the is_product test (flatstone quickview don't work ajax call)
 	 */
 	public function translate_wc_post_excerpt( $post_excerpt) {
 		global $post;
-		if (is_product()){//wc function
+		//if (is_product()){//wc function
 			$falang_post = new \Falang\Core\Post($post->ID);
 			//need to check empty in other can be displayed several times
 			if (!empty($post_excerpt) && !Falang()->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
 				$post_excerpt = $falang_post->translate_post_field($post, 'post_excerpt', Falang()->get_current_language(), $post_excerpt);
 			}
-		}
+		//}
 		return $post_excerpt;
 	}
 

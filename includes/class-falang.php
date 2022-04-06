@@ -66,6 +66,7 @@ class Falang {
 	 * the public-facing side of the site.
 	 *
 	 * @since    1.0.0
+     * @since   1.3.26 add $ajax_action_list
 	 */
 	public function __construct() {
 		if ( defined( 'FALANG_VERSION' ) ) {
@@ -85,14 +86,19 @@ class Falang {
 		// Take no action before all plugins are loaded
 		add_action( 'plugins_loaded', array( $this, 'init' ), 1 );
 
+        //list of ajax action who need to be managed by public falang
+        //allow the product translation
+        $ajax_action_list = ['flatsome_quickview'];
 
-
-		if (is_admin()) {
-			$this->define_admin_hooks();
-		} else {
-			$this->define_public_hooks();
-		}
-
+        if ( is_admin()  ) {
+            if (isset($_REQUEST['action']) && in_array($_REQUEST['action'], $ajax_action_list)) {
+                $this->define_public_hooks();
+            } else {
+                $this->define_admin_hooks();
+            }
+        } else {
+            $this->define_public_hooks();
+        }
 
 		// setups post types to translate now it's in option of falang
 		//add_action( 'registered_post_type', array( $this, 'registered_post_type' ) );

@@ -1,3 +1,8 @@
+= 1.3.25 (08/03/2022) =
+* fix bug on cart-checkout link.
+* fix admin message display
+* fix notice on translate post type archive link
+
 = 1.3.24 (21/02/2022) =
 * fix admin notices
 * add associaton system

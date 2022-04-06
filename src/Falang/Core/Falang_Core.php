@@ -445,6 +445,7 @@ class Falang_Core {
 	 *
 	 * @since 1.2.3 move from public to core
      * @sicne 1.3.20 fix notice when $post_type_obj->rewrite['with_front'] is not an array
+     * @since 1.3.26 add_filter use for flatsome
 	 * @from 1.0
 	 */
 	public function translate_custom_post_link($link, $post_id, $sample = false) {
@@ -481,6 +482,11 @@ class Falang_Core {
 				}
 
 				$post_link = $translated_cpt.'/'.user_trailingslashit($translated_slug);
+
+				/*
+				 * @since 1.3.26 add for flatsome
+				 * */
+                $post_link= apply_filters('falang_translate_custom_post_link',$post_link,$post_id,$this->get_current_language());
 
 				$link = home_url($post_link);
 

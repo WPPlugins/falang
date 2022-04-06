@@ -1050,39 +1050,40 @@ class Falang_Public extends Falang_Rewrite{
 	}
 
 
-	/**
-	 *	Translate post meta data
-	 *
-	 *	Filter for "get_{$meta_type}_metadata"
-	 *
-	 * @from 1.0
+    /**
+     *	Translate post meta data
+     *
+     *	Filter for "get_{$meta_type}_metadata"
+     *
+     * @from 1.0
      * @since 1.3.6 fix get_post_meta without key
      *              improve get_post_meta performance
      * @since 1.3.22 fix meta translation (view in wc _thumbnail translation
-	 */
-	public function translate_meta_data($null, $object_id, $meta_key, $single) {
-		static $disable = false;
+     * @sicne 1.3.26 fix return on single (modern event calendar support)
+     */
+    public function translate_meta_data($null, $object_id, $meta_key, $single) {
+        static $disable = false;
 
-		if ($disable) {
+        if ($disable) {
+            return $null;
+        }
 
-			return $null;
+        $object = get_post($object_id);
+        $falang_post = new \Falang\Core\Post();
 
-		}
+        if (isset($object->post_type) && !$this->is_default() && $this->translate_meta) {
 
-		$object = get_post($object_id);
-		$falang_post = new \Falang\Core\Post();
+            if (!$meta_key) { // meta_key is not defined -> more work
 
-		if (isset($object->post_type) && !$this->is_default() && $this->translate_meta) {
+                $disable = true;
+                //possible to use remove_filter and add_filter too. perhaps better than disabled.
+                //remove_filter( 'get_post_metadata', array($this, 'translate_meta_data'), 10 );
+                $meta_vals = get_post_meta($object_id);
+                //add_filter('get_post_metadata', array($this, 'translate_meta_data'), 10, 4);
 
-			if (!$meta_key) { // meta_key is not defined -> more work
+                foreach ($meta_vals as $key => $val) {
 
-				$disable = true;
-
-				$meta_vals = get_post_meta($object_id);
-
-				foreach ($meta_vals as $key => $val) {
-
-					if (in_array($key, $falang_post->get_post_type_metakeys($object->post_type))) {
+                    if (in_array($key, $falang_post->get_post_type_metakeys($object->post_type))) {
 
                         $meta_val = $falang_post->get_post_meta_translation($object, $key, $single, $this->current_language);
 
@@ -1097,35 +1098,38 @@ class Falang_Public extends Falang_Rewrite{
                          */
                         if (apply_filters('falang_postmeta_override', $meta_val, $key, $object_id)) {
 
+                            //$meta_vals[$key] = is_array($val) ? array($meta_val) : $meta_val; break wc
                             $meta_vals[$key] = $meta_val;
 
                         }
+                    } else {
+                        $meta_vals[$key] = $val;
                     }
-				}
+                }
 
-				$disable = false;
+                $disable = false;
 
-                return $meta_vals;
+                return ($single && is_array($meta_vals)) ? array($meta_vals) : $meta_vals;
 
-			} else if (in_array($meta_key, $falang_post->get_post_type_metakeys($object->post_type))) { // -> just one key
+            } else if (in_array($meta_key, $falang_post->get_post_type_metakeys($object->post_type))) { // -> just one key
 
-				$meta_val = $falang_post->get_post_meta_translation($object, $meta_key, $single,$this->current_language);
+                $meta_val = $falang_post->get_post_meta_translation($object, $meta_key, $single,$this->current_language);
 
-				/**
-				 * Documented just above
-				 */
-				if (apply_filters('falang_postmeta_override', $meta_val, $meta_key, $object_id)) {
+                /**
+                 * Documented just above
+                 */
+                if (apply_filters('falang_postmeta_override', $meta_val, $meta_key, $object_id)) {
 
-					return ($single && is_array($meta_val)) ? array($meta_val) : $meta_val; // watch out: foresee meta_val array check in get_metadata()
+                    return ($single && is_array($meta_val)) ? array($meta_val) : $meta_val; // watch out: foresee meta_val array check in get_metadata()
 
-				}
+                }
 
-			}
+            }
 
-		}
+        }
 
-		return $null;
-	}
+        return $null;
+    }
 
 	/**
 	 *	Translate menu nav items
@@ -1390,6 +1394,7 @@ class Falang_Public extends Falang_Rewrite{
      * Get language link
      *
      * @from 1.0
+     * @since 1.3.26 add link filter before return
      */
 	public function get_translated_url( $language ) {
 		$args = array(
@@ -1444,6 +1449,11 @@ class Falang_Public extends Falang_Rewrite{
 		}
 
 		$this->restore_language();
+
+		/*
+		 * since 1.3.26 
+		 * */
+        $link = apply_filters( 'falang_get_translated_url', $link, $language);
 
 		return $link;
 	}
@@ -2769,6 +2779,11 @@ class Falang_Public extends Falang_Rewrite{
 			$this->enfold =	new \Falang\Filter\Site\Enfold();
 		}
 
+        //Flatsome Framework use UX_BUILDER_VERSION not found other define for it
+        if ( defined( 'UX_BUILDER_VERSION' ) ) {
+            $this->flatsome =	new \Falang\Filter\Site\Flatsome();
+        }
+
         //Rank Math Seo plugin
         if (in_array('seo-by-rank-math/rank-math.php',apply_filters( 'active_plugins', get_option( 'active_plugins' )))) {
             $this->rankmath = new \Falang\Filter\Site\RankMath();
@@ -2813,6 +2828,7 @@ class Falang_Public extends Falang_Rewrite{
             'display_name' => 1,
             'display_flags' => 0,
             'hide_current' => 0,
+            'positioning' => 'h',
             'echo' => true,//why ? it's stupid
         );
         $attr = shortcode_atts( $default,$atts );

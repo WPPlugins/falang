@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
 Tested up to: 5.9
 Requires PHP: 5.6
-Stable tag: 1.3.25
+Stable tag: 1.3.26
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,10 +82,15 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.25 (08/03/2022) =
-* fix bug on cart-checkout link.
-* fix admin message display
-* fix notice on translate post type archive link
+= 1.3.26 (06/04/2022) =
+* fix uninstall bug when data removed.
+* add Flatsome support (portfolio link with category fix)
+* add Flatsome quickview support (new $ajax_action_list for falang public call)
+* fix bug translate meta (modern event calendar support)
+* add filter falang_get_translated_url (user demand)
+* add positioning for falangsw (falang switcher shortcode)
+* fix woocommerce translation (flatsome ajax query)
+* add filter falang_translate_custom_post_link (flatsome support)
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings
