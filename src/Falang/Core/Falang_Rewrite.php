@@ -100,6 +100,7 @@ class Falang_Rewrite extends  Falang_Core {
 	 *
 	 * @hook 'registered_post_type'
 	 * @from 1.0
+     * @since 1.3.27 remove permastruct
 	 */
 	public function registered_post_type($post_type, $post_type_obj) {
 		global $wp_rewrite;
@@ -172,7 +173,13 @@ class Falang_Rewrite extends  Falang_Core {
                 //add rules to manage shop category product page
                 add_rewrite_rule( "{$archive_slug}/(.+?)/([^/]+)(?:/([0-9]+))?/?$", 'index.php?product_cat=$matches[2]&'.$post_type.'=$matches[3] ', 'top' );
             } else {
-                add_permastruct($post_type, "%$post_type-slug%/%$post_type%", $permastruct_args);
+
+               add_permastruct($post_type, "%$post_type-slug%/%$post_type%", $permastruct_args);
+
+               //1.3.27 remove permastruct for bwp footer (wpbingo)
+                if ('bwp_footer' == $post_type){
+                    remove_permastruct($post_type);
+                }
             }
 
 			// -> Get ride of attachment rules

@@ -3,9 +3,9 @@ Contributors: sbouey
 Donate link: www.faboba.com/falangw/
 Tags: multilingual, translation, translate, bilingual, qTranslate
 Requires at least: 4.7
-Tested up to: 5.9
+Tested up to: 6.0
 Requires PHP: 5.6
-Stable tag: 1.3.26
+Stable tag: 1.3.27
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,6 +14,11 @@ Falang is the easiest multilanguage plugin you can use to translate a WordPress 
 == Description ==
 
 Falang is a multilanguage plugin for WordPress. It allows you to translate an existing WordPress site to other languages. Falang natively supports WooCommerce (product, variation, category, tag, attribute, etc.)
+
+= Free vs Pro =
+
+Pro verion add on site support,
+language filtering - [documentation](https://www.faboba.com/en/wordpress/falang-for-wordpress/documentation/134-how-to-use-lang-filtering.html)
 
 = Concept =
 
@@ -50,6 +55,7 @@ Falang is a multilanguage plugin for WordPress. It allows you to translate an ex
 
 = Also available =
 
+* Falang WPML Importer [Falang WPML Importer](https://wordpress.org/plugins/falang-wpml-importer/)
 * Falang Q-Importer [qTranslateX to Falang](https://wordpress.org/plugins/falang-q-importer/)
 * Falang for Divi [Falang for Divi](https://wordpress.org/plugins/falang-for-divi-lite/)
 * Falang for Elementor [Falang for Elementor](https://wordpress.org/plugins/falang-for-elementor-lite/)
@@ -82,15 +88,15 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.26 (06/04/2022) =
-* fix uninstall bug when data removed.
-* add Flatsome support (portfolio link with category fix)
-* add Flatsome quickview support (new $ajax_action_list for falang public call)
-* fix bug translate meta (modern event calendar support)
-* add filter falang_get_translated_url (user demand)
-* add positioning for falangsw (falang switcher shortcode)
-* fix woocommerce translation (flatsome ajax query)
-* add filter falang_translate_custom_post_link (flatsome support)
+= 1.3.27 (31/05/2022) =
+* WordPress 6.0 compatible
+* change flatsome detection for extra filter
+* fix wc category description (regression due to flatsome support)
+* add filter for translate_post_content (readmore fix)
+* fix for Yoast
+* add filter falang_translate_post_content (use for readmore)
+* remove permastruct for wpbingo footer
+* add a message with the auto dectect language
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

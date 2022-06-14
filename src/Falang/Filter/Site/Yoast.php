@@ -48,6 +48,7 @@ class Yoast {
     /*
      * @since 1.3.15  $data['@type'] is no more an array
      * @since 1.3.20 check $data['publisher']
+     * @since 1.3.27 add isset on $data['publisher']['@id'] and  $data['potentialAction'][0]['target']
      */
     public function wpseo_schema_url($data){
         if (Falang()->is_default() ) return $data;
@@ -65,10 +66,12 @@ class Yoast {
         }
         elseif ($data['@type']=='WebSite'){
 
-            if (isset($data['publisher'])){
+            if (isset($data['publisher']) && isset($data['publisher']['@id'])){
                 $data['publisher']['@id']=str_replace($home_default, $home_url,$data['publisher']['@id']);
             }
-            $data['potentialAction'][0]['target']=str_replace($home_default, $home_url,$data['potentialAction'][0]['target']);
+            if (isset( $data['potentialAction']) && isset($data['potentialAction'][0]) && isset( $data['potentialAction'][0]['target'])){
+                $data['potentialAction'][0]['target']=str_replace($home_default, $home_url,$data['potentialAction'][0]['target']);
+            }
         }
 
         elseif($data['@type']=='ItemPage' ){

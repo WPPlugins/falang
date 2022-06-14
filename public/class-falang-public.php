@@ -997,6 +997,11 @@ class Falang_Public extends Falang_Rewrite{
 
 			$content = $falang_post->translate_post_field($post, 'post_content', $this->current_language, $content);
 
+			/*
+			 * @since 1.3.27 add filter for content (use for readmore text)
+			 * */
+            $content = apply_filters( 'falang_translate_post_content', $content );
+
 		}
 
 		return $content;
@@ -2751,6 +2756,7 @@ class Falang_Public extends Falang_Rewrite{
 	 * Setup filters for admin pages
 	 *
 	 * @since 1.2.1
+     * @since 1.3.27 change flatsome test
 	 */
 	public function add_filters() {
 		$classes = array('Nav_Menu','User_Profile','Widget_Pages');
@@ -2780,7 +2786,7 @@ class Falang_Public extends Falang_Rewrite{
 		}
 
         //Flatsome Framework use UX_BUILDER_VERSION not found other define for it
-        if ( defined( 'UX_BUILDER_VERSION' ) ) {
+        if ('flatsome' == wp_get_theme()->get('Template')){
             $this->flatsome =	new \Falang\Filter\Site\Flatsome();
         }
 

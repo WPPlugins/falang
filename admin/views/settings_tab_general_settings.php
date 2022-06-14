@@ -24,6 +24,9 @@
 				<input type="checkbox" name="autodetect" value="1"<?php echo $falang_model->get_option('autodetect') ? ' checked' : ''; ?>/>
 				<?php _e('Auto-detect language when language is not specified in url', 'falang'); ?>
 			</label>
+            <p class="description">
+                <?php _e('(need show slug for main language)','falang') ?>
+            </p>
 		</td>
 	</tr>
     <tr>
