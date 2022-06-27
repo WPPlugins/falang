@@ -46,7 +46,7 @@ $falang_taxonomy = new \Falang\Core\Taxonomy();
 					<p class="description"><?php echo __('Term slug', 'falang'); ?></p>
 				</div>
 				<div style="margin-bottom:1em; width:100%">
-					<textarea name="falang_term[<?php echo $taxonomy; ?>][<?php echo $language->locale; ?>][description]" style="box-sizing:border-box;width:95%;"><?php echo $desc; ?></textarea>
+					<textarea name="falang_term[<?php echo $taxonomy; ?>][<?php echo $language->locale; ?>][description]" style="box-sizing:border-box;width:95%;"><?php echo esc_textarea($desc); ?></textarea>
 					<p class="description"><?php echo __('Term description.', 'falang'); ?></p>
 				</div>
 			</div>

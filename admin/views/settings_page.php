@@ -61,7 +61,7 @@ $falang_options = $falang_model->options;
             <h2 class="nav-tab-wrapper">
                 <a href="#tab-general-settings" class="nav-tab"><?php _e( 'General Settings', 'falang' ); ?></a>
                 <a href="#tab-translate-options" class="nav-tab"><?php _e( 'Translate Options', 'falang' ); ?></a>
-                <a href="#tab-licence" class="nav-tab"><?php _e( 'Licence', 'falang' ); ?></a>
+                <a href="#tab-licence" class="nav-tab"><?php _e( 'License', 'falang' ); ?></a>
                 <a href="#tab-informations" class="nav-tab"><?php _e( 'Information', 'falang' ); ?></a>
             </h2>
 

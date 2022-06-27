@@ -24,7 +24,7 @@ foreach ( $data as $key => $row ) {
     }
 }
 
-$translation = $falang_mo->translate($tdata['string']);
+$translation = $falang_mo->translate(wp_specialchars_decode($tdata['string']));
 
 if ($falang_model->get_option('enable_service')){
 	$translator =  TranslatorFactory::getTranslator($falang_target_language_locale);
@@ -164,7 +164,7 @@ if ($falang_model->get_option('enable_service')){
 					<?php echo  $tdata['string']; ?>
                 </div>
 				<?php if ($tdata['multiline']) { ?>
-                    <textarea name="fake_original_value" id="fake_original_value" readonly><?php echo $tdata['string']?></textarea>
+                    <textarea name="fake_original_value" id="fake_original_value" readonly><?php echo esc_textarea($tdata['string'])?></textarea>
 				<?php } else { ?>
                     <input type="text" name="fake_original_value" id="fake_original_value" value="<?php echo $tdata['string']; ?>" readonly class="falang">
 				<?php } ?>
@@ -186,7 +186,7 @@ if ($falang_model->get_option('enable_service')){
 			</div>
             <div class="col-target">
 				<?php if ($tdata['multiline']) { ?>
-                    <textarea name="translation" id="translation"><?php echo $translation;?></textarea>
+                    <textarea name="translation" id="translation"><?php echo esc_textarea($translation);?></textarea>
 				<?php } else { ?>
                     <input type="text" name="translation" id="translation" value="<?php echo $translation; ?>" class="falang">
 				<?php } ?>

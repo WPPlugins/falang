@@ -35,7 +35,7 @@ use Falang\Factory\TranslatorFactory;
                             break;
                         case 'textarea':
                             ?>
-                            <textarea readonly name="<?php echo 'fake_original_value_'.$key; ?>" id="<?php echo 'fake_original_value_'.$key; ?>" class="falang"><?php echo $original_post->{$key}; ?></textarea>
+                            <textarea readonly name="<?php echo 'fake_original_value_'.$key; ?>" id="<?php echo 'fake_original_value_'.$key; ?>" class="falang"><?php echo esc_textarea($original_post->{$key}); ?></textarea>
                             <?php
                             break;
                         case 'wysiwyg':
@@ -71,7 +71,7 @@ use Falang\Factory\TranslatorFactory;
                     break;
                 case 'textarea':
                     ?>
-                    <textarea name="<?php echo $key; ?>" id="<?php echo $key; ?>" class="falang"><?php echo isset($previous_value[0])?$previous_value[0]:''; ?></textarea>
+                    <textarea name="<?php echo $key; ?>" id="<?php echo $key; ?>" class="falang"><?php echo isset($previous_value[0])?esc_textarea($previous_value[0]):''; ?></textarea>
                     <?php
                     break;
                 case 'wysiwyg':

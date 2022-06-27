@@ -359,7 +359,7 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 					<?php echo  $option_value; ?>
                 </div>
 				<?php if ($multiple) { ?>
-                    <textarea name="fake_original_value" id="fake_original_value"  cols="22" rows="4" readonly><?php echo $option_value; ?></textarea>
+                    <textarea name="fake_original_value" id="fake_original_value"  cols="22" rows="4" readonly><?php echo esc_textarea($option_value); ?></textarea>
 				<?php } else { ?>
                     <input type="text" name="fake_original_value" id="fake_original_value" class="falang" value="<?php echo $option_value; ?>" readonly>
 				<?php } ?>
@@ -381,7 +381,7 @@ if (isset($translations['option'][$falang_target_language_locale][$option_name])
 			</div>
             <div class="col-target">
 				<?php if ($multiple) { ?>
-                    <textarea name="translation" id="translation"  cols="22" rows="4"><?php echo $translation;?></textarea>
+                    <textarea name="translation" id="translation"  cols="22" rows="4"><?php echo esc_textarea($translation);?></textarea>
 				<?php } else { ?>
 					<?php if (empty($translation)) { ?>
                         <input type="text" name="translation" id="translation" placeholder="<?php echo $option_value; ?>" class="falang">

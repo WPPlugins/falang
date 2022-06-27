@@ -1,25 +1,27 @@
 <?php
 
 /**
-* Translates a string ( previously registered with wpml_register_string )
-*
-* @since 1.1
-*
-* @param string $string the string to translate
-* @return string the string translation in the current language
-*/
-function falang__( $string ) {
-	return is_scalar( $string ) ? __( $string, 'falang_string' ) : $string; // PHPCS:ignore WordPress.WP.I18n
+ * Translates a string ( previously registered with wpml_register_string )
+ *
+ * @param string $string the string to translate
+ * @return string the string translation in the current language
+ * @since 1.1
+ * @since 1.3.28 manage string with encoded caractere
+ *
+ */
+function falang__($string)
+{
+    return is_scalar($string) ? __(wp_specialchars_decode($string), 'falang_string') : $string; // PHPCS:ignore WordPress.WP.I18n
 }
 
 /**
  * Translates a string ( previously registered with falang_register_string )
  *
+ * @param string $string the string to translate
+ * @param string $lang language code
+ * @return string the string translation in the requested language
  * @since 1.1
  *
- * @param string $string the string to translate
- * @param string $lang   language code
- * @return string the string translation in the requested language
  */
 function falang_translate_string( $string, $lang ) {
 

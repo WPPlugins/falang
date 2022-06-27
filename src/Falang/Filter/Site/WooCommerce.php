@@ -9,6 +9,7 @@ class WooCommerce {
 	 * Constructor
 	 *
 	 * @since 1.3.1
+     * @since 1.3.28 add woocommerce_product_title filter
 	 *
 	 */
 	public function __construct( ) {
@@ -32,6 +33,8 @@ class WooCommerce {
         if ( isset( $_REQUEST['wc-ajax'] ) ) {
             add_filter('woocommerce_product_title', array($this, 'translate_woocommerce_product_title'), 10, 2);
         }
+        //translate product title for $product->get_title()
+        add_filter('woocommerce_product_title', array($this, 'translate_wc_product_title'), 10, 2);
 
     }
 
@@ -175,4 +178,21 @@ class WooCommerce {
         return $title;
     }
 
+    /**
+     * filter: woocommerce_product_title
+     * Translate the product title when $product->get_title() is used.
+     * fix for mymedi theme but used in other theme
+     *
+     * @since 1.3.28
+     */
+    public function translate_wc_product_title($title, $product){
+        if (!Falang()->is_default()) {
+            $falang_post = new \Falang\Core\Post();
+            $product->ID = $product->id;//translate_post_field look at $post->ID not $post->id;
+            $translated_product_title = $falang_post->translate_post_field($product, 'post_title', Falang()->get_current_language(), $title);
+            return $translated_product_title;
+
+        }
+        return $title;
+    }
 }

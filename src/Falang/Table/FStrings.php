@@ -151,18 +151,20 @@ class FStrings extends \WP_List_Table {
 	 * Displays the string to translate
 	 *
 	 * @since 1.0
+     * @since 1.3.28 manage string with encoded caractere
 	 *
 	 * @param array $item
 	 * @return string
 	 */
 	public function column_string( $item ) {
-		return format_to_edit( $item['string'] ); // Don't interpret special chars for the string column
+        return format_to_edit( wp_specialchars_decode($item['string']) ); // Don't interpret special chars for the string column
 	}
 
 	/**
 	 * Prepares the list of items for displaying
 	 *
 	 * @since 0.6
+     * @since 1.3.28 add wp_specialchars_decode for translate search
 	 */
 	public function prepare_items() {
 		$data = $this->strings;
@@ -193,7 +195,8 @@ class FStrings extends \WP_List_Table {
             $mo = new Falang_Mo();
             $mo->import_from_db( $language);
             foreach ( $data as $key => $row ) {
-                $data[ $key ]['translations'][ $language->locale ] = $mo->translate( $row['string'] );
+                //need wp_specialchars_decode the orginal key can be encoded , why ?
+                $data[ $key ]['translations'][ $language->locale ] = $mo->translate( wp_specialchars_decode($row['string']));
                 $data[ $key ]['row'] = $key; // Store the row number for convenience
             }
         }

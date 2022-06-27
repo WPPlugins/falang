@@ -1,11 +1,11 @@
 === Falang multilanguage for WordPress ===
 Contributors: sbouey
 Donate link: www.faboba.com/falangw/
-Tags: multilingual, translation, translate, bilingual, qTranslate
+Tags: multilingual, translation, translate, bilingual, localization
 Requires at least: 4.7
 Tested up to: 6.0
 Requires PHP: 5.6
-Stable tag: 1.3.27
+Stable tag: 1.3.28
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,8 +17,7 @@ Falang is a multilanguage plugin for WordPress. It allows you to translate an ex
 
 = Free vs Pro =
 
-Pro verion add on site support,
-language filtering - [documentation](https://www.faboba.com/en/wordpress/falang-for-wordpress/documentation/134-how-to-use-lang-filtering.html)
+Pro version: has on-site support and language filtering - [documentation](https://www.faboba.com/en/wordpress/falang-for-wordpress/documentation/134-how-to-use-lang-filtering.html)
 
 = Concept =
 
@@ -52,6 +51,13 @@ language filtering - [documentation](https://www.faboba.com/en/wordpress/falang-
 * WooCommerce products
 * Page title and description
 * Image alt text and captions
+
+= Quick start video =
+
+Falang and Falang for Elementor Lite
+_(French version with english subtitles)_
+
+[youtube https://www.youtube.com/watch?v=BibeMgPEgME]
 
 = Also available =
 
@@ -88,15 +94,12 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.27 (31/05/2022) =
-* WordPress 6.0 compatible
-* change flatsome detection for extra filter
-* fix wc category description (regression due to flatsome support)
-* add filter for translate_post_content (readmore fix)
-* fix for Yoast
-* add filter falang_translate_post_content (use for readmore)
-* remove permastruct for wpbingo footer
-* add a message with the auto dectect language
+= 1.3.28 (27/06/2022) =
+* WC: add product title translation when $product->get_title() is used
+* fix string translation containing >
+* fix esc_textarea missing (backend)
+* fix License tab name
+
 
 == Known issues ==
 * Elementor preview needs to have “Show slug for main language” disabled in Falang Settings

@@ -350,7 +350,7 @@ class Falang_Core {
 	}
 
 	/**
-	 * Translates a string ( previously registered with pll_register_string ) and escapes it for safe use in HTML output.
+	 * Translates a string ( previously registered with falang_register_string ) and escapes it for safe use in HTML output.
 	 *
 	 * @since 2.1
 	 *
@@ -362,7 +362,7 @@ class Falang_Core {
 	}
 
 	/**
-	 * Translates a string ( previously registered with pll_register_string ) and escapes it for safe use in HTML attributes.
+	 * Translates a string ( previously registered with falang_register_string ) and escapes it for safe use in HTML attributes.
 	 *
 	 * @since 2.1
 	 *
@@ -374,7 +374,7 @@ class Falang_Core {
 	}
 
 	/**
-	 * Echoes a translated string ( previously registered with pll_register_string )
+	 * Echoes a translated string ( previously registered with falang_register_string )
 	 *
 	 * @since 0.6
 	 *
@@ -385,7 +385,7 @@ class Falang_Core {
 	}
 
 	/**
-	 * Echoes a translated string ( previously registered with pll_register_string ) and escapes it for safe use in HTML output.
+	 * Echoes a translated string ( previously registered with falang_register_string ) and escapes it for safe use in HTML output.
 	 *
 	 * @since 2.1
 	 *
@@ -396,7 +396,7 @@ class Falang_Core {
 	}
 
 	/**
-	 * Echoes a translated a string ( previously registered with pll_register_string ) and escapes it for safe use in HTML attributes.
+	 * Echoes a translated a string ( previously registered with falang_register_string ) and escapes it for safe use in HTML attributes.
 	 *
 	 * @since 2.1
 	 *
@@ -407,34 +407,22 @@ class Falang_Core {
 	}
 
 	/**
-	 * Translates a string ( previously registered with pll_register_string )
+	 * Translates a string ( previously registered with falang_register_string )
 	 *
-	 * @since 1.5.4
+	 * @since 1.0
 	 *
 	 * @param string $string the string to translate
 	 * @param string $lang   language code
 	 * @return string the string translation in the requested language
 	 */
 	function falang_translate_string( $string, $lang ) {
-//		if ( PLL() instanceof PLL_Frontend && pll_current_language() == $lang ) {
-//			return falang__( $string );
-//		}
 
 		if ( ! is_scalar( $string ) ) {
 			return $string;
 		}
 
-		static $cache; // Cache object to avoid loading the same translations object several times
-
-//		if ( empty( $cache ) ) {
-//			$cache = new PLL_Cache();
-//		}
-
-//		if ( false === $mo = $cache->get( $lang ) ) {
-			$mo = new Falang_Mo();
-			$mo->import_from_db( $this->model->get_language_by_slug( $lang ) );
-			//$cache->set( $lang, $mo );
-//		}
+        $mo = new Falang_Mo();
+        $mo->import_from_db( $this->model->get_language_by_slug( $lang ) );
 
 		return $mo->translate( $string );
 	}

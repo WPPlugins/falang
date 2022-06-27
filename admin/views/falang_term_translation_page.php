@@ -166,7 +166,7 @@ if ($this->model->get_option('enable_service')){
                     </div>
                     <div class="col-target">
 		                <?php if ($field == 'description') { ?>
-                            <textarea name="<?php echo $field; ?>" id="<?php echo $field; ?>"  cols="22" rows="4"><?php echo $previous_value;?></textarea>
+                            <textarea name="<?php echo $field; ?>" id="<?php echo $field; ?>"  cols="22" rows="4"><?php echo esc_textarea($previous_value);?></textarea>
 		                <?php } else { ?>
                             <input type="text" name="<?php echo $field; ?>" id="<?php echo $field; ?>" value="<?php echo $previous_value; ?>" class="falang">
 		                <?php } ?>
