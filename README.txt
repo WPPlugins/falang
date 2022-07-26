@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, localization
 Requires at least: 4.7
 Tested up to: 6.0
 Requires PHP: 5.6
-Stable tag: 1.3.28
+Stable tag: 1.3.29
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ Pro version: has on-site support and language filtering - [documentation](https:
 * Easy to use: Translate Posts, Pages, Menus, Categories from the plugin or linked from the WP interface
 * Translate Posts and Terms permalinks
 * Translate additional plugins like WooCommerce, Yoast SEO, etc.
-* You can use Azure,Yandex,Lingvanex to help you with the translation (Google and DeepL services may be included in later versions)
+* You can use Google, Azure, Yandex, Lingvanex to help you with the translation (DeepL services may be included in later versions)
 * Displays the default language if the content is not yet translated
 * The Language Switcher widget is configurable to display flags and/or language names
 * Language Switcher can be put in Menu, Header, Footer, Sidebars
@@ -94,11 +94,11 @@ Purchased licenses come with 1 year on-site support.
 
 == Changelog ==
 
-= 1.3.28 (27/06/2022) =
-* WC: add product title translation when $product->get_title() is used
-* fix string translation containing >
-* fix esc_textarea missing (backend)
-* fix License tab name
+= 1.3.29 (26/07/2022) =
+* add Google translation service
+* add custom meta action thanks to @frogerme
+* change meta post field translation to textarea
+* add free message on post/menu translation page
 
 
 == Known issues ==

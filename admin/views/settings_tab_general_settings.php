@@ -52,19 +52,20 @@
         <th><?php _e('Service name', 'falang'); ?></th>
         <td>
             <select id="service_name" name="service_name" title="Service" class=" required-entry select">
-                <option value="yandex" <?php if ( $falang_model->get_option('service_name') == 'yandex' ): ?>selected="selected"<?php endif; ?>><?php _e('Yandex','falang'); ?></option>
+                <option value="google" <?php if ( $falang_model->get_option('service_name') == 'google' ): ?>selected="selected"<?php endif; ?>><?php echo __('Google','falang'); ?></option>
                 <option value="azure" <?php if ( $falang_model->get_option('service_name') == 'azure' ): ?>selected="selected"<?php endif; ?>><?php echo __('Bing / Azure','falang'); ?></option>
+                <option value="yandex" <?php if ( $falang_model->get_option('service_name') == 'yandex' ): ?>selected="selected"<?php endif; ?>><?php _e('Yandex','falang'); ?></option>
                 <option value="lingvanex" <?php if ( $falang_model->get_option('service_name') == 'lingvanex' ): ?>selected="selected"<?php endif; ?>><?php echo __('Lingvanex','falang'); ?></option>
             </select>
 	        <?php  \Falang\Core\Falang_Core::falang_tooltip(__('Select Translation Service', 'falang')); ?>
         </td>
     </tr>
     <tr>
-        <th><?php _e('Yandex API Key', 'falang'); ?></th>
+        <th><?php _e('Google translate API Key', 'falang'); ?></th>
         <td>
             <label>
-                <input type="text" size="40" name="yandex_key" value="<?php echo $falang_model->get_option('yandex_key',''); ?>" />
-				<?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Yandex for a free access key to the Translator API service at <a href=\'https://tech.yandex.com/translate/\' target="_blank">https://tech.yandex.com/translate/</a>'); ?>
+                <input type="text" size="40" name="google_key" value="<?php echo $falang_model->get_option('google_key',''); ?>" />
+                <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Google Cloud access key to the Translator API service at <a href=\'https://cloud.google.com/translate\' target="_blank">https://cloud.google.com/translate</a>'); ?>
             </label>
         </td>
     </tr>
@@ -74,6 +75,15 @@
             <label>
                 <input type="text" size="40" name="azure_key" value="<?php echo $falang_model->get_option('azure_key',''); ?>" />
                 <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Microsoft Bing Azure for a free access key to the Translator API service at <a href=\'https://www.microsoft.com/en-us/translator/getstarted.aspx\' target="_blank">https://www.microsoft.com/en-us/translator/getstarted.aspx</a>'); ?>
+            </label>
+        </td>
+    </tr>
+    <tr>
+        <th><?php _e('Yandex API Key', 'falang'); ?></th>
+        <td>
+            <label>
+                <input type="text" size="40" name="yandex_key" value="<?php echo $falang_model->get_option('yandex_key',''); ?>" />
+                <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Yandex for a free access key to the Translator API service at <a href=\'https://tech.yandex.com/translate/\' target="_blank">https://tech.yandex.com/translate/</a>'); ?>
             </label>
         </td>
     </tr>

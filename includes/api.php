@@ -99,6 +99,32 @@ function falang_clean( $var ) {
 }
 
 /**
+ * Display message when paid version activated
+ * Since 1.3.29
+ */
+function display_free_message(){
+    $file_path = 'falang-pro/falang-pro.php';
+   if (!is_plugin_active($file_path)) {
+      echo '    
+        <div class="falang_free_msgr">
+            <div class="alert alert-warning">
+             <p>';
+                echo __('You are using the FREE version of Falang.<br />Support the development by upgrading to the paid version: you will get full functionality as well as on-site support', 'falang');
+                echo '
+             </p>
+                <a class="btn btn-free-msg" target="_blank"
+                    href="https://www.faboba.com/en/wordpress/falang-for-wordpress/telechargement-achat.html?utm_source=WordPress&utm_medium=upgradebutton&utm_campaign=freeversion">
+                    <i class="fas fa-heart"></i>';
+                        echo __("Upgrade to Paid", "falang");
+                    echo '
+                </a>
+             </div>
+        </div>
+    ';
+   }
+}
+
+/**
  * Allows to access the Falang instance
  * It is always preferable to use API functions
  * Internal methods may be changed without prior notice

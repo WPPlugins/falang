@@ -95,6 +95,9 @@ if ($falang_model->get_option('enable_service')){
                             <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
                             <!-- add yandex/azure button -->
 		                    <?php if ($falang_model->get_option('enable_service') == '1') { ?>
+                                <?php if ($falang_model->get_option('service_name') == 'google') { ?>
+                                    <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Google', 'falang' ) ?>"><i class="fab fa-google"></i></button>
+                                <?php } ?>
                                 <?php if ($falang_model->get_option('service_name') == 'yandex') { ?>
                                     <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
                                 <?php } ?>
@@ -128,6 +131,11 @@ if ($falang_model->get_option('enable_service')){
 
 		        <?php $search_metakey = Falang_Core::get_prefix($falang_target_language_locale).$key?>
 		        <?php $previous_value = isset($falang_post->metakey[$search_metakey])?$falang_post->metakey[$search_metakey]:''; ?>
+                <!-- manage meta custom editor thanks to @frogerme -->
+                <?php if ( has_action( 'falang_translation_meta_field_' . $key ) ) {
+                    do_action( 'falang_translation_meta_field_' . $key, $key, $original_post, $falang_post, $falang_model, $previous_value );
+                    continue;
+                } ?>;
                 <div class="row">
                     <h2><?php echo $key ?></h2>
                     <div class="col-source">
@@ -139,6 +147,9 @@ if ($falang_model->get_option('enable_service')){
                         <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="far fa-copy"></i></button>
                         <!-- add yandex/azure button -->
                         <?php if ($falang_model->get_option('enable_service') == '1') { ?>
+                            <?php if ($falang_model->get_option('service_name') == 'google') { ?>
+                                <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Google', 'falang' ) ?>"><i class="fab fa-google"></i></button>
+                            <?php } ?>
                             <?php if ($falang_model->get_option('service_name') == 'yandex') { ?>
                                 <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
                             <?php } ?>
@@ -151,7 +162,7 @@ if ($falang_model->get_option('enable_service')){
                         <?php } ?>
                     </div><!-- col-action -->
                     <div class="col-target">
-                        <input type="text" name="<?php echo $key; ?>" id="<?php echo $key; ?>" value="<?php echo isset($previous_value[0])?esc_attr($previous_value[0]):''; ?>" class="falang">
+                        <textarea name="<?php echo $key; ?>" id="<?php echo $key; ?>" rows="1" class="falang"><?php echo isset($previous_value[0])?esc_textarea($previous_value[0]):''; ?></textarea>
                     </div><!-- col-target -->
                 </div><!-- row -->
 	        <?php }//foreach metakeay ?>
@@ -177,6 +188,9 @@ if ($falang_model->get_option('enable_service')){
                 </div>
         </div><!-- col-container -->
     </form>
+
+    <?php display_free_message(); ?>
+
 
 
 

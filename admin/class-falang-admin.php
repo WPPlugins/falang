@@ -1009,6 +1009,7 @@ class Falang_Admin extends Falang_Rewrite
                 $options['yandex_key'] = (isset($_POST['yandex_key']) && $_POST['yandex_key']) ? $_POST['yandex_key'] : '';
                 $options['azure_key'] = (isset($_POST['azure_key']) && $_POST['azure_key']) ? $_POST['azure_key'] : '';
                 $options['lingvanex_key'] = (isset($_POST['lingvanex_key']) && $_POST['lingvanex_key']) ? $_POST['lingvanex_key'] : '';
+                $options['google_key'] = (isset($_POST['google_key']) && $_POST['google_key']) ? $_POST['google_key'] : '';
 
                 $options['debug_admin'] = (isset($_POST['debug_admin']) && $_POST['debug_admin']) ? $_POST['debug_admin'] : '';
                 $options['delete_trans_on_uninstall'] = (isset($_POST['delete_trans_on_uninstall']) && $_POST['delete_trans_on_uninstall']) ? $_POST['delete_trans_on_uninstall'] : '';

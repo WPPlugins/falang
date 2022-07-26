@@ -50,6 +50,9 @@ use Falang\Factory\TranslatorFactory;
             <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="far fa-copy"></i></button>
             <!-- add yandex/azure button -->
             <?php if ($falang_model->get_option('enable_service') == '1') { ?>
+                <?php if ($falang_model->get_option('service_name') == 'google') { ?>
+                    <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Google', 'falang' ) ?>"><i class="fab fa-google"></i></button>
+                <?php } ?>
                 <?php if ($falang_model->get_option('service_name') == 'yandex') { ?>
                     <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
                 <?php } ?>
