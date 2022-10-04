@@ -135,6 +135,7 @@ class Falang_Activator {
             'association' => false,
             'downloadid' => '',
             'frontend_ajax' => false,
+            'no_autop' => false
         );
 	}
 

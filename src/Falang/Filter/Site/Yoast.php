@@ -49,6 +49,7 @@ class Yoast {
      * @since 1.3.15  $data['@type'] is no more an array
      * @since 1.3.20 check $data['publisher']
      * @since 1.3.27 add isset on $data['publisher']['@id'] and  $data['potentialAction'][0]['target']
+     * @since 1.3.30 php 8 waring fix $data is an array
      */
     public function wpseo_schema_url($data){
         if (Falang()->is_default() ) return $data;
@@ -57,7 +58,12 @@ class Yoast {
         $home_url=home_url('/');
         $home_default =str_replace('/'.Falang()->current_language->slug,'',$home_url);
 
-        $data=str_replace($home_default, $home_url,$data);
+        if (isset($data['url'])){
+            $data['url']=str_replace($home_default, $home_url,$data['url']);
+        }
+        if (isset($data['@id'])){
+            $data['@id']=str_replace($home_default, $home_url,$data['@id']);
+        }
         //additional replacments because some of them were in internal array. Not all links should be changed thats why it's targeting only selected.
         if ($data['@type']=='Organization'){
 

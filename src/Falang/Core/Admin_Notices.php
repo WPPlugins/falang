@@ -121,6 +121,14 @@ class Admin_Notices {
 
 			//Core notices
 
+            //problem on default falang language and site language
+            if (Falang()->get_model()->get_default_locale() != Falang()->get_model()->get_default_language()->locale){
+                $this->notice_default_language();
+                return;
+            }
+
+            //end Core notices
+
 			//fist activation
 			if ($this->can_display_notice( 'first_activation' ) && ! $this->is_dismissed( 'first_activation' )  ) {
 				$this->notice_first_activation();
@@ -398,29 +406,18 @@ class Admin_Notices {
 
 		$has_remote_update_package = ! ( empty( $update_plugins ) || empty( $update_plugins->response[ FALANG_BASENAME ] ) || empty( $update_plugins->response[ FALANG_BASENAME ]->package ) );
 
-		if ( ! $has_remote_update_package && empty( $upgrade_notice['update_link'] ) ) {
+		if ( ! $has_remote_update_package  ) {
 			return false;
 		}
 
-		if ( $has_remote_update_package ) {
-			$product = $update_plugins->response[ FALANG_BASENAME ];
 
-			$details_url = self_admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $product->slug . '&section=changelog&TB_iframe=true&width=600&height=800' );
-			$upgrade_url = wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . FALANG_BASENAME ), 'upgrade-plugin_' . FALANG_BASENAME );
-			$new_version = $product->new_version;
-		} else {
-			$upgrade_url = $upgrade_notice['update_link'];
-			$details_url = $upgrade_url;
+        $product = $update_plugins->response[ FALANG_BASENAME ];
 
-			$new_version = $upgrade_notice['version'];
-		}
+        $details_url = self_admin_url( 'plugin-install.php?tab=plugin-information&plugin=' . $product->slug . '&section=changelog&TB_iframe=true&width=600&height=800' );
+        $upgrade_url = wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . FALANG_BASENAME ), 'upgrade-plugin_' . FALANG_BASENAME );
+        $new_version = $product->new_version;
 
-		// Check if have upgrade notices to show.
-		if ( version_compare( FALANG_VERSION, $upgrade_notice['version'], '>=' ) ) {
-//            return false;
-		}
-
-		$notice_id = 'upgrade_notice_' . $upgrade_notice['version'];
+        $notice_id = 'upgrade_notice_' . $new_version;
 
 		$message = sprintf(
 		/* translators: 1: Details URL, 2: Accessibility text, 3: Version number, 4: Update URL, 5: Accessibility text */
@@ -507,4 +504,29 @@ class Admin_Notices {
         return true;
     }
 
+    /*
+     * $since 1.3.30
+     * display notice if the falang default language is not the same with the site language
+     * */
+    private function notice_default_language(){
+
+        if ( ! current_user_can( 'manage_options' ) ) {
+            return false;
+        }
+
+        $notice_id = 'language_default_error';
+
+        $options = [
+            'title' => esc_html__( 'Falang configuration problem', 'falang' ),
+            'description' => __( 'Your Site language (in Settings > General ) is not the same as the one set in Falang as default language. Falang will not work correctly if the two are set differently.<br/>Please change it either in the WordPress settings or modify the Falang default language so they are the same', 'falang' ),
+            'id' => $notice_id,
+            'type' => 'error',
+            'dismissible' => false,
+        ];
+
+        $this->print_admin_notice( $options );
+
+        return true;
+
+    }
 }

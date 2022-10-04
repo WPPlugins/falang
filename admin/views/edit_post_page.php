@@ -60,7 +60,7 @@ if ($falang_model->get_option('enable_service')){
         <div id="col-container">
             <div class="col-title">
                 <div class="col-source">
-                    <h3><?php echo esc_html__( 'Source', 'falang' ); ?></h3>
+                    <h3><?php echo esc_html__( 'Source', 'falang' ).'&nbsp;<small>('. esc_html__( 'readonly', 'falang' ) .')</small>'; ?></h3>
                 </div><!-- col-source -->
                 <div class="col-action">
                     &nbsp;

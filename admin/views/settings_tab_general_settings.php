@@ -115,6 +115,14 @@
         </td>
     </tr>
     <tr>
+        <th><?php echo __('Keep paragraph tags in the Classic block and the Classic Editor', 'falang'); ?></th>
+        <td>
+            <label>
+                <input type="checkbox" name="no_autop" value="1"<?php echo $falang_model->get_option('no_autop') ? ' checked' : ''; ?>/>
+                <?php echo __('Stop removing &lt;p&gt; and &lt;br&gt; tags in the Classic Editor and show them in the Text tab.', 'falang'); ?>
+            </label>
+        </td>
+    </tr>    <tr>
         <th><?php _e('Debug admin', 'falang'); ?></th>
         <td>
             <label>

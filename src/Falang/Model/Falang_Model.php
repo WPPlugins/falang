@@ -543,15 +543,27 @@ class Falang_Model {
 	 * Updates the default language
 	 *
 	 * @since 1.0
+     * @since 1.3.30 update site language too
 	 *
 	 * @param string $locale new language slug
 	 */
 	public function update_default_lang( $locale ) {
-		// Update options
-		$this->options['default_language'] = $locale;
-		update_option( 'falang', $this->options );
 
-		flush_rewrite_rules();
+        if (!empty($locale)){
+            // Update falang default language in options
+            $this->options['default_language'] = $locale;
+            update_option( 'falang', $this->options );
+
+            update_option('need_flush', 1);
+            //site Language
+            if ($locale == 'en_US') {
+                update_option('WPLANG','');
+            } else {
+                update_option('WPLANG',$locale);
+            }
+
+        }
+
 	}
 
 

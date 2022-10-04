@@ -811,3 +811,10 @@ a.btn-free-msg:hover{
 a.btn-free-msg i {
     margin-right:10px;
 }
+
+.falang-notice--error::before{
+    background-color: #d63638;
+}
+.falang-notice--error{
+    border: 1px solid #c3c4c7;
+}

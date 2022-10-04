@@ -184,12 +184,13 @@ class WooCommerce {
      * fix for mymedi theme but used in other theme
      *
      * @since 1.3.28
+     * @since 1.3.30 fix notice and use the same way with translate_woocommerce_product_title
      */
     public function translate_wc_product_title($title, $product){
         if (!Falang()->is_default()) {
-            $falang_post = new \Falang\Core\Post();
-            $product->ID = $product->id;//translate_post_field look at $post->ID not $post->id;
-            $translated_product_title = $falang_post->translate_post_field($product, 'post_title', Falang()->get_current_language(), $title);
+            $falang_post = new \Falang\Core\Post($product->get_id());
+            $post = get_post($product->get_id());
+            $translated_product_title = $falang_post->translate_post_field($post, 'post_title', Falang()->get_current_language(), $title);
             return $translated_product_title;
 
         }

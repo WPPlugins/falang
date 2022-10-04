@@ -1021,6 +1021,7 @@ class Falang_Admin extends Falang_Rewrite
                 $options['downloadid'] = (isset($_POST['downloadid']) && $_POST['downloadid']) ? $_POST['downloadid'] : '';
                 $options['frontend_ajax'] = (isset($_POST['frontend_ajax']) && $_POST['frontend_ajax']) ? true : false;
 
+                $options['no_autop'] = (isset($_POST['no_autop']) && $_POST['no_autop']) ? true : false;
 
                 update_option($this->model->option_name, $options);
                 //reload in model the option
@@ -2658,11 +2659,17 @@ class Falang_Admin extends Falang_Rewrite
      *
      * @from 1.3.5
      * @update 1.3.20 keep nbsp and shy
+     * @update 1.3.30 add no_autop parameter like Advanced Editor tool
      */
     function tags_tinymce_fix($init)
     {
         $init['remove_redundant_brs'] = false;// don't remove redundant BR
-        $init['wpautop'] = true;//wpautop = yes
+        if ($this->model->get_option('no_autop',false)){
+            $init['wpautop'] = false;//keep paragraph checked
+        } else {
+            $init['wpautop'] = true;//keep paragraph unchecked or not set
+        }
+
         $init['indent'] = true;
         $init['tadv_noautop'] = true;
         $init['forced_root_block'] = false;//no p tags around the whole block
