@@ -29,6 +29,8 @@ if (function_exists('get_field_objects')) {
 }
 //fin acf
 
+//supported builder use for Divi,Yootheme,Elementor,WPBakery to disable content translation
+$supported_builder = apply_filters('falang_is_supported_builder',false,$original_post);
 
 if ($falang_model->get_option('enable_service')){
 	TranslatorFactory::getTranslator($falang_target_language_locale);
@@ -83,7 +85,14 @@ if ($falang_model->get_option('enable_service')){
                             </div>
                             <!-- with wp_editor like post_content hide the orignal value (translate/copy problem encoding) -->
                             <?php if ($key == 'post_content') { ?>
-                                <?php echo wp_editor($original_post->{$key},'fake_original_value_'.$key,$editor_settings_source); ?>
+                                <?php
+                                    if (false == $supported_builder){
+                                        echo wp_editor($original_post->{$key},'fake_original_value_'.$key,$editor_settings_source);
+                                    } else {
+                                        // not displaying source for extra Falang builder
+                                        echo '&nbsp;';
+                                    }
+                                ?>
                             <?php } elseif ($key == 'post_excerpt')  { ?>
                                 <textarea name="fake_original_value_<?php echo $key;?>" id="fake_original_value_<?php echo $key;?>" readonly class="falang"><?php echo $original_post->{$key}; ?></textarea>
                             <?php }  else { ?>
@@ -92,6 +101,8 @@ if ($falang_model->get_option('enable_service')){
                         </div><!-- col-source -->
 
                         <div class="col-action">
+                            <!-- no button for builder content-->
+                            <?php if ($key != 'post_content' || false == $supported_builder){ ?>
                             <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
                             <!-- add yandex/azure button -->
 		                    <?php if ($falang_model->get_option('enable_service') == '1') { ?>
@@ -108,11 +119,21 @@ if ($falang_model->get_option('enable_service')){
                                     <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $key;?>','translate');return false;" title="<?php  echo __( 'Translate with Lingvanex', 'falang' ) ?>"><i class="fas fa-globe"></i></button>
                                 <?php } ?>
 		                    <?php } ?>
+                            <?php } else {
+                                echo '&nbsp;';
+                            }?>
                         </div><!-- col-action -->
 
                         <div class="col-target">
 		                    <?php if ($key == 'post_content') { ?>
-			                    <?php echo wp_editor(isset($previous_value[0])?$previous_value[0]:'',$key,$editor_settings_dest);?>
+			                    <?php
+                                    if (false == $supported_builder) {
+                                        echo wp_editor(isset($previous_value[0]) ? $previous_value[0] : '', $key, $editor_settings_dest);
+                                    } else {
+                                        // not displaying source for extra Falang builder
+                                        echo sprintf(esc_html__( 'To translate the content, you need to use the additional %1$s Falang plugin', 'falang' ), $supported_builder);
+                                    }
+			                    ?>
 		                    <?php } elseif ($key == 'post_excerpt')  { ?>
                                 <textarea name="<?php echo $key; ?>" id="<?php echo $key; ?>" class="falang"><?php echo isset($previous_value[0])?esc_textarea($previous_value[0]):''; ?></textarea>
 		                    <?php } else {?>

@@ -1,3 +1,11 @@
+= 1.3.30 (04/10/2022) =
+* add no_autop parameter (like Advanced Editor tool)
+* add readonly text on source post translation page
+* fix Notice when a new Falang version is available
+* fix bug on default language (the site language was not set correctly)
+* display message on language configuration problem (Site language not the same with Falang default language.
+* fix php 8 warning on Yoast filter
+
 = 1.3.29 (26/07/2022) =
 * add Google translation service
 * add custom meta action thanks to @frogerme

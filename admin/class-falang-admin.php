@@ -2752,11 +2752,12 @@ class Falang_Admin extends Falang_Rewrite
     /**
      * manage upgrade falang after the update
      * @since 1.3.23
+     * @since 1.3.31 fix notice display
      *
      */
     public function upgrader_process_complete($upgrader_object, $options)
     {
-        if ($options['action'] == 'update' && $options['type'] == 'plugin') {
+        if ($options['action'] == 'update' && $options['type'] == 'plugin' && isset( $options['plugins'] )) {
             foreach ($options['plugins'] as $plugin) {
                 if ($plugin == 'falang/falang.php'){
                     $falang_options = get_option('falang');

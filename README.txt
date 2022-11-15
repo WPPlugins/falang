@@ -3,9 +3,9 @@ Contributors: sbouey
 Donate link: www.faboba.com/falangw/
 Tags: multilingual, translation, translate, bilingual, localization
 Requires at least: 4.7
-Tested up to: 6.0
+Tested up to: 6.1
 Requires PHP: 5.6
-Stable tag: 1.3.30
+Stable tag: 1.3.31
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,17 +93,13 @@ Purchased licenses come with 1 year on-site support.
 3. The Language Listing panel
 
 == Changelog ==
-
-= 1.3.30 (04/10/2022) =
-* add no_autop parameter (like Advanced Editor tool)
-* add readonly text on source post translation page
-* fix Notice when a new Falang version is available
-* fix bug on default language (the site language was not set correctly)
-* display message on language configuration problem (Site language not the same as Falang default language.)
-* fix php 8 warning on Yoast filter
+= 1.3.31 (15/11/2022) =
+* Wordpress 6.1 compatible
+* disabled content translation for supported builder ex Divi, Elementor, Yootheme, WPBakery with falang_is_supported_builder filter
+* add filter to disabled translation link on post page (falang_display_translation_link)
+* fix notice on update
 
 == Known issues ==
-* Elementor preview needs to have “Show slug for main language” disabled in Falang Settings
 * The WooCommerce attribute slug doesn't have to be translated
 
 == Upgrade Notice ==

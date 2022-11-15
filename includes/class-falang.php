@@ -378,6 +378,7 @@ class Falang {
 
 	/*
 	 * Display locale for a post in post column
+	 * @since 1.3.31 use filter to display or not quickump translation flag on list
 	 * */
 	public function falang_manage_posts_custom_column( $column_name, $post_id){
 		if ( 'locale' != $column_name && 'translation' != $column_name ) {
@@ -412,23 +413,9 @@ class Falang {
 		}
 
 		if ('translation' == $column_name) {
-			$display_link = true;
-			//don't display language link for elementor post/page
-			//Elementor Framework
-			//TODO find a best way to make tis sort of code (Filters ?)
-			if (in_array('elementor/elementor.php',apply_filters( 'active_plugins', get_option( 'active_plugins' )))) {
-				if (\Elementor\Plugin::$instance->db->is_built_with_elementor( $post_id )) {
-					$display_link = false;
-				}
-			}
 
-            //yootheme page
-            if ( 'yootheme' == get_template()) {
-                $post = get_post($post_id);
-                if ($post and $post->builder = preg_match('/<!--\s?{/', $post->post_content)) {
-                    $display_link = false;
-                }
-            }
+			//filter to disabled translation link on cpt pages
+            $display_link = apply_filters('falang_display_translation_link',true,$post_id);
 
 			//display translation link for all or empty locale
 			if ( (empty( $locale ) || 'all' == $locale) && $display_link ) {
