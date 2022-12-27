@@ -289,7 +289,11 @@ class Falang_Admin extends Falang_Rewrite
 
     }
 
-
+    /*
+     * @since 1.0
+     * @since 1.3.32 improve get_post load object limited to the display
+     *
+    */
     public function languages_page()
     {
 
@@ -318,32 +322,10 @@ class Falang_Admin extends Falang_Rewrite
 
                 break;
             case 'translation':
+                //list table loaded even on edit page for the cancel action //TODO change this
                 $post_list_table = new \Falang\Table\Post($this->model);
-                //TODO probably put a configuration in settings to have specifc menu and remove it here
-                //TODO filter by post type and other filter in the same get_posts
-                //if post_type filter is used exclude all post_type without the filter TODO put this in other place
+                $post_list_table->prepare_items();
 
-                if ((isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter'])) {
-
-                    $translable_post_list = get_posts(array(
-                        'post_type' => $_REQUEST['pt-filter'],
-                        'post_status' => array('publish', 'pending', 'draft', 'future', 'private','inherit'),
-                        'orderby' => 'post_title',
-                        'order' => 'ASC',
-                        'nopaging' => true
-                    ));
-                } else {
-                    $translable_post_list = get_posts(array(
-//						'post_type'   => $this->model->get_translated_post_types( true, $exluded_post_type ),
-                        'post_type' => $this->model->get_transtable_post_types(true),
-                        'post_status' => array('publish', 'pending', 'draft', 'future', 'private','inherit'),
-                        'orderby' => 'post_title',
-                        'order' => 'ASC',
-                        'nopaging' => true
-                    ));
-                }
-
-                $post_list_table->prepare_items($translable_post_list);
                 if ('edit' === $action) {
                     $post_id = intval($_GET['post_id']);
                     $target_language_locale = sanitize_html_class($_GET['language']);//local in the url
@@ -1187,6 +1169,7 @@ class Falang_Admin extends Falang_Rewrite
      * Sanitize slug
      *
      * since 1.2.4 : allow translation for non term set as translatable
+     * @since 1.3.32 add meta term translation
      * @from 1.0
      */
     public function save_term_translation()
@@ -1210,9 +1193,17 @@ class Falang_Admin extends Falang_Rewrite
             //update published
             $this->update_term_translation($term_id, array('published' => $published), $language_locale);
 
+            //translate field
             foreach ($taxonomy_fields as $field) {
                 $this->update_term_translation($term_id, array($field => $_POST[$field]), $language_locale);
             }
+
+            $taxonomy_meta_fields = $falang_taxonomy->get_taxonomy_metakeys($taxonomy);
+            //translate meta fiedl
+            foreach ($taxonomy_meta_fields as $meta_field) {
+                $this->update_term_translation($term_id, array($meta_field => $_POST[$meta_field]), $language_locale);
+            }
+
 
             //TODO delete non translatable field in case already in database
         }
@@ -1496,6 +1487,10 @@ class Falang_Admin extends Falang_Rewrite
 
     }
 
+    /*
+     * Delete term translation
+     * @since 1.3.32 delete meta term translation
+     * */
     public function term_delete_translation()
     {
         $taxonomy = empty($_GET['taxonomy']) ? '' : sanitize_key($_GET['taxonomy']);
@@ -1516,6 +1511,11 @@ class Falang_Admin extends Falang_Rewrite
             $taxonomy_fields[] = 'published';
             foreach ($taxonomy_fields as $field) {
                 delete_term_meta($term_id, Falang_Core::get_prefix($language_locale) . $field);
+            }
+
+            $taxonomy_meta_fields = $falang_taxonomy->get_taxonomy_metakeys($taxonomy);
+            foreach ($taxonomy_meta_fields as $meta_field) {
+                delete_term_meta($term_id, Falang_Core::get_prefix($language_locale) . $meta_field);
             }
 
             return true;
@@ -1872,6 +1872,7 @@ class Falang_Admin extends Falang_Rewrite
 
     /**
      * Display the ajax term translation popup
+     * @since 1.3.32 add metafields
      */
     public function ajax_falang_term_translation()
     {
@@ -1884,6 +1885,7 @@ class Falang_Admin extends Falang_Rewrite
         $falang_taxonomy = new \Falang\Core\Taxonomy();
 
         $taxonomy_fields = $falang_taxonomy->get_taxonomy_fields($taxonomy);
+        $taxonomy_meta_fields = $falang_taxonomy->get_taxonomy_metakeys($taxonomy);
 
         $aData = array(
             'form_action' => 'admin.php?page=falang-terms',
@@ -1893,6 +1895,7 @@ class Falang_Admin extends Falang_Rewrite
             'id' => $id,
             'target_language_locale' => $language,
             'taxonomy_fields' => $taxonomy_fields,
+            'taxonomy_meta_fields' => $taxonomy_meta_fields,
         );
         $this->display('falang_term_translation_page', $aData);
         wp_die();

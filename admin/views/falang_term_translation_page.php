@@ -130,6 +130,7 @@ if ($this->model->get_option('enable_service')){
             </div><!-- col-target -->
         </div>
     </div>
+            <!-- fields translation -->
             <?php foreach ($falang_taxonomy_fields as $field ) { ?>
                 <div class="row">
                     <?php $search_metakey = Falang_Core::get_prefix($falang_target_language_locale).$field?>
@@ -176,6 +177,47 @@ if ($this->model->get_option('enable_service')){
                     </div>
                 </div>
             <?php } ?>
+    <!-- meta fields translation -->
+    <?php foreach ($falang_taxonomy_meta_fields as $metafield ) { ?>
+    <div class="row">
+        <?php $search_metakey = Falang_Core::get_prefix($falang_target_language_locale).$metafield?>
+        <?php $previous_value = isset($core_taxonomy->metakey[$search_metakey])?$core_taxonomy->metakey[$search_metakey][0]:''; ?>
+
+        <div class="col-label">
+            <label><?php echo  __($metafield, 'falang');?></label>
+        </div>
+        <div class="col-source">
+            <div id="original_value_<?php echo $metafield;?>" name="original_value_<?php echo $metafield;?>" style="display: none">
+                <?php echo get_term_meta($falang_id,$metafield,true) ?>
+            </div>
+                <input type="text" name="fake_original_value_<?php echo $metafield; ?>" id="fake_original_value_<?php echo $metafield; ?>" value="<?php echo get_term_meta($falang_id,$metafield,true); ?>" readonly class="falang">
+        </div>
+        <div class="col-action">
+            <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $metafield; ?>','copy');return false;" title="<?php  echo __( 'Copy', 'falang' ) ?>"><i class="fas fa-copy"></i></button>
+            <!-- add yandex/azure button -->
+            <?php if ($this->model->get_option('enable_service') == '1') { ?>
+                <?php if ($this->model->get_option('service_name') == 'google') { ?>
+                    <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $metafield;?>','translate');return false;" title="<?php  echo __( 'Translate with Google', 'falang' ) ?>"><i class="fab fa-google"></i></button>
+                <?php } ?>
+                <?php if ($this->model->get_option('service_name') == 'yandex') { ?>
+                    <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $metafield;?>','translate');return false;" title="<?php  echo __( 'Translate with Yandex', 'falang' ) ?>"><i class="fab fa-yandex-international"></i></button>
+                <?php } ?>
+                <?php if ($this->model->get_option('service_name') == 'azure') { ?>
+                    <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $metafield;?>','translate');return false;" title="<?php  echo __( 'Translate with Azure', 'falang' ) ?>"><i class="fab fa-windows"></i></button>
+                <?php } ?>
+                <?php if ($this->model->get_option('service_name') == 'lingvanex') { ?>
+                    <button class="button-secondary button-copy" onclick="copyToTranslation('<?php echo $metafield;?>','translate');return false;" title="<?php  echo __( 'Translate with Lingvanex', 'falang' ) ?>"><i class="fas fa-globe"></i></button>
+                <?php } ?>
+            <?php } ?>
+
+        </div>
+        <div class="col-target">
+                <input type="text" name="<?php echo $metafield; ?>" id="<?php echo $metafield; ?>" value="<?php echo $previous_value; ?>" class="falang">
+        </div>
+    </div>
+    <?php } ?>
+
+
     <div class="row action">
         <a href="#" class="button button-primary action-cancel"><?php echo __( 'Cancel', 'falang' );?> </a>
         <a href="#" onclick="FALANG.SetTermOptions.sendOptions(this);return false;" class="button button-primary action-save"><?php echo __('Save', 'falang'); ?></a>

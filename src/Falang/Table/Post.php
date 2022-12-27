@@ -12,6 +12,7 @@ namespace Falang\Table;
 
 use Falang\Core\Falang_Core;
 use Falang\Model\Falang_Model;
+use WP_Query;
 
 class Post extends \WP_List_Table {
 
@@ -139,13 +140,12 @@ class Post extends \WP_List_Table {
 	}
 
 	/** ************************************************************************
-	 * REQUIRED! This is where you prepare your data for display. This method will
-	 * usually be used to query the database, sort and filter the data, and generally
-	 * get it ready to be displayed. At a minimum, we should set $this->items and
-	 * $this->set_pagination_args(), although the following properties and methods
-	 * are frequently interacted with here...
 	 *
 	 * @since 1.0
+     * @since 1.3.32 get the item in the prepare_items
+     *               filter the post by filter
+     *               get_posts displayed only
+     *
 	 *
 	 * @param array $data
 	 *
@@ -156,23 +156,54 @@ class Post extends \WP_List_Table {
 	 * @uses $this->get_pagenum()
 	 * @uses $this->set_pagination_args()
 	 **************************************************************************/
-	public function prepare_items( $data = array()) {
+	public function prepare_items() {
 		// Filter for search post
 		$s = empty( $_REQUEST['s'] ) ? '' : wp_unslash( $_REQUEST['s'] );
 
-		foreach ( $data as $key => $row ) {
-//			if ( ( -1 !== $this->selected_group && $row['context'] !== $this->selected_group ) || ( ! empty( $s ) && stripos( $row['name'], $s ) === false && stripos( $row['string'], $s ) === false ) ) {
-			if ( (!empty( $s ) && $row->ID != (int)$s)  && ( ! empty( $s ) && stripos( $row->post_title, $s ) === false) ) {
-				unset( $data[ $key ] );
-			}
-		}
+        $per_page = $this->get_items_per_page('falang_post_per_page',20);
+        $paged = isset($_REQUEST['paged']) ? $_REQUEST['paged'] - 1 : 0;
+        $postOffset = $paged * $per_page;
+
+        $post_type = $this->model->get_transtable_post_types(true);
+        $post_status = array('publish', 'pending', 'draft', 'future', 'private','inherit');
+
+        if  (!empty( $s )) {
+            add_filter( 'posts_where', array($this,'filter_title_post_where') );
+        }
+
+        $args = array(
+            'post_type' => $this->model->get_transtable_post_types(true),
+            'post_status' => $post_status,
+            'orderby' => 'post_title',
+            'offset'          => $postOffset,
+            'suppress_filters' => false,
+            'order' => 'ASC',
+            'posts_per_page' => $per_page
+        );
+
+        if ((isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter'])) {
+            $args['post_type'] = $_REQUEST['pt-filter'];
+            $post_type = array($_REQUEST['pt-filter']);//use for the count
+        }
+
+        $translable_post_list = get_posts($args);
+
+        if  (!empty( $s )) {
+            remove_filter( 'posts_where', array($this,'filter_title_post_where') );
+        }
+
+        //count number of item
+        global $wpdb;
+        $query_count = "SELECT count(1)	FROM  {$wpdb->posts} wp_posts WHERE 1=1 ";
+        $query_count .= " AND wp_posts.post_type IN ('" . implode( "', '",$post_type). "' )";
+        $query_count .= " AND  wp_posts.post_status IN ('" . implode( "', '",$post_status). "' )";
+        if  (!empty( $s )) {
+            $query_count .= ' AND ' . $wpdb->posts . '.post_title LIKE \'%' . $wpdb->esc_like( $s )  . '%\'';
+        }
+        $total_items =  $wpdb->get_var($query_count);
 
 
-		$per_page = $this->get_items_per_page('falang_post_per_page',20);
-		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns() );
-
-		$total_items = count( $data );
-		$this->items = array_slice( $data, ( $this->get_pagenum() - 1 ) * $per_page, $per_page );
+        $this->items = $translable_post_list;
 
 		$this->set_pagination_args(
 			array(
@@ -181,6 +212,9 @@ class Post extends \WP_List_Table {
 				'total_pages' => ceil( $total_items / $per_page ),
 			)
 		);
+
+        $this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns() );
+
 	}
 
 	// status filter links
@@ -297,5 +331,19 @@ class Post extends \WP_List_Table {
 
 		//return $this->row_actions( $actions,true );
 	}
+
+	/*
+	 * @since 1.3.32 filter by title directly during the query to get post
+	 * */
+    public function filter_title_post_where( $where) {
+        global $wpdb;
+        $s = empty( $_REQUEST['s'] ) ? '' : wp_unslash( $_REQUEST['s'] );
+
+        if (!empty($s)){
+            $where .= ' AND ' . $wpdb->posts . '.post_title LIKE \'%' .  $wpdb->esc_like( $s )  . '%\'';
+        }
+
+        return $where;
+    }
 
 }
