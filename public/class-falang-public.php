@@ -83,7 +83,8 @@ class Falang_Public extends Falang_Rewrite{
 
 	/**
 	 * @from 1.0.0
-     * @from 1.3.13 move WP_Strings translation
+     * @since 1.3.13 move WP_Strings translation
+     * @since 1.3.33 add get_term_metadata filter
 	 */
 	public function load() {
 
@@ -107,7 +108,8 @@ class Falang_Public extends Falang_Rewrite{
 			add_filter('get_term', array($this, 'translate_get_term'), 10, 2); // hard translate term
 			add_filter('get_terms', array($this, 'translate_get_terms'), 10, 3); // hard translate terms
 			add_filter('get_the_terms', array($this, 'translate_post_terms'), 10, 3);
-			add_filter('list_cats', array($this, 'translate_term_name'), 10, 2);
+            add_filter('get_term_metadata', array($this, 'translate_get_term_metadata'), 10, 5);
+            add_filter('list_cats', array($this, 'translate_term_name'), 10, 2);
 
 			add_filter('the_posts', array($this, 'translate_the_posts'), 10, 2);
 			add_filter('get_pages', array($this, 'translate_the_pages'), 10, 2);
@@ -2922,4 +2924,23 @@ class Falang_Public extends Falang_Rewrite{
 
         return false;
     }
+
+
+    /*
+     * @from 1.3.33 use to translate term meta not fields (name, slug, description)
+     *
+     */
+    public function translate_get_term_metadata($value,$object_id, $meta_key, $single, $meta_type ){
+        //don't translate default language and meta starting with a language translation (already translated)
+        if( !$this->is_default() &&  strpos($meta_key,$this->create_prefix($this->get_current_language()->locale)) === false ){
+            remove_filter( 'get_term_metadata', array($this,'translate_get_term_metadata') );
+            $falang_taxo = new \Falang\Core\Taxonomy();
+            $value = $falang_taxo->translate_term_meta(get_term($object_id),$meta_key,$single,$this->get_current_language());
+            add_filter('get_term_metadata', array($this, 'translate_get_term_metadata'), 10, 5);
+
+        }
+        return $value;
+    }
+
+
 }

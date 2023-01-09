@@ -5,7 +5,7 @@ Tags: multilingual, translation, translate, bilingual, localization
 Requires at least: 4.7
 Tested up to: 6.1
 Requires PHP: 5.6
-Stable tag: 1.3.32
+Stable tag: 1.3.33
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,9 @@ Falang is a multilanguage plugin for WordPress. It allows you to translate an ex
 
 = Free vs Pro =
 
-Pro version: has on-site support and language filtering - [documentation](https://www.faboba.com/en/wordpress/falang-for-wordpress/documentation/134-how-to-use-lang-filtering.html)
+Pro version:
+- has on-site support and language filtering - [documentation](https://www.faboba.com/en/wordpress/falang-for-wordpress/documentation/134-how-to-use-lang-filtering.html)
+- WP User Manager support
 
 = Concept =
 
@@ -93,10 +95,8 @@ Purchased licenses come with 1 year on-site support.
 3. The Language Listing panel
 
 == Changelog ==
-= 1.3.32 (27/12/2022) =
-* add meta term translation
-* improve memory usage for posts list translation page and edit post page
-
+= 1.3.33 (09/01/2023) =
+* fix front-end term meta translation
 
 == Known issues ==
 * The WooCommerce attribute slug doesn't have to be translated

@@ -322,8 +322,8 @@ class Taxonomy {
 	/**
 	 * Get term field translation
 	 *
-	 * @from 2.0 Changed parameters
-	 * @from 1.1
+	 * @from 1.1 Changed parameters
+	 * @from 1.0
 	 *
 	 * @param object WP_Term $term.
 	 * @param string $taxonomy.
@@ -361,4 +361,66 @@ class Taxonomy {
 		}
 		return false;
 	}
+
+    /**
+     * Get term meta translation if it exists
+     *
+     * @from 1.3.33
+     *
+     * @param object WP_Term $term. Term to translate field.
+     * @param string $meta_key Meta key.
+     * @param bool $single Single meta value.
+     * @param object WP_Post $language Language.
+     * @return string|array
+     */
+    public function get_term_meta_translation($term, $meta_key, $single, $language = null) {
+        global $falang_core;
+
+        if (empty($language)) {
+
+            $language = Falang()->get_model()->get_default_language();
+
+        }
+
+        if (!$falang_core->is_default($language) && $this->is_taxonomy_translatable($term->taxonomy)) {
+
+            return get_term_meta($term->term_id, Falang_Core::get_prefix($language->locale) . $meta_key, $single);
+
+        } else {
+
+            return false;
+
+        }
+
+    }
+
+    /**
+     * Translate term meta
+     *
+     * @from 1.3.33
+     *
+     * @param object WP_Term $term. Term to translate field.
+     * @param string $meta_key Meta key.
+     * @param bool $single Single meta value.
+     * @param object WP_Post $language Language.
+     * @param string $fallback Fallback to return if no meta value.
+     * @return string|array
+     *
+     */
+    public function translate_term_meta($term, $meta_key, $single, $language = null, $fallback = null) {
+
+        $translation = $this->get_term_meta_translation($term, $meta_key, $single, $language);
+
+        if ($translation) {
+
+            return $translation;
+
+        } else if (isset($fallback)) {
+
+            return $fallback;
+
+        }
+
+        return get_term_meta($term->term_id, $meta_key, $single);
+    }
 }
