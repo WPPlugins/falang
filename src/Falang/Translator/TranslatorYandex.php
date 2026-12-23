@@ -16,6 +16,8 @@ class TranslatorYandex extends TranslatorDefault {
 
     function __construct()
     {
+        parent::__construct();
+
         $this->token= Falang()->get_model()->get_option('yandex_key');
 
         //add script to page
@@ -32,13 +34,29 @@ class TranslatorYandex extends TranslatorDefault {
         wp_add_inline_script('translatorService',$inline_script,'before');
     }
 
-    public function ajax_yandex_translate(){
-        $url = "https://translate.api.cloud.yandex.net/translate/v2/translate";
-        $sourceLanguageCode        = !empty( $_POST['sourceLanguageCode'] ) ? $_POST['sourceLanguageCode'] :'' ;
-        $targetLanguageCode        = !empty( $_POST['targetLanguageCode'] ) ? $_POST['targetLanguageCode'] :'' ;
-        $text = !empty( $_POST['texts'] ) ? $_POST['texts'] :'' ;
 
-        //$this->token don't work here
+    /*
+     * @from 1.3.49
+     *
+     * NOT WORKING PB WITH KEY
+     *
+     * Translate content to target language
+     * support html translation
+     * use for elmentor and other builder
+     *
+     * Documentation
+     * https://translate.yandex.com/developers/keys
+     *
+     * param sting @text : text to translate (html format)
+     * param string @targetLocal language locale ex de_DE
+     *
+     */
+    public function translate($text,$targetLocale){
+        $url = "https://translate.api.cloud.yandex.net/translate/v2/translate";
+
+        $targetLanguageCode = $this->languageCodeToISO($targetLocale);
+        $sourceLanguageCode = $this->languageCodeToISO(Falang()->get_model()->get_default_language()->locale);
+
         $token= Falang()->get_model()->get_option('yandex_key');
 
         $postfields = array();
@@ -67,19 +85,17 @@ class TranslatorYandex extends TranslatorDefault {
         {
             $error = curl_error($ch);
             $response          = new \stdClass();
-            $response->error = true;
-            $response->text[]  = $error;//allow to display error in the input result
-            Falang()->return_json( $response );
-            exit();
+            $response->success = false;
+            $response->data = 'error unknown';
+            return $response;
         }
         curl_close($ch);
 
         $response          = new \stdClass();
         $response->success = true;
         $response->data = $result;
-        Falang()->return_json($response);
-        exit();
 
+        return $response;
     }
 
 }

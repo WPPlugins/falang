@@ -80,11 +80,12 @@ class Falang_Widget_Language_Switcher extends WP_Widget {
 	 * Displays the widget form
 	 *
 	 * @since 1.0
+     * @update 1.3.35 change the initialisation of the default value
 	 *
 	 * @param array $instance Current settings
 	 */
 	function form( $instance ) {
-		$instance = wp_parse_args( (array) $instance, array( 'title' => '' ) );
+		$instance = wp_parse_args( (array) $instance, $this->defaults );
 		$title = strip_tags( $instance['title'] );
 
 		?>

@@ -33,8 +33,6 @@ class Falang_Model {
 	 */
 	public function __construct() {
 		$this->options = get_option($this->option_name);
-		//add_filter( 'get_terms_args', array( $this, 'get_terms_args' ) );
-
 	}
 
 	/*
@@ -45,6 +43,10 @@ class Falang_Model {
 	 * args hide_default
 	 * args hide_empty
 	 * @since 1.0
+	 *
+	 * @update 1.3.56 get only language make by Falang (skip polylang language)
+	 * @update 1.3.57 return only Falang\Core\Language
+	 *
 	 * TODO Cache list the full and filter on it
 	 * TODO BUG possible if the first call filter by hide_default
 	 */
@@ -76,16 +78,26 @@ class Falang_Model {
 			$this->term_languages = get_terms( 'term_language', array( 'hide_empty' => false ) );
 		}
 		$term_languages = $this->term_languages;
+
 		$term_languages = empty( $term_languages ) || is_wp_error( $term_languages ) ?
 			array() : array_combine( wp_list_pluck( $term_languages, 'slug' ), $term_languages );
+
 		if ( ! empty( $languages ) && ! empty( $term_languages ) ) {
 			// Don't use array_map + create_function to instantiate an autoloaded class as it breaks badly in old versions of PHP
 			foreach ( $languages as $k => $v ) {
-//                if ($hide_default && ($v->slug == $default_slug) ){
-//	                unset($languages[$k]);
- //               } else {
-	                $languages[ $k ] = new \Falang\Core\Language( $v, $term_languages[ 'falang_' . $v->slug ] );
- //               }
+
+                //set only language from Falang
+                if (isset($term_languages[ 'falang_' . $v->slug ])) {
+                    $languages[ $k ] = new \Falang\Core\Language( $v, $term_languages[ 'falang_' . $v->slug ] );
+                    continue;
+                }
+
+                //skip polylang language definition
+                if (isset($term_languages[ 'pll_' . $v->slug ])){
+                    unset($languages[$k]);
+                    continue;
+                }
+
 			}
 
 			$languages = apply_filters( 'falang_languages_list', $languages, $this );
@@ -93,6 +105,13 @@ class Falang_Model {
 			$languages = array(); // In case something went wrong
 		}
 
+        //remove language not Falang language class
+        //pll_de, pll_en, falang_en
+        foreach ($languages as $i => $language){
+            if (!is_a($language,"Falang\Core\Language",true )){
+                unset($languages[$i]);
+            }
+        }
         //order $languages by order
         usort($languages, array($this, "cmp"));
 
@@ -107,6 +126,7 @@ class Falang_Model {
 					}
 				}
 			}
+
 			return $lg;
 		}
 
@@ -203,12 +223,18 @@ class Falang_Model {
 	 *
 	 * @since 1.0
      * @cince 1.3.20 reset language list only 1 time / make soft rewrite rules
+     * @since 1.3.39 fix security Cross-Site Request Forgery (CSRF)
+     * @since 1.3.40 fix error in the first fix
      *
 	 *
 	 * @param array $args
 	 * @return bool true if success / false if failed
 	 */
 	public function add_language($args){
+        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'falang_action')){
+            add_settings_error( 'general', 'falang_languages_added_fail', __( 'Language added failed', 'falang' ), 'error' );
+            return false;
+        }
 
 		$errors = $this->validate_lang( $args );
 		if ( $errors->get_error_code() ) { // Using has_errors() would be more meaningful but is available only since WP 5.0
@@ -218,12 +244,21 @@ class Falang_Model {
 
 		// First add the language taxonomy
 		$description = serialize( array( 'locale' => $args['locale'], 'rtl' => (int) $args['rtl'], 'flag_code' => empty( $args['flag'] ) ? '' : $args['flag'], 'order' => empty( $args['order'] ) ? '' : $args['order'] ) );
-		$r = wp_insert_term( $args['name'], 'language', array( 'slug' => $args['slug'], 'description' => $description ) );
-		if ( is_wp_error( $r ) ) {
-			// Avoid an ugly fatal error if something went wrong ( reported once in the forum )
-			add_settings_error( 'general', 'falang_add_language', __( 'Impossible to add the language', 'falang' ) );
-			return false;
-		}
+
+        //check if the term exist (ex:  previous from Polylang)
+        $term_language = get_term_by('name',$args['name'],'language');
+        if(empty($term_language)){
+            $r = wp_insert_term( $args['name'], 'language', array( 'slug' => $args['slug'], 'description' => $description ) );
+            if ( is_wp_error( $r ) ) {
+                // Avoid an ugly fatal error if something went wrong ( reported once in the forum )
+                add_settings_error( 'general', 'falang_add_language', __( 'Impossible to add the language', 'falang' ) );
+                return false;
+            }
+        } else {
+            //probably a polylang term language
+            $r = (array) $term_language;
+            wp_update_term($r['term_id'],'language',array('slug' => $args['slug'], 'description' => $description));
+        }
 
 		// The term_language taxonomy
 		// Don't want shared terms so use a different slug
@@ -278,12 +313,20 @@ class Falang_Model {
 	 *
 	 * @since 1.0
 	 * @since 1.3.3 fix error display
-	 *
+     * @since 1.3.39 fix security Cross-Site Request Forgery (CSRF)
+     * @since 1.3.40 fix error in the first fix
+     *
 	 * @param array $args
 	 * @return bool true if success / false if failed
 	 */
 	public function update_language( $args ) {
-    	$lang = $this->get_language( (int) $args['language_id'] );
+        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'falang_action')){
+            add_settings_error( 'general', 'falang_languages_updated_fail', __( 'Language update failed', 'falang' ), 'error' );
+            return false;
+        }
+
+        $lang = $this->get_language( (int) $args['language_id'] );
+
 
 		$errors = $this->validate_lang( $args, $lang );
 		if ( $errors->get_error_code() ) { // Using has_errors() would be more meaningful but is available only since WP 5.0
@@ -388,8 +431,23 @@ class Falang_Model {
 	}
 
 
+    /**
+	 * Delete a language
+     * Actually the translation for this language are not removed.
+     * @from 1.0
+     *
+     * @since 1.3.39 fix security Cross-Site Request Forgery (CSRF)
+     * @since 1.3.40 fix error in the first fix
+     * @since 1.3.43 fix error on delete language
+     *
+     * */
 	public function delete_language($language_id){
 		global $wpdb;
+
+        if (!isset($_GET['_wpnonce']) || !wp_verify_nonce($_GET['_wpnonce'], 'falang_action')){
+            add_settings_error( 'general', 'falang_languages_delete_fail', __( 'Language delete failed', 'falang' ), 'error' );
+            return false;
+        }
 
 		$language = $this->get_language( (int) $language_id );
 
@@ -765,13 +823,92 @@ class Falang_Model {
 	}
 
 	/**
+	 * WordPress options that must never be translated by Falang.
+	 * Changing them per language would change site security (registration,
+	 * roles, urls, active code, salts). Not filterable on purpose.
+	 *
+	 * @from 1.4.10
+	 *
+	 * @return array
+	 */
+	public static function get_protected_options() {
+		global $wpdb;
+
+		return array(
+			'falang',
+			'falang_options',
+			'falang_translations',
+			'users_can_register',
+			'default_role',
+			$wpdb->prefix . 'user_roles',
+			'wp_user_roles',
+			'siteurl',
+			'home',
+			'admin_email',
+			'new_admin_email',
+			'active_plugins',
+			'recently_activated',
+			'uninstall_plugins',
+			'template',
+			'stylesheet',
+			'cron',
+			'rewrite_rules',
+			'upload_path',
+			'upload_url_path',
+			'auth_key',
+			'auth_salt',
+			'secure_auth_key',
+			'secure_auth_salt',
+			'logged_in_key',
+			'logged_in_salt',
+			'nonce_key',
+			'nonce_salt',
+		);
+	}
+
+	/**
+	 * @from 1.4.10
+	 *
+	 * @param string $option_name
+	 * @return bool
+	 */
+	public static function is_protected_option($option_name) {
+		return in_array((string) $option_name, self::get_protected_options(), true);
+	}
+
+	/**
+	 * Remove protected options from an option translations tree ( locale => option_name => value )
+	 *
+	 * @from 1.4.10
+	 *
+	 * @param array $tree
+	 * @return array
+	 */
+	public static function remove_protected_options($tree) {
+		if (!is_array($tree)) {
+			return array();
+		}
+		foreach ($tree as $locale => $options) {
+			if (!is_array($options)) {
+				continue;
+			}
+			foreach (array_keys($options) as $option_name) {
+				if (self::is_protected_option($option_name)) {
+					unset($tree[$locale][$option_name]);
+				}
+			}
+		}
+		return $tree;
+	}
+
+	/**
 	 * Get option
 	 *
 	 * @param string $option_name. Option name
 	 * @param mixed $default. Default value if option does not exist
 	 * @return mixed
 	 *
-	 * @from 1.4.7
+	 * @from 1.0
 	 */
 	public function get_option($option_name, $default = false) {
 		if (isset($this->options[$option_name])) {

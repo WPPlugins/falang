@@ -3,13 +3,19 @@
 namespace Falang\Filter\Site;
 
 
+use Automattic\WooCommerce\Internal\Utilities\HtmlSanitizer;
+
 class WooCommerce {
 
 	/**
 	 * Constructor
 	 *
-	 * @since 1.3.1
-     * @since 1.3.28 add woocommerce_product_title filter
+	 * @from 1.3.1
+     * @update 1.3.28 add woocommerce_product_title filter
+     * @update 1.3.44 add filter for widget product list name/title translation
+     * @update 1.3.54 add filter for lost password submit redirection woocommerce_get_endpoint_url
+     * @update 1.3.62 fix term&condition translation (in the checkout page)
+     * @update 1.3.67 fix WooCommerce – Dashboard menu active class missing (Alexandre Froger fix)
 	 *
 	 */
 	public function __construct( ) {
@@ -35,6 +41,19 @@ class WooCommerce {
         }
         //translate product title for $product->get_title()
         add_filter('woocommerce_product_title', array($this, 'translate_wc_product_title'), 10, 2);
+
+        //translate product name for the widget  (For products title is the product name )
+        add_filter('woocommerce_product_get_name', array($this, 'translate_wc_product_title'), 10, 2);
+
+        //translate the endpoint url use for lost password
+        add_filter('woocommerce_get_endpoint_url',array($this,'translate_woocommerce_get_endpoint_url'), 10, 4);
+
+        //change wc_term_and_condition
+        remove_action('woocommerce_checkout_terms_and_conditions','wc_terms_and_conditions_page_content',30);
+        add_action('woocommerce_checkout_terms_and_conditions',array($this,'translate_woocommerce_checkout_terms_and_conditions'),30);
+
+        // Fix the dashboard "My Account" active class:
+        add_filter('woocommerce_account_menu_item_classes', array($this,'translate_woocommerce_account_menu_item_classes'),10,2);
 
     }
 
@@ -69,20 +88,38 @@ class WooCommerce {
      * Display the wc short_description excerpt
      *
      * @since 1.2.2
-     * @since 1.3.26 remove the is_product test (flatstone quickview don't work ajax call)
-     * @since 1.3.27 add term test , category description use the same filter
+     * @update 1.3.26 remove the is_product test (flatstone quickview don't work ajax call)
+     * @update 1.3.27 add term test , category description use the same filter
+     * @update 1.4.7 Fix warning if $Post->ID is null
+     *
      */
     public function translate_wc_post_excerpt( $post_excerpt) {
         global $post;
-        $term = get_queried_object();
-        if (isset($term) && isset($term->taxonomy) && ('product_cat' == $term->taxonomy)) {return $post_excerpt; }
-        //if (is_product()){//wc function
-        $falang_post = new \Falang\Core\Post($post->ID);
-        //need to check empty in other can be displayed several times
-        if (!empty($post_excerpt) && !Falang()->is_default() && $falang_post->is_post_type_translatable($post->post_type)){
-            $post_excerpt = $falang_post->translate_post_field($post, 'post_excerpt', Falang()->get_current_language(), $post_excerpt);
+
+        // $post peut être null hors boucle (REST, AJAX, hooks précoces...)
+        if ( ! $post instanceof \WP_Post ) {
+            return $post_excerpt;
         }
-        //}
+
+        $term = get_queried_object();
+        if ( isset( $term->taxonomy ) && 'product_cat' === $term->taxonomy ) {
+            return $post_excerpt;
+        }
+
+        $falang_post = new \Falang\Core\Post($post->ID);
+
+        // need to check empty in other can be displayed several times
+        if ( ! empty( $post_excerpt )
+            && ! Falang()->is_default()
+            && $falang_post->is_post_type_translatable( $post->post_type )
+        ) {
+            $post_excerpt = $falang_post->translate_post_field(
+                $post,
+                'post_excerpt',
+                Falang()->get_current_language(),
+                $post_excerpt
+            );
+        }
         return $post_excerpt;
     }
 
@@ -196,4 +233,91 @@ class WooCommerce {
         }
         return $title;
     }
+
+    /**
+     * @since 1.3.54
+     * @update 1.4.8 security fix: validate _wp_http_referer (open redirect / reset key leak)
+     */
+    public function translate_woocommerce_get_endpoint_url( $url, $endpoint, $value, $permalink ) {
+
+        if ( 'lost-password' !== $endpoint || empty( $_POST['_wp_http_referer'] ) || ! is_string( $_POST['_wp_http_referer'] ) ) {
+            return $url;
+        }
+
+        $referer = wp_unslash( $_POST['_wp_http_referer'] );
+        $path    = wp_parse_url( $referer, PHP_URL_PATH );
+        $query   = wp_parse_url( $referer, PHP_URL_QUERY );
+
+        // Only a root-relative path is accepted: must start with a single "/", no "//" or backslash
+        if ( ! is_string( $path ) || '' === $path || '/' !== $path[0]
+            || 0 === strpos( $path, '//' ) || false !== strpos( $path, '\\' ) ) {
+            return $url;
+        }
+        // No scheme/host allowed in the referer
+        if ( wp_parse_url( $referer, PHP_URL_HOST ) || wp_parse_url( $referer, PHP_URL_SCHEME ) ) {
+            return $url;
+        }
+
+        // Rebuild with the site's own scheme/host (fix subfolder install too)
+        $home      = wp_parse_url( home_url() );
+        $candidate = $home['scheme'] . '://' . $home['host']
+            . ( isset( $home['port'] ) ? ':' . $home['port'] : '' )
+            . $path
+            . ( $query ? '?' . $query : '' );
+
+        // Final safety net: host must be allowed, otherwise keep WooCommerce's URL
+        $safe = wp_validate_redirect( esc_url_raw( $candidate ), '' );
+
+        return $safe ? $safe : $url;
+    }
+
+    /**
+     * Translate the in line term and condition page
+     * the default code is removed with the remove_action
+     * need to be done for the default language too (the action is removed)
+     *
+     * @since 1.3.62
+     */
+    function translate_woocommerce_checkout_terms_and_conditions() {
+            $terms_page_id = wc_terms_and_conditions_page_id();
+
+            if ( ! $terms_page_id ) {
+                return;
+            }
+
+            $sanitizer = wc_get_container()->get( HtmlSanitizer::class );
+            $page = get_post( $terms_page_id );
+
+            $falang_post = new \Falang\Core\Post($terms_page_id);
+            $translated_content = $falang_post->translate_post_field($page, 'post_content', Falang()->get_current_language(), $page->post_content);
+
+            if ( $page && 'publish' === $page->post_status && $page->post_content && ! has_shortcode( $page->post_content, 'woocommerce_checkout' ) ) {
+                echo '<div class="woocommerce-terms-and-conditions" style="display: none; max-height: 200px; overflow: auto;">' . wc_format_content( $sanitizer->styled_post_content($translated_content) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            }
+
+    }
+
+    /**
+     * Fix the dashboard "My Account" active class:
+     * Setting the current flag on the Dashboard page expects wp->query_vars to be empty or to contain a page key.
+     * The page key is NOT present when Falang is activated.
+     *
+     * @since 1.3.67
+     */
+
+    public function translate_woocommerce_account_menu_item_classes($classes, $endpoint){
+        global $post, $wp;
+
+        if (
+            'dashboard' === $endpoint &&
+            ( isset( $post ) && wc_get_page_id( 'myaccount' ) === (int) $post->ID ) &&
+            ( isset( $wp->query_vars['pagename'] ) && $post->post_name === $wp->query_vars['pagename'] ) &&
+            2 === count( $wp->query_vars )
+        ) {
+            $classes[] = 'is-active';
+        }
+
+        return $classes;
+    }
+
 }

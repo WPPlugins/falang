@@ -42,6 +42,7 @@ wp_enqueue_media();
         }
 
         function formatDisplayFlag (Language) {
+
             if (!Language.id) {
                 return Language.text;
             }
@@ -58,10 +59,26 @@ wp_enqueue_media();
             return $language;
         };
 
-
+        //initialize the flags select with the flag
         jQuery('#flag').select2({
             templateResult: formatSelectFlag,
             templateSelection: formatDisplayFlag
+        });
+
+        //on language change update data and flag
+        jQuery( '#language_list' ).on ('change',function() {
+            var value = jQuery( this ).val().split( ':' );
+            var selected = jQuery( "option:selected", this ).text().split( ' - ' );
+            jQuery( '#language_slug' ).val( value[0] );
+            jQuery( '#language_locale' ).val( value[1] );
+            jQuery( 'input[name="rtl"]' ).val( [value[2]] );
+            jQuery( '#language_name' ).val( selected[0] );
+            jQuery('#flag').val(value[3]);
+            jQuery('#flag').select2({
+                templateResult: formatSelectFlag,
+                templateSelection: formatDisplayFlag
+            });
+
         });
 
     });
@@ -142,7 +159,7 @@ wp_enqueue_media();
 <?php } ?>
 
 
-<form id="add-language" method="post" action="<?php echo $falang_form_action; ?>" class="validate">
+<form id="add-language" method="post" action="<?php echo esc_url( $falang_form_action ); ?>" class="validate">
     <table class="form-table">
         <tbody>
         <tr>
@@ -265,8 +282,8 @@ wp_enqueue_media();
                           height='<?php echo $flag_height; ?>'
                           style='<?php echo !empty($falang_language->custom_flag)?'display:inline-block':'display:none'; ?>' />
                     </div>
-                    <input id="upload_image_button" type="button" class="button" value="<?php _e( 'Upload image' ); ?>" />
-                    <input id="remove_custom_flag" type="button" class="button" value="<?php _e( 'Remove custom flag' ); ?>" />
+                    <input id="upload_image_button" type="button" class="button" value="<?php _e( 'Upload image', 'falang' ); ?>" />
+                    <input id="remove_custom_flag" type="button" class="button" value="<?php _e( 'Remove custom flag', 'falang' ); ?>" />
                     <input type='hidden' name='custom_flag' id='custom_flag' value='<?php echo isset($falang_language->custom_flag)?$falang_language->custom_flag:''; ?>'>
                 </div>
                 <p class="description">
@@ -277,7 +294,7 @@ wp_enqueue_media();
         </tbody>
     </table>
     <?php
-    if ( ! empty( $falang_language ) ) {
+        if ( ! empty( $falang_language ) ) {
             ?>
             <input type="hidden" name="action" value="update" />
             <input type="hidden" name="language_id" value="<?php echo esc_attr( $falang_language->term_id ); ?>" />
@@ -289,14 +306,19 @@ wp_enqueue_media();
             <input type="hidden" name="order" value="<?php echo esc_attr( $falang_next_order); ?>">
             <?php
         }
+        ?>
+            <!-- security -->
+          <?php wp_nonce_field('falang_action'); ?>
+        <?php
+
     ?>
     <div id="col-container">
         <div class="col-wrap">
             <div class="row">
                 <?php submit_button( ! empty( $falang_language ) ? __( 'Update' ) : __( 'Add New Language', 'falang' ),'primary','submit', false ); ?>
-                    <a class="button button-primary cancel-edit" href="<?php echo $falang_cancel_action; ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
+                    <a class="button button-primary cancel-edit" href="<?php echo esc_url( $falang_cancel_action ); ?>"><?php echo __( 'Cancel', 'falang' );?> </a>
 	            <?php if ( !empty($falang_language)): ?>
-                    <a class="button button-link-delete" href="<?php echo $falang_delete_action; ?>"><i class="dashicons dashicons-trash"></i> <?php echo __( 'Delete Language', 'falang' );?> </a>
+                    <a class="button button-link-delete" href="<?php echo esc_url( $falang_delete_action ); ?>"><i class="dashicons dashicons-trash"></i> <?php echo __( 'Delete Language', 'falang' );?> </a>
 	            <?php endif ?>
             </div>
         </div><!-- col-container -->

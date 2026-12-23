@@ -28,6 +28,10 @@ add_thickbox();
         </form>
         <!-- Displays the clean old string -->
         <form id="listings-string-clean" method="post" action="admin.php?page=falang-strings">
+
+            <!-- security action name is set to falang_clean_string for _wpnonce-->
+            <?php wp_nonce_field('falang_clean_string'); ?>
+
             <input type="hidden" name="action" value="falang_clean_string">
             <label><input name="clean" type="checkbox" value="1" /> <?php echo esc_html__( 'Clean strings translation database', 'falang' ) ;?></label>
             <p><?php esc_html_e( 'Use this to remove unused strings from database, for example after a plugin has been uninstalled.', 'falang' ); ?></p>

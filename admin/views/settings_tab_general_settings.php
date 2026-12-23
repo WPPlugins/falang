@@ -52,19 +52,70 @@
         <th><?php _e('Service name', 'falang'); ?></th>
         <td>
             <select id="service_name" name="service_name" title="Service" class=" required-entry select">
+                <?php if (Falang()->is_pro()) { ?>
+                    <option value="chatgpt" <?php if ( $falang_model->get_option('service_name') == 'chatgpt' ): ?>selected="selected"<?php endif; ?>><?php echo __('ChatGPT','falang'); ?></option>
+                    <option value="deepl" <?php if ( $falang_model->get_option('service_name') == 'deepl' ): ?>selected="selected"<?php endif; ?>><?php echo __('DeepL','falang'); ?></option>
+                <?php } else { ?>
+                    <option value="" disabled ><?php echo __('ChatGPT (Pro only)','falang'); ?></option>
+                    <option value="" disabled ><?php echo __('DeepL (Pro only)','falang'); ?></option>
+                <?php } ?>
                 <option value="google" <?php if ( $falang_model->get_option('service_name') == 'google' ): ?>selected="selected"<?php endif; ?>><?php echo __('Google','falang'); ?></option>
                 <option value="azure" <?php if ( $falang_model->get_option('service_name') == 'azure' ): ?>selected="selected"<?php endif; ?>><?php echo __('Bing / Azure','falang'); ?></option>
-                <option value="yandex" <?php if ( $falang_model->get_option('service_name') == 'yandex' ): ?>selected="selected"<?php endif; ?>><?php _e('Yandex','falang'); ?></option>
                 <option value="lingvanex" <?php if ( $falang_model->get_option('service_name') == 'lingvanex' ): ?>selected="selected"<?php endif; ?>><?php echo __('Lingvanex','falang'); ?></option>
             </select>
 	        <?php  \Falang\Core\Falang_Core::falang_tooltip(__('Select Translation Service', 'falang')); ?>
         </td>
     </tr>
+    <!-- DeepL (hide on free-->
+        <tr <?php if (Falang()->is_free()){ echo 'style="display:none"';}?>>
+            <th><?php _e('DeepL API Key', 'falang'); ?></th>
+            <td>
+                <label>
+                    <input type="text" size="40" name="deepl_key" value="<?php esc_attr_e($falang_model->get_option('deepl_key','')); ?>" />
+                    <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Deepl access key to the Translator API service at <a href=\'https://www.deepl.com\' target="_blank">DeepL.com</a>'); ?>
+                </label>
+            </td>
+        </tr>
+        <tr <?php if (Falang()->is_free()){ echo 'style="display:none"';}?>>
+            <th><?php _e('Use DeepL Free version', 'falang'); ?></th>
+            <td>
+                <label>
+                    <input type="checkbox" name="deepl_free" value="1"<?php echo $falang_model->get_option('deepl_free') ? ' checked' : ''; ?>/>
+                    <?php _e('Free or Paid version for DeepL ', 'falang'); ?>
+                </label>
+                <p class="description">
+                    <?php _e('(Checked for Free version)','falang') ?>
+                </p>
+            </td>
+        </tr>
+    <!-- ChatGPT (hide on free-->
+    <tr <?php if (Falang()->is_free()){ echo 'style="display:none"';}?>>
+        <th><?php _e('ChatGPT API Key', 'falang'); ?></th>
+        <td>
+            <label>
+                <input type="text" size="40" name="chatgpt_key" value="<?php esc_attr_e($falang_model->get_option('chatgpt_key','')); ?>" />
+                <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at ChatGPT access key to the Translator API service at <a href=\'https://www.chatgpt.com\' target="_blank">ChatGPT.com</a>'); ?>
+            </label>
+        </td>
+    </tr>
+    <tr>
+        <th><?php _e('ChatGPT Model', 'falang'); ?></th>
+        <td>
+            <select id="chatgpt_model" name="chatgpt_model" title="ChatGPT Model" class=" required-entry select">
+                <option value="gpt-5.2" <?php if ( $falang_model->get_option('chatgpt_model') == 'gpt-5.2' ): ?>selected="selected"<?php endif; ?>><?php echo __('GPT-5','falang'); ?></option>
+                <option value="gpt-5-mini" <?php if ( $falang_model->get_option('chatgpt_model') == 'gpt-5-mini' ): ?>selected="selected"<?php endif; ?>><?php echo __('GPT-5 Mini','falang'); ?></option>
+                <option value="gpt-4o" <?php if ( $falang_model->get_option('chatgpt_model') == 'gpt-4o' ): ?>selected="selected"<?php endif; ?>><?php echo __('GPT-4o','falang'); ?></option>
+                <option value="gpt-4.1" <?php if ( $falang_model->get_option('chatgpt_model') == 'gpt-4.1' ): ?>selected="selected"<?php endif; ?>><?php echo __('GPT-4.1','falang'); ?></option>
+                <option value="gpt-4.1-mini" <?php if ( $falang_model->get_option('chatgpt_model') == 'gpt-4.1-mini' ): ?>selected="selected"<?php endif; ?>><?php echo __('GPT-4.1 Mini','falang'); ?></option>
+            </select>
+        </td>
+    </tr>
+    <!-- Google -->
     <tr>
         <th><?php _e('Google translate API Key', 'falang'); ?></th>
         <td>
             <label>
-                <input type="text" size="40" name="google_key" value="<?php echo $falang_model->get_option('google_key',''); ?>" />
+                <input type="text" size="40" name="google_key" value="<?php esc_attr_e($falang_model->get_option('google_key','')); ?>" />
                 <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Google Cloud access key to the Translator API service at <a href=\'https://cloud.google.com/translate\' target="_blank">https://cloud.google.com/translate</a>'); ?>
             </label>
         </td>
@@ -73,17 +124,8 @@
         <th><?php _e('Microsoft Azure API Key', 'falang'); ?></th>
         <td>
             <label>
-                <input type="text" size="40" name="azure_key" value="<?php echo $falang_model->get_option('azure_key',''); ?>" />
+                <input type="text" size="40" name="azure_key" value="<?php esc_attr_e($falang_model->get_option('azure_key','')); ?>" />
                 <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Microsoft Bing Azure for a free access key to the Translator API service at <a href=\'https://www.microsoft.com/en-us/translator/getstarted.aspx\' target="_blank">https://www.microsoft.com/en-us/translator/getstarted.aspx</a>'); ?>
-            </label>
-        </td>
-    </tr>
-    <tr>
-        <th><?php _e('Yandex API Key', 'falang'); ?></th>
-        <td>
-            <label>
-                <input type="text" size="40" name="yandex_key" value="<?php echo $falang_model->get_option('yandex_key',''); ?>" />
-                <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Yandex for a free access key to the Translator API service at <a href=\'https://tech.yandex.com/translate/\' target="_blank">https://tech.yandex.com/translate/</a>'); ?>
             </label>
         </td>
     </tr>
@@ -91,7 +133,7 @@
         <th><?php _e('Lingvanex API Key', 'falang'); ?></th>
         <td>
             <label>
-                <input type="text" size="40" name="lingvanex_key" value="<?php echo $falang_model->get_option('lingvanex_key',''); ?>" />
+                <input type="text" size="40" name="lingvanex_key" value="<?php esc_attr_e($falang_model->get_option('lingvanex_key','')); ?>" />
                 <?php  \Falang\Core\Falang_Core::falang_tooltip('Sign-up at Lingvanex for a free access key to the Translator API service at <a href=\'https://lingvanex.com/\' target="_blank">https://lingvanex.com/</a>'); ?>
             </label>
         </td>

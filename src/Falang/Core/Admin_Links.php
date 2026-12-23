@@ -76,22 +76,115 @@ class Admin_Links extends Links {
 	 * Returns html markup for a new post translation link
 	 *
 	 * @since 1.0
+     * @from 1.3.34 add link for tab and popup
+     *              remove target parqms
+     *              add attr param
+     * @from 1.3.26 add $display_name parameter
 	 *
 	 * @param int    $post_id
 	 * @param object $language
-	 * @param target @target of link _blank , self, popup
 	 * @return string
 	 */
-	public function display_post_translation_link( $post_id, $language, $target = '_blank' ) {
-		$link = $this->get_post_translation_link( $post_id, $language );
-		return $link ? sprintf(
-			'<a href="%1$s" class="falang_language_link" target="%2$s"><span class="">%3$s</span></a>',
-			esc_url( $link ),
-			$target,
-			/* translators: accessibility text, %s is a native language name */
-			esc_html( sprintf( __( 'Translate: %s', 'falang' ), $language->name ) )
-		) : '';
+	public function display_post_translation_link_row( $post_id, $hide_default = true,$display_tab=true,$display_popup=true,$display_name = true) {
+        $is_free = Falang()->is_free();
+        $languages = Falang()->get_model()->get_languages_list(array('hide_default' => $hide_default));
+        $outpout = '';
+        foreach ($languages as $language){
+            $link_tab = $this->get_post_translation_link( $post_id, $language );
+            $language_name = '<span class="post_translation_link_flag">'.$language->get_flag().'</span>';
+            $language_name .= $display_name ? esc_html( $language->name ):'';
+            $link_tab_html = '<a href="'.$link_tab.'" class="falang_language_link" title="'.__( 'Display in tab', 'falang' ).'" target="_blank"><i class="icon-pop-up"></i></a>';
+
+            $link_popup = wp_nonce_url(admin_url('admin-ajax.php?action=falang_post_translation&post_id='.$post_id.'&language='.$language->locale));
+            $link_popup_html = '<a href="'.$link_popup.'" class="falang-thickbox falang_language_link" title="'.__( 'Display in popup', 'falang' ).'"><i class="icon-pop-up"></i></a>';
+            if ($is_free){
+                $link_popup = admin_url('admin-ajax.php?action=falang_display_static&page=popup_free');
+                $link_popup_html = '<a href="'.$link_popup.'" class="thickbox falang_language_link" title="'.__( 'Display in popup', 'falang' ).'"><i class="icon-pop-up"></i></a>';
+            }
+
+            if (!$display_tab){
+                $link_tab_html='';
+            }
+
+            if (!$display_popup){
+                $link_popup_html='';
+            }
+
+            if ($link_tab || $link_popup ){
+                $outpout.=  '<span class="post_translation_link_block">'.$language_name . $link_tab_html . $link_popup_html.'</span>';
+            }
+
+        }
+        return $outpout;
 	}
+
+    public function display_menu_translation_link_row( $post_id, $hide_default = true,$display_tab=true,$display_popup=true) {
+        $is_free = Falang()->is_free();
+        $languages = Falang()->get_model()->get_languages_list(array('hide_default' => $hide_default));
+        $outpout = '';
+        foreach ($languages as $language){
+            $link_tab = $this->get_post_translation_link( $post_id, $language );
+            $language_name = '<span class="menu_translation_link_flag">'.$language->get_flag().'</span>';
+
+            $link_tab_html = '<a href="'.$link_tab.'" class="falang_language_link" title="'.__( 'Display in tab', 'falang' ).'" target="_blank"><i class="icon-pop-up"></i></a>';
+
+            $link_popup = wp_nonce_url(admin_url('admin-ajax.php?action=falang_menu_translation&post_id='.$post_id.'&language='.$language->locale));
+            $link_popup_html = '<a href="'.$link_popup.'" class="falang-thickbox falang_language_link" title="'.__( 'Display in popup', 'falang' ).'"><i class="icon-pop-up"></i></a>';
+            if ($is_free){
+                $link_popup = admin_url('admin-ajax.php?action=falang_display_static&page=popup_free');
+                $link_popup_html = '<a href="'.$link_popup.'" class="thickbox falang_language_link" title="'.__( 'Display in popup', 'falang' ).'"><i class="icon-pop-up"></i></a>';
+            }
+
+            if (!$display_tab){
+                $link_tab_html='';
+            }
+
+            if (!$display_popup){
+                $link_popup_html='';
+            }
+
+            if ($link_tab || $link_popup ){
+                $outpout.=  '<span class="menu_translation_link_block">'.$language_name . $link_tab_html . $link_popup_html.'</span>';
+            }
+
+        }
+        return $outpout;
+    }
+
+
+	/*
+	 * Display a table with tab and popup link
+	 * Free version display the free popup windows
+	 * use fontello
+	 * fas fa-external-link-alt => icon-new-tab
+	 * fas fa-external-link-square-alt => icon-pop-up
+	 *
+	 * Since 1.3.34
+	 * */
+	public function display_post_translation_link_table($post_id,$hide_default = true){
+	    $is_free = Falang()->is_free();
+	    $languages = Falang()->get_model()->get_languages_list(array('hide_default' => $hide_default));
+	    $outpout = '<table>';
+	    foreach ($languages as $language){
+            $link_tab = $this->get_post_translation_link( $post_id, $language );
+            $link_tab_html = '<a href="'.$link_tab.'" class="falang_language_link" title="'.__( 'Display in tab', 'falang' ).'" target="_blank"><i class="icon-new-tab"></i></a>';
+            $link_popup = wp_nonce_url(admin_url('admin-ajax.php?action=falang_post_translation&post_id='.$post_id.'&language='.$language->locale));
+            $link_popup_html = '<a href="'.$link_popup.'" class="falang-thickbox falang_language_link" title="'.__( 'Display in popup', 'falang' ).'"><i class="icon-pop-up"></i></a>';
+            if ($is_free){
+                $link_popup = admin_url('admin-ajax.php?action=falang_display_static&page=popup_free');
+                $link_popup_html = '<a href="'.$link_popup.'" class="thickbox falang_language_link" title="'.__( 'Display in popup', 'falang' ).'"><i class="icon-pop-up"></i></a>';
+            }
+
+            $outpout .= '<tr>';
+            $outpout .= '<th>'.$language->get_flag().'</th>';
+            $outpout .= '<td>'.esc_html( $language->name ).'</td>';
+            $outpout .= '<td>'.$link_tab_html.'</td>';
+            $outpout .= '<td>'.$link_popup_html.'</td>';
+            $outpout .= '</tr>';
+        }
+        $outpout .= '</table>';
+	    return $outpout;
+    }
 
     /**
      * Returns association page link (not yet post/cpt)
@@ -135,6 +228,8 @@ class Admin_Links extends Links {
 		}
 
     }
+
+
 
 
 }

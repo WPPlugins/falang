@@ -19,7 +19,10 @@ class TranslatorDefault {
 	public function __construct() {
 	}
 
-	public function installScripts ($from, $to) {
+	/* Add Translator Script
+	 *
+	*/
+    public function installScripts ($from, $to) {
         wp_register_script( 'translatorService', FALANG_ADMIN_URL  . '/js/'.$this->script, array( 'jquery' ), 1.0, true );
         wp_enqueue_script( 'translatorService' );
     }
@@ -35,6 +38,23 @@ class TranslatorDefault {
         }
 	}
 
+    /*
+     * get the name of the language by locale
+     * local in wordpress case
+     * use for chatGPT
+     *
+     * @since 1.4.0
+     *
+     * */
+    public function languageCodeToName($locale){
+        $language = Falang()->model->get_language_by_locale($locale);
+        if (isset($language)){
+            return $language->name;
+        } else {
+            return 'English';
+        }
+    }
+
 	public function getDefaultLanguage(){
 		return $this->defaultLanguage;
 	}
@@ -44,6 +64,10 @@ class TranslatorDefault {
 	   self::$languageCodeInISO += [$key => $value];
     }
 
+    /*
+     * @udpate 1.3.59 language code for finish fi
+     * @udpate 1.3.60 put back en-ca and fr-ca
+     * */
 	static public $languageCodeInISO = array (
         'af-za' => 'AF',	// Afrikaans
         'sq-al' => 'AL', 	// Albanian
@@ -65,15 +89,15 @@ class TranslatorDefault {
         // 'prs-AF' => '',		// Dari Persian
         'nl-nl' => 'NL', 	// Dutch
         'en-au' => 'EN', 	// English Australia
-        // 'en-CA' => '',		// English Canadian
+        'en-ca' => 'EN',		// English Canadian
         'en-gb' => 'EN',	// Queen's English
         'en-us' => 'EN', 	// English US
         'eo-xx' => 'EO', 	// Esperanto
         'et-ee' => 'ET', 	// Estonian
-        'fi-fi' => 'FI', 	// Finnish
+        'fi' => 'FI', 	// Finnish
         'nl-be' => 'NL', 	// Flemish
         'fr-fr' => 'FR', 	// French
-        // 'fr-CA' => '',		// French Canadian only fr-ca/bing
+        'fr-ca' => 'FR',		// French Canadian only fr-ca/bing
         'gl-es' => 'GZ', 	// Galcian
         'ka-ge' => 'KA',	// Georgian
         'de-de' => 'DE', 	// German

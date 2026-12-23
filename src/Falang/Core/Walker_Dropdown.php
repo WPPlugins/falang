@@ -43,6 +43,7 @@ class Walker_Dropdown extends \Walker {
 	 * Overrides Walker::display_element as expects an object with a parent property
 	 *
 	 * @since 1.0
+     * @since 1.3.39 remove $depth default php 8.1 Deprecated
 	 *
 	 * @param object $element           Data object.
 	 * @param array  $children_elements List of elements to continue traversing.
@@ -51,7 +52,7 @@ class Walker_Dropdown extends \Walker {
 	 * @param array  $args              An array of arguments.
 	 * @param string $output            Passed by reference. Used to append additional content.
 	 */
-	public function display_element( $element, &$children_elements, $max_depth, $depth = 0, $args, &$output ) {
+	public function display_element( $element, &$children_elements, $max_depth, $depth, $args, &$output ) {
 		$element = (object) $element; // Make sure we have an object
 		$element->parent = $element->id = 0; // Don't care about this
 		parent::display_element( $element, $children_elements, $max_depth, $depth, $args, $output );

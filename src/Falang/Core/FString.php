@@ -15,7 +15,7 @@ namespace Falang\Core;
 class FString {
 
 	static protected $strings = array(); // strings to translate
-	static protected $default_strings; // default strings to register
+	static protected $default_strings = array(); // default strings to register//fix 1.3.53
 
 	/**
 	 * Add filters
@@ -24,6 +24,7 @@ class FString {
 	 */
 	public static function init() {
 	}
+
 
 
 	/**
@@ -45,21 +46,23 @@ class FString {
 	/**
 	 * Get registered strings
 	 *
-	 * @since 0.6.1
-     * @since 1.3.13 move the WP strings blogname,blogdescripton,date_format,time_format
+	 * @from 1.0
+     * @update 1.3.13 move the WP strings blogname,blogdescripton,date_format,time_format
+     * @update 1.3.48 wp_get_sidebars_widgets use global $sidebars_widgets
 	 *
 	 * @return array list of all registered strings
 	 */
 	public static function &get_strings() {
-		self::$default_strings = array(
+        global $wp_registered_widgets;
+        global $sidebars_widgets;
+
+        self::$default_strings = array(
 			'widget_title' => __( 'Widget title', 'falang' ),
 			'widget_text'  => __( 'Widget text', 'falang' ),
 		);
 
 		// Widgets titles
-		global $wp_registered_widgets;
-		$sidebars = wp_get_sidebars_widgets();
-		foreach ( $sidebars as $sidebar => $widgets ) {
+		foreach ( $sidebars_widgets as $sidebar => $widgets ) {
 			if ( 'wp_inactive_widgets' == $sidebar || empty( $widgets ) ) {
 				continue;
 			}
@@ -83,7 +86,12 @@ class FString {
 					if ( isset( $widget_settings[ $number ]['text'] ) && $text = $widget_settings[ $number ]['text'] ) {
 						self::register_string( self::$default_strings['widget_text'], $text, 'Widget', true );
 					}
-				}
+//use to enabled content widget translation for custom html and other
+//                    if ( isset( $widget_settings[ $number ]['content'] ) && $text = $widget_settings[ $number ]['content'] ) {
+//                        self::register_string( self::$default_strings['widget_content'], $text, 'Widget', true );
+//                    }
+
+                }
 			}
 		}
 
@@ -106,6 +114,9 @@ class FString {
 	 *
 	 * @since 1.1
      * @yodate 1.3.13 clean code
+     * @update 1.3.50 esc_attr translation allow & to be save at &amp;
+     * @update 1.3.51 & need to be save like & , html code can be set in the String (ex: widget)
+     * @update 1.3.53 fix waring self::$default_strings not initialised
 	 *
 	 * @param string $translation translation to sanitize
 	 * @param string $name        unique name for the string
@@ -114,13 +125,16 @@ class FString {
 	public static function sanitize_string_translation( $translation, $name ) {
 		$translation = wp_unslash( trim( $translation ) );
 
-		if ( $name == self::$default_strings['widget_title'] ) {
+		if ( isset(self::$default_strings['widget_title']) && ($name == self::$default_strings['widget_title']) ) {
 			$translation = sanitize_text_field( $translation );
 		}
 
-		if ( $name == self::$default_strings['widget_text'] && ! current_user_can( 'unfiltered_html' ) ) {
+		if ( isset(self::$default_strings['widget_text']) && ($name == self::$default_strings['widget_text']) && ! current_user_can( 'unfiltered_html' ) ) {
 			$translation = wp_kses_post( $translation );
 		}
+
+        //nothing to do
+        $translation = wp_kses_normalize_entities($translation);
 
 		return $translation;
 	}

@@ -91,6 +91,7 @@ class Menu extends \WP_List_Table {
 	 * Gets the list of columns
 	 *
 	 * @since 1.0
+     * @update 1.3.51 change _x by __ to allow translation
 	 *
 	 * @return array the list of column titles
 	 */
@@ -98,7 +99,7 @@ class Menu extends \WP_List_Table {
 
 		$columns = array(
 			'name'         => __( 'Title', 'falang' ),
-			'type'  => _x( 'Type', 'falang' ),
+			'type'  => __( 'Type', 'falang' ),
 		);
 
 		//add language column

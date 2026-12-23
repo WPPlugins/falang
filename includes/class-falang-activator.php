@@ -16,6 +16,9 @@
  * This class defines all code necessary to run during the plugin's activation.
  *
  * @since      1.0
+ *
+ * @update 1.3.56 fix message display on multisite or polylang activated
+ *
  * @package    Falang
  * @subpackage Falang/includes
  * @author     Stéphane Bouey <stephane.bouey@faboba.com>
@@ -25,6 +28,8 @@ class Falang_Activator {
 
 	/**
 	 * @since    1.0
+     * @update 1.3.56 fix error message with wp_die
+     *                allow installation with Polylang installed
 	 */
 	public static function activate() {
 		global $wp_version;
@@ -37,46 +42,22 @@ class Falang_Activator {
 
 		//no multisiste
 		if ( is_multisite()) {
-			die(
-			sprintf(
-				'<p style = "font-family: sans-serif; font-size: 12px; color: #333; margin: -5px">%s</p>',
-				esc_html__('Falang cannot be installed on a multisite system', 'falang' )
-			)
+            wp_die(
+                sprintf(
+                    __('Falang cannot be installed on a multisite system, <a href="%s">Go back to installed plugins</a>', 'falang' ),
+                    self_admin_url( 'plugins.php' )
+                )
 			);
 		}
 
 		//no polylang
 		if (  is_plugin_active(self::POLYLANG)) {
-			die(
-			sprintf(
-				'<p style = "font-family: sans-serif; font-size: 12px; color: #333; margin: -5px">%s</p>',
-				esc_html__('Falang cannot be installed with Polylang on the same site', 'falang' )
-			)
-			);
-		}
-
-
-		if ( version_compare( $wp_version, FALANG_MIN_WP_VERSION, '<' ) ) {
-			die(
-			sprintf(
-				'<p style = "font-family: sans-serif; font-size: 12px; color: #333; margin: -5px">%s</p>',
-				sprintf(
-				/* translators: %1$s and %2$s are WordPress version numbers */
-					esc_html__( 'You are using WordPress %1$s. Falang requires at least WordPress %2$s.', 'falang' ),
-					esc_html( $wp_version ),
-					FALANG_MIN_WP_VERSION
-				)
-			)
-			);
-		}
-
-		if (self::is_polylang_installed()) {
-			die(
-			sprintf(
-				'<p style="font-family:sans-serif;font-size: 13px;color: #333; margin: -5px">%s</p>',
-				__('Falang cannot be installed now, because Polylang has not been completely removed. Falang and Polylang use the languages in taxonomies and cannot exist together on the same installation. See the Polylang documentation to remove it completely <a href="https://polylang.pro/doc/how-to-uninstall-polylang/" target="blank">here</a>. After that, you can install Falang again.', 'falang' )
-			)
-			);
+            wp_die(
+                sprintf(
+                    __('Falang cannot be activated with Polylang activated on the same site, <a href="%s">Go back to installed plugins</a>', 'falang' ),
+                    self_admin_url( 'plugins.php' )
+                )
+            );
 		}
 
 		//create default options for the fist activation
@@ -105,6 +86,9 @@ class Falang_Activator {
 	 * Get default Falang options
 	 *
 	 * @since 1.0
+     * @update 1.3.54 add deepl
+     * @update 1.3.58 add nav_men_item meta_keys _menu_item_url checked by default
+     * @update 1.4.0 add chatgpt key default gpt-4.1-mini
 	 *
 	 * return array
 	 */
@@ -113,7 +97,7 @@ class Falang_Activator {
 			'post_type' => array(
 				'post' => array('translatable' => true),
 				'page' => array('translatable' => true),
-				'nav_menu_item' => array('translatable' => true)
+				'nav_menu_item' => array('translatable' => true,'meta_keys' => array('0' => '_menu_item_url'))
 			),
 			'taxonomy' => array(
 				'category' => array('translatable' => true),
@@ -124,6 +108,10 @@ class Falang_Activator {
 			'need_flush' => 1,
 			'enable_service' => false,
 			'service_name' => '',
+            'chatgpt_key' => '',
+            'chatgpt_model' => 'gpt-4.1-mini',
+            'deepl_key' => '',
+            'deepl_free' => true,
             'google_key' => '',
             'azure_key' => '',
 			'yandex_key' => '',
@@ -139,11 +127,16 @@ class Falang_Activator {
         );
 	}
 
-	/*
-	 * Add en_US language taxonomy on installation.
-	 * since 1.3.6 don't install language en_US when others languages exist
-	 * */
-	public static function add_default_language(){
+    /*
+    * Add en_US language taxonomy on installation.
+    * since 1.3.6 don't install language en_US when others languages exist
+    *
+    * @update 1.3.55 fix error during term creation rtl is an int
+    *                add default order
+     * @update 1.3.56 fix when polylang is/was installed on the site
+     *               add published
+    * */
+    public static function add_default_language(){
         $falang_model = new \Falang\Model\Falang_Model();
 
         $args = array(
@@ -151,23 +144,33 @@ class Falang_Activator {
             'slug' => 'en',//slug is added from the languages file
             'locale' => 'en_US',
             'name' => 'English',
-            'dir' => 'ltr',
+            'rtl' => 0,//0 left to right
             'flag' => 'us',
             'facebook' => 'en_US',
+            'order' => 1
         );
-                //$falang_model->add_language($languages['en_US']);//don't work here
-                // First add the language taxonomy
-        $description = serialize(array('locale' => $args['locale'], 'rtl' => (int)$args['rtl'], 'flag_code' => empty($args['flag']) ? '' : $args['flag']));
-        $r = wp_insert_term($args['name'], 'language', array('slug' => $args['slug'], 'description' => $description));
-        if (is_wp_error($r)) {
-            die(
-            sprintf(
-                '<p style = "font-family: sans-serif; font-size: 12px; color: #333; margin: -5px">%s</p>',
-                esc_html__('Impossible to init default en_US language', 'falang')
-            )
-            );
+
+        $description = serialize(array('locale' => $args['locale'], 'rtl' => (int)$args['rtl'], 'flag_code' => empty($args['flag']) ? '' : $args['flag'],'order' => (int)$args['order']));
+
+        $default_term_language = get_term_by('name',$args['name'],'language');
+
+        //default case (polylang or other not installed before using taxonomy
+        if (empty($default_term_language)){
+            // First add the language taxonomy
+            $r = wp_insert_term($args['name'], 'language', array('slug' => $args['slug'], 'description' => $description));
+            if (is_wp_error($r)) {
+                wp_die(
+                    sprintf(
+                        '<p style = "font-family: sans-serif; font-size: 12px; color: #333; margin: -5px">%s</p>',
+                        esc_html__('Impossible to init default en_US language', 'falang')
+                    )
+                );
+           }
+        } else {
+                //probably a polylang term language installed before
+                $r = (array) $default_term_language;
+                wp_update_term($r['term_id'],'language',array('slug' => $args['slug'], 'description' => $description));
         }
-        wp_update_term((int)$r['term_id'], 'language', array('position' => (int)$args['position'])); // can't set the term group directly in wp_insert_term
 
         // The term_language taxonomy
         // Don't want shared terms so use a different slug
@@ -185,15 +188,6 @@ class Falang_Activator {
         //set default to en_US
 		$falang_model->update_default_lang('en_US');
 
-	}
-
-	public static function is_polylang_installed (){
-		$polylang = get_option('polylang');
-		if ($polylang){
-			return true;
-		} else {
-			return false;
-		}
 	}
 
 }

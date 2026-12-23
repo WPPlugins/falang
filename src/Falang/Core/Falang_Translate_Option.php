@@ -91,6 +91,7 @@ class Falang_Translate_Option {
      * Recursively translates the strings registered for an option.
      *
      * @since 1.3.13
+     * @update 1.3.52 use wp_kses_normalize_entities directly here
      *
      * @param mixed      $values Either a string to translate or a list of strings to translate.
      * @param array|bool $key    Array of option keys to translate.
@@ -128,7 +129,7 @@ class Falang_Translate_Option {
                 }
             }
         } else {
-            $values = falang__( $values );
+            $values = falang__( wp_kses_normalize_entities($values) );//need to fix & in
         }
 
         return $values;

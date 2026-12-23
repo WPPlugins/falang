@@ -83,9 +83,11 @@ class Post extends \WP_List_Table {
 	public function column_locale( $item ) {
 		$post_locale = get_post_meta($item->ID,'_locale' , true);
 		if (empty($post_locale) || 'all' == $post_locale) {
-			$post_locale = esc_html__( 'All languages', 'falang' );
+			//$post_locale = esc_html__( 'All languages', 'falang' );
+			//$post_locale = '<span class="dashicons dashicons-admin-site-alt2"></span>';
+            $post_locale = __( '*', 'falang' );
 		}
-		return esc_html($post_locale);
+		return esc_html__($post_locale);
 	}
 
 	/**
@@ -103,6 +105,7 @@ class Post extends \WP_List_Table {
 	 * Gets the list of columns
 	 *
 	 * @since 0.1
+     * @update 1.3.51 change _x by __ to allow translation
 	 *
 	 * @return array the list of column titles
 	 */
@@ -110,9 +113,13 @@ class Post extends \WP_List_Table {
 
 		$columns = array(
 			'name'         => __( 'Name', 'falang' ),
-			'post_type'  => _x( 'Type', 'falang' ),
-			'locale'       => _x( 'Locale', 'falang' )
+			'post_type'  => __( 'Type', 'falang' )
 		);
+        $columns['locale'] = sprintf(
+            '<span class="dashicons dashicons-admin-site-alt2" title="%1$s" aria-hidden="true"></span><span class="screen-reader-text">%2$s</span>',
+            esc_attr__( 'Locale','falang' ),
+            __( 'Locale', 'falang' )
+        );
 
 		//add language column
 		//language list is only non default language
@@ -122,7 +129,7 @@ class Post extends \WP_List_Table {
 		}
 
 		//add ID column to the end
-        $columns['id'] =  _x( 'ID', 'falang' );
+        $columns['id'] =  __( 'ID', 'falang' );
 
 		return $columns;
 	}
@@ -141,10 +148,14 @@ class Post extends \WP_List_Table {
 
 	/** ************************************************************************
 	 *
-	 * @since 1.0
-     * @since 1.3.32 get the item in the prepare_items
+	 * @from 1.0
+     * @update 1.3.32 get the item in the prepare_items
      *               filter the post by filter
      *               get_posts displayed only
+     * @update 1.3.47 fix sqlInjection on post search
+     * @update 1.3.48 fix injecton with esc_sql
+     * @update 1.4.8 security: pt-filter restricted to translatable post types (sanitize_key + whitelist)
+     *               paged cast to int
      *
 	 *
 	 * @param array $data
@@ -158,10 +169,10 @@ class Post extends \WP_List_Table {
 	 **************************************************************************/
 	public function prepare_items() {
 		// Filter for search post
-		$s = empty( $_REQUEST['s'] ) ? '' : wp_unslash( $_REQUEST['s'] );
+		$s = !empty( $_REQUEST['s'] ) ? wp_unslash( $_REQUEST['s'] ) : '';
 
         $per_page = $this->get_items_per_page('falang_post_per_page',20);
-        $paged = isset($_REQUEST['paged']) ? $_REQUEST['paged'] - 1 : 0;
+        $paged = isset($_REQUEST['paged']) ? max( 0, absint( $_REQUEST['paged'] ) - 1 ) : 0;
         $postOffset = $paged * $per_page;
 
         $post_type = $this->model->get_transtable_post_types(true);
@@ -181,9 +192,13 @@ class Post extends \WP_List_Table {
             'posts_per_page' => $per_page
         );
 
-        if ((isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter'])) {
-            $args['post_type'] = $_REQUEST['pt-filter'];
-            $post_type = array($_REQUEST['pt-filter']);//use for the count
+        if ( ! empty( $_REQUEST['pt-filter'] ) ) {
+            $pt_filter = sanitize_key( wp_unslash( $_REQUEST['pt-filter'] ) );
+            // only accept a translatable post type
+            if ( in_array( $pt_filter, $post_type, true ) ) {
+                $args['post_type'] = $pt_filter;
+                $post_type = array( $pt_filter );//use for the count
+            }
         }
 
         $translable_post_list = get_posts($args);
@@ -195,10 +210,12 @@ class Post extends \WP_List_Table {
         //count number of item
         global $wpdb;
         $query_count = "SELECT count(1)	FROM  {$wpdb->posts} wp_posts WHERE 1=1 ";
-        $query_count .= " AND wp_posts.post_type IN ('" . implode( "', '",$post_type). "' )";
-        $query_count .= " AND  wp_posts.post_status IN ('" . implode( "', '",$post_status). "' )";
+        $query_count .= " AND wp_posts.post_type IN ('" . implode( "', '", array_map( 'esc_sql', $post_type ) ) . "')";
+        $query_count .= " AND  wp_posts.post_status IN ('" . implode( "', '", array_map( 'esc_sql', $post_status ) ) . "')";
+
         if  (!empty( $s )) {
-            $query_count .= ' AND ' . $wpdb->posts . '.post_title LIKE \'%' . $wpdb->esc_like( $s )  . '%\'';
+            $like_search = '%' . $wpdb->esc_like( $s ) . '%';
+            $query_count .= $wpdb->prepare( " AND ({$wpdb->posts}.post_title LIKE %s)", $like_search );  // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
         $total_items =  $wpdb->get_var($query_count);
 
@@ -217,26 +234,16 @@ class Post extends \WP_List_Table {
 
 	}
 
-	// status filter links
-	// http://wordpress.stackexchange.com/questions/56883/how-do-i-create-links-at-the-top-of-wp-list-table
-	function get_views() {
-		$views      = array();
-		//TODO check remove query args
-		$base_url   = esc_url_raw( remove_query_arg( array( 'post_type' ) ) );
+    // status filter links
+    // http://wordpress.stackexchange.com/questions/56883/how-do-i-create-links-at-the-top-of-wp-list-table
+    /**
+     * @update 1.4.8 remove unused $base_url code (unescaped s / pt-filter request parameters)
+     */
+    function get_views() {
+        $views = array();
 
-		// handle search query
-		if ( isset($_REQUEST['s']) && $_REQUEST['s'] ) {
-			$base_url = add_query_arg( 's', $_REQUEST['s'], $base_url );
-		}
-
-		// handle post_type filter
-		if ( isset($_REQUEST['pt-filter']) && $_REQUEST['pt-filter'] ) {
-			$base_url = add_query_arg( 'post_type', $_REQUEST['pt-filter'], $base_url );
-		}
-
-		return $views;
-
-	}
+        return $views;
+    }
 
 
 	/**
@@ -264,16 +271,20 @@ class Post extends \WP_List_Table {
 		<?php
 	}
 
-
+    /**
+     * Display the row actions (edit / delete) for a post translation
+     *
+     * @update 1.4.8 security hardening: paged => absint, pt-filter => sanitize_key, s => wp_unslash
+     */
 	private function display_translation_post_action($item,$locale){
 		//only display action if post locale is set to all (or missing)
 		//TODO make a method on Translation Post
 		$post_locale = get_post_meta($item->ID,'_locale' , true);
 
 		$page = falang_clean($_REQUEST['page']);
-		if ( isset( $_REQUEST['paged'] ))           $page .= '&paged='.falang_clean($_REQUEST['paged']);
-		if ( isset( $_REQUEST['s'] ))               $page .= '&s=' . urlencode( falang_clean($_REQUEST['s']) );
-		if ( isset( $_REQUEST['pt-filter'] ))           $page .= '&pt-filter='.falang_clean($_REQUEST['pt-filter']);
+        if ( isset( $_REQUEST['paged'] ))           $page .= '&paged=' . absint( $_REQUEST['paged'] );
+        if ( isset( $_REQUEST['s'] ))               $page .= '&s=' . urlencode( falang_clean( wp_unslash( $_REQUEST['s'] ) ) );
+        if ( isset( $_REQUEST['pt-filter'] ))       $page .= '&pt-filter=' . sanitize_key( wp_unslash( $_REQUEST['pt-filter'] ) );
 
 		if (!empty($post_locale)){return '&nbsp;<div class="row-actions"><span class="edit">&nbsp;</span> </div>';}
 
@@ -333,14 +344,16 @@ class Post extends \WP_List_Table {
 	}
 
 	/*
-	 * @since 1.3.32 filter by title directly during the query to get post
+	 * @from 1.3.32 filter by title directly during the query to get post
+	 * @update 1.3.47 fix sqlInjection
 	 * */
     public function filter_title_post_where( $where) {
         global $wpdb;
-        $s = empty( $_REQUEST['s'] ) ? '' : wp_unslash( $_REQUEST['s'] );
+        $search = !empty( $_REQUEST['s'] ) ? wp_unslash($_REQUEST['s']):'';
 
-        if (!empty($s)){
-            $where .= ' AND ' . $wpdb->posts . '.post_title LIKE \'%' .  $wpdb->esc_like( $s )  . '%\'';
+        if (!empty($search)){
+            $like_search = '%' . $wpdb->esc_like( $search ) . '%';
+            $where .= $wpdb->prepare( " AND ({$wpdb->posts}.post_title LIKE %s)", $like_search );  // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         }
 
         return $where;

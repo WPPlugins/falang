@@ -67,6 +67,7 @@ class Falang {
 	 *
 	 * @since    1.0.0
      * @since   1.3.26 add $ajax_action_list
+     * @update 1.4.28 transition_post_status flush rules when post status change
 	 */
 	public function __construct() {
 		if ( defined( 'FALANG_VERSION' ) ) {
@@ -116,6 +117,10 @@ class Falang {
 
         //save post language and association
 		add_action( 'save_post', array( $this, 'falang_save_post'), 10, 2);
+
+        //rewrite rules when the post status change
+        //here work with REST API (Gutenberg) and WP_CRON
+        add_action( 'transition_post_status', array( $this, 'falang_transition_post_status' ), 10, 3 );
 
 	}
 
@@ -263,7 +268,14 @@ class Falang {
 	}
 
 
-	public function register_taxonony(){
+    /**
+     * Register language taxonomy
+     *
+     * @since     1.0
+     * @update 1.3.41 remove domain for labels (fix Falang menu language when user language not same has default)
+     * @update 1.4.6 Terms not displaying correctly in Rank Math SEO (added labels to the languages group)
+     */
+    public function register_taxonony(){
 		$falang_model = new \Falang\Model\Falang_Model();
 
 		//register language taxonomy
@@ -279,9 +291,9 @@ class Falang {
 			//'rewrite'            => $this->model->options['force_lang'] < 2, // no rewrite for domains and sub-domains
 			'_falang'               => true, // falang taxonomy,
 			'labels' => array(
-				'name'          => __( 'Languages', 'falang' ),
-				'singular_name' => __( 'Language', 'falang' ),
-				'all_items'     => __( 'All languages', 'falang' ),
+				'name'          => __( 'Languages' ),
+				'singular_name' => __( 'Language'),
+				'all_items'     => __( 'All languages' ),
 			)
 		);
 
@@ -297,7 +309,12 @@ class Falang {
 				'label'=>false,
 				'rewrite' => false,
 				'_builtin' => false,
-				'show_in_nav_menus' => false
+				'show_in_nav_menus' => false,
+                'labels' => array(
+                    'name'          => __( 'Languages' ),
+                    'singular_name' => __( 'Language'),
+                    'all_items'     => __( 'All languages' ),
+                )
 			)
 		);
 
@@ -351,6 +368,8 @@ class Falang {
 
 	/*
 	 * Display locale and translate colum in post column
+	 *
+	 * @update 1.3.36 add icon for locale and allow screen option by locoale
 	 * */
 	public function falang_posts_columns( $posts_columns, $post_type ) {
 		$falang_model = new \Falang\Model\Falang_Model();
@@ -362,7 +381,10 @@ class Falang {
 		if ( ! isset( $posts_columns['locale'] ) ) {
 			$posts_columns = array_merge(
 				array_slice( $posts_columns, 0, 3 ),
-				array( 'locale' => __( 'Locale', 'falang' ) ),
+				array( 'locale' =>   sprintf('<span class="dashicons dashicons-admin-site-alt2" title="%1$s" aria-hidden="true"></span><span class="screen-reader-text">%2$s</span>',
+                    esc_attr__( 'Locale','falang' ),
+                    __( 'Locale', 'falang' )
+                )),
 				array_slice( $posts_columns, 3 ) );
 		}
 
@@ -379,6 +401,7 @@ class Falang {
 	/*
 	 * Display locale for a post in post column
 	 * @since 1.3.31 use filter to display or not quickump translation flag on list
+	 * @since 1.3.36 display flag/world in locale change display
 	 * */
 	public function falang_manage_posts_custom_column( $column_name, $post_id){
 		if ( 'locale' != $column_name && 'translation' != $column_name ) {
@@ -403,12 +426,12 @@ class Falang {
 				//$language is not set if a specific local is set to the post
 				// and language was removed with data not removed
 				if (isset($language)){
-					echo esc_html($language->name);
+				    echo '<span data-tooltip="'.__('Visible only in ','falang').$language->name.'"><span class="falang-locale-icon">'.$language->get_flag().'</span></span>';
 				} else {
 					echo __( 'Language removed :' .$locale, 'falang' );
 				}
 			} else {
-				echo __( 'All languages', 'falang' );
+                echo '<span data-tooltip="'.__( 'Visible for all languages', 'falang' ).'">*</span>';
 			}
 		}
 
@@ -424,7 +447,6 @@ class Falang {
 				foreach ( $languages as $language ) {
 					//don't display link for default language
 					if ($language->locale != $default_local ) {
-
 						//get status
 						$post_status = get_post_meta($post_id,Falang_Core::get_prefix($language->locale).'published' , true);
 						$status = 'dashicons dashicons-marker';
@@ -436,7 +458,7 @@ class Falang {
 							}
 						}
 
-						echo sprintf( '<a href="%1$s" target="_blank""><span class="falang_post_status %2$s">%3$s</span></a> ',
+						echo sprintf( '<span class="falang-translations-icon"><a href="%1$s" target="_blank""><span class="falang_post_status %2$s">%3$s</span></a></span>',
 							esc_url( add_query_arg(
 								array( 'page' => 'falang-translation', 'language' => $language->locale, 'action' => 'edit', 'post_id' => $post_id ),
 								'admin.php') ),
@@ -444,9 +466,11 @@ class Falang {
 							$language->get_flag() );
 					}
 				}
+
 			}
-
-
+            else {
+                echo '<span class="aria-hidden">—</span>';
+            }
 		}
 
 
@@ -525,5 +549,33 @@ class Falang {
 
 		return true;
 
+    }
+
+    /*
+     * Flag a rewrite rules flush when a page enters or leaves the list
+     * used by page_rewrite_rules (publish + private)
+     *
+     * @since 1.4.8
+     */
+    public function falang_transition_post_status( $new_status, $old_status, $post ) {
+        if ( 'page' !== $post->post_type ) {
+            return;
+        }
+        $in = array( 'publish', 'private' );
+        if ( in_array( $new_status, $in, true ) === in_array( $old_status, $in, true ) ) {
+            return; // reste dans la liste, ou reste hors de la liste
+        }
+        // un seul flush par requête, une fois toutes les écritures terminées
+        if ( ! has_action( 'shutdown', array( $this, 'falang_flush_rewrite_rules' ) ) ) {
+            add_action( 'shutdown', array( $this, 'falang_flush_rewrite_rules' ) );
+        }
+    }
+
+    /*
+     *
+     * @since 1.4.8
+     */
+    public function falang_flush_rewrite_rules() {
+        flush_rewrite_rules( false ); // false : n'écrit pas le .htaccess
     }
 }

@@ -1,4 +1,4 @@
-function translateService(sourceText){
+function translateService(fieldName,sourceText){
 
     var translatedText;
 
@@ -12,23 +12,28 @@ function translateService(sourceText){
         q: sourceText
     };
 
-    var endpoint = " https://translation.googleapis.com/language/translate/v2"
+    var endpoint = "https://translation.googleapis.com/language/translate/v2"
 
     jQuery.ajax({
         type: 'POST',
         url: endpoint,
         dataType: 'json',
         data : data,
+        beforeSend: function() {
+            jQuery('body').addClass('waiting');
+        },
         success: function (result) {
             console.log(result);
             translatedText = result.data.translations[0].translatedText;
+            setTranslation(fieldName,translatedText);
         },
         error: function (xhr, textStatus, errorThrown) {
             console.log(xhr);
             translatedText = "ERROR "+xhr.responseJSON["code"]+": "+xhr.responseJSON["message"];
         },
-        async:false
+        complete: function() {
+            jQuery('body').removeClass('waiting');
+        }
     });
 
-    return translatedText;
 }

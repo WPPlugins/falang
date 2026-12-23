@@ -13,10 +13,11 @@ namespace Falang\Core;
  * term_taxonomy_id    => term taxonomy id in 'language' taxonomy
  * taxonomy            => 'language'
  * description         => language locale for backward compatibility
-
  *
+ * @update 1.3.61 use of AllowDynamicProperties
 **/
 
+#[AllowDynamicProperties]
 class Language {
 	public $term_id;    //id of term in 'language' taxonomy
 	public $name;       //language name. Ex: English
@@ -31,6 +32,20 @@ class Language {
 	public $locale;
 	public $rtl;//is_rtl              => 1 if the language is rtl
 	public $mo_id;  //id of the post storing strings translations
+
+    /*
+     * @since 1.3.42
+     *
+     * $variable from the description use to store language extra var
+     * usefull to remove php 8.2 warning on Undefined property
+    */
+    public $flag_code;
+    public $term_group;
+    public $parent;
+    public $count;
+    public $filter;
+    public $order;
+    public $custom_flag;
 
 
 	/**
@@ -68,10 +83,20 @@ class Language {
 		}
 	}
 
-	/**
-	 * Sets flag_url and flag properties
-	 **/
+    /**
+     * add _set method to fix PHP 8.2 dynamic field deprecated
+     *
+     * @since 1.3.42
+     *
+     */
+//    public function __set($property ,$value): void {
+//    }
 
+	/*
+	 * Sets flag_url and flag properties
+     *
+	 * @since 1.0
+	 */
 	public function set_flag(){
 		/**
 		 * Filter flag informations

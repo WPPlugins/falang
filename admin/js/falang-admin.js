@@ -1,24 +1,14 @@
-(function( $ ) {
-	'use strict';
-    // languages form
-    // fills the fields based on the language dropdown list choice
-    jQuery( document ).ready(function( $ ) {
-        $( '#language_list' ).on ('change',function() {
-            var value = $( this ).val().split( ':' );
-            var selected = $( "option:selected", this ).text().split( ' - ' );
-            $( '#language_slug' ).val( value[0] );
-            $( '#language_locale' ).val( value[1] );
-            $( 'input[name="rtl"]' ).val( [value[2]] );
-            $( '#language_name' ).val( selected[0] );
-            $( '#flag_list option[value="' + value[3] + '"]' ).attr( 'selected', 'selected' );
-
-        });
-    });
-
-
-})( jQuery );
-
-function copyToTranslation(value,action) {
+/*
+*
+* @upcate 1.3.54 make it working async
+* @update 1.3.55 change param's order for setTranslation
+* @update 1.4.9 security fix: read the source with falangGetOriginalValue()
+*               (escaped original_value_* divs are read with textContent)
+*
+* value : string field name to get the source for translation
+* action : string copy or translate
+* */
+function copyToTranslation(fieldname,action) {
     try {
         if (document.getElementById('edit-translation')
             || document.getElementById('edit-term-translation')
@@ -27,25 +17,56 @@ function copyToTranslation(value,action) {
             $local_doc =
             innerHTML="";
             if (action=="copy") {
-                srcEl = document.getElementById("original_value_"+value);
-                innerHTML = srcEl.innerHTML;
+                srcEl = document.getElementById("original_value_"+fieldname);
+                setTranslation(fieldname,falangGetOriginalValue(srcEl))
             }
             if (action=="translate") {
-                srcEl = document.getElementById("original_value_"+value);
-                innerHTML = translateService(srcEl.innerHTML);
+                srcEl = document.getElementById("original_value_"+fieldname);
+                translateService(fieldname,falangGetOriginalValue(srcEl));//call the translation async
             }
-
-            srcEl = document.getElementById(value);
-            if (srcEl != null) {
-                srcEl.value = innerHTML.trim();
-                //srcEl.select();
-            }
-
         }
     }
     catch(e){
         console.log('error in copyToTranslation');
         console.log(e);
+    }
+}
+
+/*
+* @from 1.4.9
+* Return the original (source) value stored in a hidden original_value_* div.
+* Since 1.4.9 the views escape the content (esc_html) and flag the div with data-falang-escaped:
+* textContent gives back the raw value (including the HTML of post_content).
+* Without the flag (falang-pro or third party views) the legacy innerHTML is kept.
+* */
+function falangGetOriginalValue(srcEl){
+    if (srcEl.hasAttribute('data-falang-escaped')) {
+        return srcEl.textContent.trim();
+    }
+    return srcEl.innerHTML;
+}
+
+/*
+* from : 1.3.54
+* @update 1.3.55 change param's order
+* Set the translation in field
+* */
+function setTranslation(fieldname,value){
+    srcEl = document.getElementById(fieldname);
+
+    //both need to be done in case we are
+    if (srcEl != null) {
+        //don't work for editor in visual mode but work in text mode and for other field type
+        srcEl.value = value.trim();//set the text area
+        try {
+            //save the content in visual mode
+            if (!tinymce.get(fieldname).hidden){
+                //visual mode
+                tinymce.get(fieldname).setContent(value.trim()); //set the editor in visual mode
+            }
+        } catch(e){
+            //nothing to do
+        }
     }
 }
 
@@ -138,3 +159,13 @@ jQuery( document ).ready(function($) {
         });
     });
 });
+
+//popup system
+jQuery( document ).ready(function($) {
+    jQuery(".falang-thickbox").click(function(e) {
+        tb_show('', this.href, false);
+        jQuery("#TB_window").addClass("falang-modal-full");
+        return false;
+    });
+});
+

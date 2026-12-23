@@ -1,4 +1,4 @@
-function translateService(sourceText){
+function translateService(fieldName,sourceText){
 	var translatedText;
 
     var data = {
@@ -19,14 +19,21 @@ function translateService(sourceText){
         },
         data: data,
         type: 'POST',
+        beforeSend: function() {
+            jQuery('body').addClass('waiting');
+        },
 		success: function (response) {
+            console.log(response);
 			translatedText = response.result;
+            setTranslation(fieldName,translatedText);
 		},
 		error: function (xhr) {
 			translatedText = "ERROR : "+xhr.responseJSON["err"];
 		},
-		async:false
-	});
+        complete: function() {
+            jQuery('body').removeClass('waiting');
+        }
+    });
       
 	return translatedText;
 }

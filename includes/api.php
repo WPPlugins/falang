@@ -7,11 +7,12 @@
  * @return string the string translation in the current language
  * @since 1.1
  * @since 1.3.28 manage string with encoded caractere
+ * @update 1.3.52 remove the 1.3.28 fix done directly in translate_string_recursive with wp_kses_normalize_entities
  *
  */
 function falang__($string)
 {
-    return is_scalar($string) ? __(wp_specialchars_decode($string), 'falang_string') : $string; // PHPCS:ignore WordPress.WP.I18n
+    return is_scalar($string) ? __(trim($string), 'falang_string') : $string; // PHPCS:ignore WordPress.WP.I18n
 }
 
 /**
@@ -51,6 +52,7 @@ function falang_translate_string( $string, $lang ) {
 /**
  * Returns the current language on frontend
  * Returns the language set in admin language filter on backend ( false if set to all languages )
+ * @function similar from Polylang pll_current_language
  *
  * @since 1.1
  *
@@ -59,9 +61,30 @@ function falang_translate_string( $string, $lang ) {
  */
 function falang_current_language( $field = 'slug' ) {
 	if ( OBJECT === $field ) {
-		return Falang()->current_language;
+		return Falang()->get_current_language();
 	}
-	return isset( Falang()->current_language->$field ) ? Falang()->current_language->$field : false;
+	return isset( Falang()->get_current_language()->$field ) ? Falang()->get_current_language()->$field : false;
+}
+
+/**
+ * Returns the default language.
+ * @function similar from Polylang falang_current_language
+ *
+ * @api
+ * @since 1.3.35
+ *
+ * @param string $field Optional, the language field to return, defaults to 'slug'. Pass OBJECT constant to get the language object.
+ * @return string|Falang_Language|false The requested field for the default language.
+ */
+function falang_default_language( $field = 'slug' ) {
+        $lang = Falang()->model->get_default_language();
+        if ( $lang ) {
+            if ( OBJECT === $field ) {
+                return $lang;
+            }
+            return isset( $lang->$field ) ? $lang->$field : false;
+        }
+    return false;
 }
 
 /**
@@ -99,6 +122,21 @@ function falang_clean( $var ) {
 }
 
 /**
+ * Returns the list of available languages.
+ * based on the pll_languages_list to follow the same idee
+ *
+ * @api
+ * @since 1.3.61
+ *
+ * @param array $args {
+ *   Optional array of arguments.
+ *
+ */
+function falang_languages_list( $args = array() ) {
+    return Falang()->model->get_languages_list( $args );
+}
+
+/**
  * Display message when paid version activated
  * Since 1.3.29
  */
@@ -106,7 +144,7 @@ function display_free_message(){
     $file_path = 'falang-pro/falang-pro.php';
    if (!is_plugin_active($file_path)) {
       echo '    
-        <div class="falang_free_msgr">
+        <div class="falang_free_msg">
             <div class="alert alert-warning">
              <p>';
                 echo __('You are using the FREE version of Falang.<br />Support the development by upgrading to the paid version: you will get full functionality as well as on-site support', 'falang');
@@ -123,6 +161,9 @@ function display_free_message(){
     ';
    }
 }
+
+
+
 
 /**
  * Allows to access the Falang instance

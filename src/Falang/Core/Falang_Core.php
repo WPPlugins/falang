@@ -61,7 +61,15 @@ class Falang_Core {
 	var $translate_meta = true;
 
 
-	protected $model;
+    /**
+     *
+     * The model
+     *
+     * @update 1.3.35 publi
+     * @from 1.0
+     *
+     */
+	public $model;
 
 	/**
 	 * @from 1.0
@@ -83,8 +91,9 @@ class Falang_Core {
 		$this->plugin_name = $plugin_name;
 		$this->version = $version;
 
-		$this->model = new \Falang\Model\Falang_Model();
+		$this->model = new Falang_Model();
 
+        //need to be put in init see https://borbot.net/
         $GLOBALS['l10n_unloaded']['falang_string'] = true; // Short-circuit _load_textdomain_just_in_time() for 'falang_string' domain in WP 4.6+
 
     }
@@ -224,9 +233,9 @@ class Falang_Core {
 	/**
 	 * Get current language
 	 *
-	 * @from 2.0
+	 * @from 1.0
 	 *
-	 * @return object WP_post|false
+	 * @return object Language|false
 	 */
 	public function get_current_language() {
 
@@ -241,9 +250,10 @@ class Falang_Core {
 
 	/**
 	 * Requestion current language
-	 * TODO check if it's necessary on backend
+     * TODO check if it's necessary on backend
 	 *
-	 * @from 2.0
+	 * @from 1.0
+     * @update 1.4.5 return default language when the language query var is not a valid slug
 	 *
 	 * @return object Language
 	 */
@@ -251,7 +261,8 @@ class Falang_Core {
 
 		if (isset($_REQUEST[$this->language_query_var])) {
 
-			return $this->model->get_language_by_slug($_REQUEST[$this->language_query_var]);
+            $lang = $this->model->get_language_by_slug($_REQUEST[$this->language_query_var]);
+            return $lang ?? $this->get_default_language();
 
 		}
 
@@ -285,10 +296,11 @@ class Falang_Core {
 
 		/**
 		 * Fires when the current language is defined
+         * use for wpml compat
 		 *
-		 * @since 0.9.5
+		 * @since 0.9
 		 *
-		 * @param string $slug    current language code
+		 * @param string $slug    current language locale
 		 * @param object $curlang current language object
 		 */
 		do_action( 'falang_language_defined', $language->locale, $this->current_language );
@@ -541,4 +553,25 @@ class Falang_Core {
         wp_enqueue_script('falang-ajax');
 
     }
-}
+
+    /**
+     *
+     * @from 1.3.34
+     *
+     */
+    public function is_free(){
+        return !$this->is_pro();
+    }
+
+    /**
+     *
+     * @from 1.3.34
+     *
+     */
+    public function is_pro()
+    {
+        if (defined('FALANG_PRO_VERSION')) {
+            return true;
+        }
+        return false;
+    }}

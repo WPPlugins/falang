@@ -1,22 +1,16 @@
 function translateService(sourceText){
 	var translatedText;
 	var data = {
-		action : 'yandex_translate',
+		action : 'yandex_translate',//use to find the filter
 		sourceLanguageCode: translator.from,
 		targetLanguageCode: translator.to,
 		format: 'HTML',
-		texts: [sourceText]
+		texts: sourceText
 	};
 
 	jQuery.ajax({
 		type: 'POST',
-		//v2 cloud don't support ajax query
-		//url: "https://translate.api.cloud.yandex.net/translate/v2/translate",
 		url: ajaxurl,
-//		headers:  {
-//  		'Authorization': 'Api-Key '+YandexKey,
-//			"accept": "application/json",
-//		},
 		dataType: 'json',
 		data: data,
 		success: function (result) {

@@ -157,7 +157,7 @@ class FStrings extends \WP_List_Table {
 	 * @return string
 	 */
 	public function column_string( $item ) {
-        return format_to_edit( wp_specialchars_decode($item['string']) ); // Don't interpret special chars for the string column
+            return format_to_edit( wp_specialchars_decode($item['string']) ); // Don't interpret special chars for the string column
 	}
 
 	/**
@@ -165,6 +165,7 @@ class FStrings extends \WP_List_Table {
 	 *
 	 * @since 0.6
      * @since 1.3.28 add wp_specialchars_decode for translate search
+     * @update 1.3.51 display translated string without formating
 	 */
 	public function prepare_items() {
 		$data = $this->strings;
@@ -195,8 +196,7 @@ class FStrings extends \WP_List_Table {
             $mo = new Falang_Mo();
             $mo->import_from_db( $language);
             foreach ( $data as $key => $row ) {
-                //need wp_specialchars_decode the orginal key can be encoded , why ?
-                $data[ $key ]['translations'][ $language->locale ] = $mo->translate( wp_specialchars_decode($row['string']));
+                $data[ $key ]['translations'][ $language->locale ] = $mo->translate(($row['string']));
                 $data[ $key ]['row'] = $key; // Store the row number for convenience
             }
         }
@@ -236,6 +236,7 @@ class FStrings extends \WP_List_Table {
 	 * Displays the dropdown list to filter strings per group
 	 *
 	 * @since 1.0
+     * @update 1.3.50 fix deprecated error with all groups (error in variable name)
 	 *
 	 * @param string $which only 'top' is supported
 	 */
@@ -253,7 +254,7 @@ class FStrings extends \WP_List_Table {
 		echo '<select id="select-group" name="group">' . "\n";
 		printf(
 			'<option value="-1"%s>%s</option>' . "\n",
-			-1 === $this->group_selected ? ' selected="selected"' : '',
+			-1 === $this->selected_group ? ' selected="selected"' : '',
 			esc_html__( 'View all groups', 'falang' )
 		);
 
@@ -276,9 +277,9 @@ class FStrings extends \WP_List_Table {
 
 		//get translation title
 		if (strcmp($item['translations'][$locale],$item['string']) !== 0){
-			$out = format_to_edit($item['translations'][$locale]);
+			$out = format_to_edit(wp_specialchars_decode($item['translations'][$locale]));
 		} else {
-			$out = '<i style="color: grey">'.format_to_edit($item['translations'][$locale]).'</i>';
+			$out = '<i style="color: grey">'.format_to_edit(wp_specialchars_decode($item['translations'][$locale])).'</i>';
 		}
 
 

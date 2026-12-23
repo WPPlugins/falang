@@ -77,6 +77,7 @@ class Nav_Menu  {
 	 *
 	 * @since 1.3.1
      * @since 1.3.21 use a language array for dropdown
+     * @update 1.3.42 classes in menu item need to be an array (fix Divi ovelays plugin bug)
 	 *
 	 * @param array $items menu items
 	 * @return array modified items
@@ -124,7 +125,7 @@ class Nav_Menu  {
 					$lang_item->attr_title = '';
 					$lang_item->url = $lang['href'];
 					$lang_item->lang = $lang['locale']; // Save this for use in nav_menu_link_attributes
-					$lang_item->classes = 'falang-menu-item falang-'.$lang['slug'];
+					$lang_item->classes = array('falang-menu-item falang-'.$lang['slug']);
 					$lang_item->menu_order += $offset + $i++;
 					if ( ! empty( $options['dropdown'] ) ) {
 						$lang_item->menu_item_parent = $item->db_id;

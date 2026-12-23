@@ -15,6 +15,7 @@ use Falang\Core\Language;
 use Falang\Core\Falang_Mo;
 use Falang\Core\Cache;
 use Falang\Core\Language_Switcher;
+use Falang\Model\Falang_Model;
 
 /**
  * The public-facing functionality of the plugin.
@@ -34,6 +35,12 @@ class Falang_Public extends Falang_Rewrite{
 	var $canonical = true;
 
 	private $cache;
+
+    /*  Variable use to store the filter loaded.
+     * @since 1.3.42
+     */
+    private $filters = array();
+
 
 	/**
 	 * Initialize the class and set its properties.
@@ -55,6 +62,17 @@ class Falang_Public extends Falang_Rewrite{
         //redirect for autotetect sooner
         add_action('setup_theme', array($this, 'setup_theme'));
 	}
+
+    /**
+     * add _set method to fix PHP 8.2 dynamic field deprecated
+     *
+     * @since 1.3.42
+     *
+     */
+    public function __set($property, $value): void {
+        $this->filters[$property] = $value;
+    }
+
 
     /**
      * @from 1.3.18
@@ -85,14 +103,21 @@ class Falang_Public extends Falang_Rewrite{
 	 * @from 1.0.0
      * @since 1.3.13 move WP_Strings translation
      * @since 1.3.33 add get_term_metadata filter
+     * @since 1.3.35 add theme editor workaround here
+     * @update 1.3.59 move the load_strings_translations to init
+     * @update 1.3.60 pub back the load_strings_translations to load
+     * @update 1.3.61 call set language to allow  WPML ICL_LANGUAGE_CODE and ICL_LANGUAGE_NAME define
+     * @update 1.3.66 remove the fix for theme editor done in class-falang-admin.php (home_url)
 	 */
 	public function load() {
 
 		if ($this->current_language = $this->get_current_language()) {
 
+            $this->set_language($this->current_language);//allow the action falang_language_defined
+
 			parent::load();
 
-			$this->load_strings_translations($this->current_language->locale);
+            $this->load_strings_translations($this->current_language->locale);
 
 			// Strings translation ( must be applied before WordPress applies its default formatting filters )
 			foreach ( array( 'widget_text', 'widget_title') as $filter ) {
@@ -138,11 +163,6 @@ class Falang_Public extends Falang_Rewrite{
 			add_filter( 'widget_display_callback', array( $this, 'widget_display_callback' ), 10, 2 );
 			add_filter( 'sidebars_widgets', array( $this, 'sidebars_widgets' ) );
 
-
-			//TODO check translate the post and the page.
-//			add_filter('the_posts', array($this, 'translate_the_posts'), 10, 2);
-//			add_filter('get_pages', array($this, 'translate_the_pages'), 10, 2);
-
 			$this->add_options_filters();
 
 			//translate image caption
@@ -162,13 +182,18 @@ class Falang_Public extends Falang_Rewrite{
 
 	/**
 	 * @from 1.0
-     * @from 1.3.13 call parent init to load WP Strings translation
+     * @update 1.3.13 call parent init to load WP Strings translation
+     * @update 1.3.57 add action rest_api_init
+     * @update 1.3.59 load_strings_translations is moved from load to init
+     * @update 1.3.60 put back load_strings_translations to load (was not always working in init)
 	 */
 	public function init() {
 
 	    parent::init();
 
-		if (get_option('permalink_structure')) {
+//        $this->load_strings_translations($this->current_language->locale);
+
+        if (get_option('permalink_structure')) {
 			add_filter('query_vars', array($this, 'query_vars'));
 			add_filter('request', array($this, 'catch_translation')); // detect query type and language out of query vars
     		add_action('wp', array($this, 'redirect_uncanonical'), 11);
@@ -176,6 +201,9 @@ class Falang_Public extends Falang_Rewrite{
 
 		//link filters only after request has been parsed
 		add_action('parse_request', array($this, 'add_links_translation_filters'));
+
+        // link filter on rest request because 'parse_request' is not triggered
+        add_action('rest_api_init', array($this, 'add_links_translation_filters'));
 
 		// login
 		add_filter('login_url', array($this, 'translate_login_url'));
@@ -277,9 +305,20 @@ class Falang_Public extends Falang_Rewrite{
 	 * Hook for 'request'
 	 *
 	 * @from 1.0
+     *
+     * @update 1.4.7 ignore requests where the handled query vars are not strings
+     * (ex: ?name[0]=jetpack_options sent by Jetpack REST calls through
+     * ?rest_route=). explode() received an array and triggered a fatal
 	 */
 	public function catch_translation($query_vars) {
 		global $wp_rewrite;
+
+        // Ignore non-string query vars (ex: name[]=x from REST/Jetpack requests)
+        foreach (array('falang_page', 'pagename', 'name', 'attachment', 'falang_slug') as $key) {
+            if (isset($query_vars[$key]) && !is_string($query_vars[$key])) {
+                return $query_vars;
+            }
+        }
 
 		$falang_post = new \Falang\Core\Post();
 		$falang_taxo = new \Falang\Core\Taxonomy();
@@ -467,6 +506,8 @@ class Falang_Public extends Falang_Rewrite{
 	 * Find original post based on query vars info.
 	 *
 	 * @from 1.0
+     * @update 1.3.44 fix bug with post with parent => skip looking for parent for "post" (allerdings)
+     *                clean code
 	 *
 	 * @param string $post_name
 	 * @param array $args {
@@ -542,7 +583,7 @@ class Falang_Public extends Falang_Rewrite{
 
 					}
 
-				} else if (!$post->post_parent) {
+				} else if (!$post->post_parent || $post->post_type == 'post') {
 
 					// This one will just do
 					return $post;
@@ -595,7 +636,6 @@ class Falang_Public extends Falang_Rewrite{
 					if ( $parent && $post->post_parent == $parent->ID ) {
 
 						// Post found
-//						if ($falang_post->is_post_type_translatable($post->post_type) && get_post_meta($post->ID, $this->get_prefix($this->current_language->locale) . 'post_name', true)) {
 						if ( $falang_post->is_post_type_translatable( $post->post_type ) && $falang_post->is_published( $this->current_language->locale ) && get_post_meta( $post->ID, $this->get_prefix( $this->current_language->locale ) . 'post_name', true ) ) {
 
 							// But there is a specific translation for this post
@@ -610,7 +650,6 @@ class Falang_Public extends Falang_Rewrite{
 				} else if ( ! $post->post_parent ) {
 
 					// Post found
-//					if ($falang_post->is_post_type_translatable($post->post_type) && get_post_meta($post->ID, $this->get_prefix($this->current_language->locale) . 'post_name', true)) {
 					if ( $falang_post->is_post_type_translatable( $post->post_type ) && $falang_post->is_published( $this->current_language->locale ) && get_post_meta( $post->ID, $this->get_prefix( $this->current_language->locale ) . 'post_name', true ) ) {
 
 						// But there is a specific translation for this post
@@ -781,13 +820,14 @@ class Falang_Public extends Falang_Rewrite{
 		return false;
 
 	}
-	/**
-	 * Redirection when not canoncal url
-	 * Must be fired after filters.
-	 * Must be fired after conditional tags are set.
-	 *
-	 * @from 1.0
-	 */
+    /**
+     * Redirection when not canoncal url
+     * Must be fired after filters.
+     * Must be fired after conditional tags are set.
+     *
+     * @from 1.0
+     * @update 1.4.10 use permanent redirect (301) for uncanonical url, keep 302 when autodetect is enabled
+     */
 	public function redirect_uncanonical() {
 
 		$query_object = get_queried_object();
@@ -811,8 +851,9 @@ class Falang_Public extends Falang_Rewrite{
 				$url = home_url();
 
 			}
-
-			wp_redirect($url);
+            //use permanent redirect (301), except with language autodetect : the target depends on the browser language and must not be cached (302)
+            $status = $this->model->get_option('autodetect') ? 302 : 301;
+            wp_redirect($url, $status);
 
 			exit;
 
@@ -886,6 +927,7 @@ class Falang_Public extends Falang_Rewrite{
 	 * @filter 'the_posts'
 	 *
 	 * @from 1.0
+     * @update 1.3.67 fix for CF7 (not filtering the posts with the _locale)
 	 */
 	public function posts_where( $where, $query) {
 		global $wpdb;
@@ -895,6 +937,11 @@ class Falang_Public extends Falang_Rewrite{
 //		if ( ! empty( $qv['falang_suppress_locale_query'] ) ) {
 //			return $where;
 //		}
+
+        //CF7 use _locale for the form , Falang don't have to filter this.
+        if ( ! empty( $qv['post_type'] ) && 'wpcf7_contact_form' == $qv['post_type'] ) {
+            return $where;
+        }
 
 		$slug = empty( $qv['lang'] ) ? $slug = $this->current_language->slug : $qv['lang'];
 
@@ -976,22 +1023,52 @@ class Falang_Public extends Falang_Rewrite{
 	 * @from 1.0
 	 * @from 1.3 check wether content corresponds to global post ('the_content' filter may be used outside of The Loop or when global $post does not match)
      * @from 1.3.15 don't translate yootheme post_content
+     * @from 1.3.36 add elementor preview test to not translate the content
+     *              remove $post->builder  //fix bug on elementor Attempt to assign property "builder" on int
+     * @from 1.3.41 skip post translation for Divi Post (use Divi code for the test)
+     * @from 1.3.42 skip post translation for Elementor page (see on muziekindecathrien)
+     * @from 1.3.50 add test on $post->ID
+     * @from 1.3.61 add password protection support
+     * @from 1.3.62 add yootheme livesearch support (skip content translation)
      *
      */
 	public function translate_post_content($content) {
 		global $post;
+
+        if (!isset($post->ID)){return $content;}
+
 		$falang_post = new \Falang\Core\Post($post->ID);
 
         //TODO add something to filter which post_content needs to be non-translated
+        //Divi page
+        if ( 'on' === get_post_meta( $post->ID, '_et_pb_use_builder', true ) ) {
+            return $content;
+        }
+        //the previous divi test on the meta make probably the test on et_fb not necessary
         //Divi edition page doesn't translate content
 		if (isset($_GET['et_fb'])){return $content;}
 
-        //check why yootheme builder doesn't translate it
-        if ($post and $post->builder = preg_match('/<!--\s?{/', $post->post_content)) {
+        //Elementor edition page doesn't translate content
+        //must be done before yootheme : Attempt to assign property "builder" on int
+        if (isset($_GET['elementor-preview'])){return $content;}
+
+        //elementor content don't have to be translated
+        //on elementor page the $content is not the $post->content (muziekindecathrien)
+        if (preg_match('/data-elementor-type="wp-page"/', $content)) {
+            return $content;
+        }
+
+        //yootheme builder page don't translate it
+        if ($post and preg_match('/<!--\s?{/', $content)) {
             return $content;
         }
         //another check on yootheme builder
         if ($post and preg_match('/<!-- Builder/',$content)){
+            return $content;
+        }
+
+        //skip on yootheme live search
+        if (isset($_POST["live-search"]) && $_POST["live-search"]){
             return $content;
         }
 
@@ -1001,8 +1078,15 @@ class Falang_Public extends Falang_Rewrite{
 
 			/*
 			 * @since 1.3.27 add filter for content (use for readmore text)
-			 * */
+			 */
             $content = apply_filters( 'falang_translate_post_content', $content );
+
+            /*
+             * @since 1.3.61 add password protection
+             */
+            if ( post_password_required( $post ) ) {
+                return get_the_password_form( $post );
+            }
 
 		}
 
@@ -1517,6 +1601,9 @@ class Falang_Public extends Falang_Rewrite{
 	 * Requestion current language
 	 *
 	 * @from 1.0
+     *
+     * @update 1.4.5 return default language when language slug is not valid
+     *               this fix bug with Yootheme route not set correctly
 	 *
 	 * @return object WP_post|false
 	 */
@@ -1524,7 +1611,7 @@ class Falang_Public extends Falang_Rewrite{
 
 		if (isset($_REQUEST[$this->language_query_var])) {
 
-			return $this->model->get_language_by_slug($_REQUEST[$this->language_query_var]);
+            $language = $this->model->get_language_by_slug($_REQUEST[$this->language_query_var]);
 
 		} else if (isset($_SERVER['REQUEST_URI'])) {
 
@@ -1806,16 +1893,29 @@ class Falang_Public extends Falang_Rewrite{
      * Filter for 'wp_head'
      *
      * @from 1.3.7
+     * @update 1.3.59 fix the return not used for the falang_hreflang filter
+     * @update 1.4.1 display hreflang only for cpt not set to a specific langauge
+     * @update 1.4.2 fix hreflang waning global post not set (ex: elementor edit mode/ yootheme)
      */
     public function print_hreflang() {
+        global $post;
+
+        if (!isset($post)){return;}
 
         $hreflangs = array();
         $languages = $this->model->get_languages_list();
 
+        //get post language
+        $post_locale = get_post_meta( $post->ID, '_locale', true );
+
         foreach ($languages as $language) {
-            //hreflang code ISO 639-1 en-GB , fr-FR and not like wordpress locale en_GB,fr_FR
-            $lang =  str_replace('_','-',$language->locale);
-            $hreflangs[ $lang ] = $this->get_translated_url($language);
+            //add hreflang only if post not set to specific locale
+            //or it's the locale of the page.
+            if (empty($post_locale) || ($post_locale == $language->locale)){
+                //hreflang code ISO 639-1 en-GB , fr-FR and not like wordpress locale en_GB,fr_FR
+                $lang =  str_replace('_','-',$language->locale);
+                $hreflangs[ $lang ] = $this->get_translated_url($language);
+            }
         }
 
         // Adds the site root url when the default language code is not hidden
@@ -1833,10 +1933,11 @@ class Falang_Public extends Falang_Rewrite{
          * Filters the list of rel hreflang attributes
          *
          * @since 1.3.7
+         * @update 1.3.59 fix the return not used
          *
          * @param array $hreflangs Array of urls with language codes as keys
          */
-        apply_filters('falang_hreflang', $hreflangs);
+        $hreflangs = apply_filters('falang_hreflang', $hreflangs);
 
         foreach ( $hreflangs as $lang => $url ) {
             printf( '<link rel="alternate" href="%s" hreflang="%s" />' . "\n", esc_url( $url ), esc_attr( $lang ) );
@@ -1886,11 +1987,17 @@ class Falang_Public extends Falang_Rewrite{
 	 * Translate page link
 	 * Filter for 'page_link'
 	 *
-	 *
 	 * @from 1.0
+     * @update 1.3.44 plain permalink check (borbot)
 	 */
 	public function translate_page_link($link, $post_id, $sample = false) {
-		$falang_post = new \Falang\Core\Post();
+
+        //plain permalink nothing to do
+        if (empty(get_option( 'permalink_structure' ))){
+            return $link;
+        }
+
+        $falang_post = new \Falang\Core\Post();
 
 		if (!$sample && !$this->is_default() && $falang_post->is_post_type_translatable('page')) {
 
@@ -2025,6 +2132,8 @@ class Falang_Public extends Falang_Rewrite{
      * @param string  $termlink Term link URL.
      * @param WP_Term $term     Term object.
      * @param string  $taxonomy Taxonomy slug.
+     *
+     * @simimlar method for back falang/admin/class-falang-admin.php/@translate_term_link
      *
 	 * @from 1.0
 	 */
@@ -2556,6 +2665,7 @@ class Falang_Public extends Falang_Rewrite{
 	 * Add filters for options translation
 	 *
 	 * @from 1.0
+	 * @update 1.4.10 never translate a security sensitive option (even if already stored)
 	 */
 	public function add_options_filters() {
 
@@ -2566,6 +2676,10 @@ class Falang_Public extends Falang_Rewrite{
 		if ($language && isset($translations['option'][$language->locale])) {
 
 			foreach ($translations['option'][$language->locale] as $option => $val) {
+
+				if (Falang_Model::is_protected_option($option)) {
+					continue;
+				}
 
 				add_filter('option_' . $option, array($this,  'filter_option'), 10, 2);
 
@@ -2579,10 +2693,14 @@ class Falang_Public extends Falang_Rewrite{
 	 * Add filters for options translation
 	 *
 	 * @from 1.0
+	 * @update 1.4.10 return the original value for a security sensitive option (Falang_Model::is_protected_option())
 	 */
 	public function filter_option($value, $option = null) {
 
 		if (empty($option)) return $value; // $option is only defined since wp 4.4
+
+		//@update 1.4.10 never translate a security sensitive option
+		if (Falang_Model::is_protected_option($option)) return $value;
 
 		$translations = $this->model->get_option('translations', array());
 
@@ -2757,8 +2875,9 @@ class Falang_Public extends Falang_Rewrite{
 	/**
 	 * Setup filters for admin pages
 	 *
-	 * @since 1.2.1
-     * @since 1.3.27 change flatsome test
+	 * @from 1.2.1
+     * @update 1.3.27 change flatsome test
+     * @update 1.3.36 add shortcoder support
 	 */
 	public function add_filters() {
 		$classes = array('Nav_Menu','User_Profile','Widget_Pages');
@@ -2802,6 +2921,11 @@ class Falang_Public extends Falang_Rewrite{
             $this->yoast = new \Falang\Filter\Site\Yoast();
         }
 
+        //support shortcode filtering by language the content translation is in pro falang version
+        if (defined( 'SC_VERSION')){
+            $this->shortcoder = new \Falang\Filter\Site\Shortcoder();
+        }
+
 	}
 
 	/**
@@ -2828,6 +2952,8 @@ class Falang_Public extends Falang_Rewrite{
      * [falangsw]
      *
      * @since 1.3.22
+     * @since 1.4.0 return (thanks to Frank Sundgaard Nielsen) necessary with echo set to false
+     * @update 1.3.62 set default as false
      */
     public function shortcode_falang_switcher($atts){
 
@@ -2837,11 +2963,11 @@ class Falang_Public extends Falang_Rewrite{
             'display_flags' => 0,
             'hide_current' => 0,
             'positioning' => 'h',
-            'echo' => true,//why ? it's stupid
+            'echo' => 0,
         );
         $attr = shortcode_atts( $default,$atts );
         $lswitcher = new Language_Switcher($attr);
-        $lswitcher->display_switcher();
+        return $lswitcher->display_switcher();
     }
 
 
@@ -2928,6 +3054,8 @@ class Falang_Public extends Falang_Rewrite{
 
     /*
      * @from 1.3.33 use to translate term meta not fields (name, slug, description)
+     * @update 1.3.35 remove notice get_term($object_id) null
+     * @update 1.3.44 fix bug when value is an array not translated (ovronnaz.ch wpgridbuilder compatiblity)
      *
      */
     public function translate_get_term_metadata($value,$object_id, $meta_key, $single, $meta_type ){
@@ -2935,7 +3063,12 @@ class Falang_Public extends Falang_Rewrite{
         if( !$this->is_default() &&  strpos($meta_key,$this->create_prefix($this->get_current_language()->locale)) === false ){
             remove_filter( 'get_term_metadata', array($this,'translate_get_term_metadata') );
             $falang_taxo = new \Falang\Core\Taxonomy();
-            $value = $falang_taxo->translate_term_meta(get_term($object_id),$meta_key,$single,$this->get_current_language());
+            $term = get_term($object_id);
+            //1.3.44
+            //fix wpgridbuilder extra field meta not set correctly in translation even if the meta are set in the term background color
+            if (isset($term) && isset($value)) {
+                $value = $falang_taxo->translate_term_meta($term, $meta_key, $single, $this->get_current_language());
+            }
             add_filter('get_term_metadata', array($this, 'translate_get_term_metadata'), 10, 5);
 
         }
